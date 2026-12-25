@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lxuooo 的小站</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: radial-gradient(circle at 20% 10%, #1b2a4a 0%, #0d1220 45%, #070a12 100%);
+    color: #e6e9f2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 20px 40px;
+  }
+  .hero { text-align: center; max-width: 640px; }
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    color: #7ee0c3;
+    border: 1px solid #24504a;
+    background: rgba(126, 224, 195, .08);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #8ab4ff, #7ee0c3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { margin-top: 14px; color: #9aa6c0; font-size: 16px; line-height: 1.8; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 760px;
+    margin-top: 48px;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: #7ee0c3; background: rgba(126, 224, 195, .07); }
+  .card h2 { font-size: 17px; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: #93a0ba; line-height: 1.7; }
+  footer { margin-top: 56px; color: #5b6782; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <span class="badge">GitHub Pages · 公网可访问</span>
+    <h1>lxuooo 的小站</h1>
+    <p class="sub">这里是我的个人空间，用来放各种网页、小游戏和作品。<br>任何电脑、手机只要联网都能打开。</p>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="https://github.com/lxuooo" target="_blank" rel="noopener">
+      <h2>GitHub 主页</h2>
+      <p>查看我的代码仓库和开源项目。</p>
+    </a>
+    <div class="card">
+      <h2>更多内容</h2>
+      <p>往站点仓库里放入 HTML 文件，就能通过网址直接打开。</p>
+    </div>
+  </div>
+
+  <footer>© 2026 lxuooo · 由 GitHub Pages 托管</footer>
+</body>
+</html>
