@@ -1,5 +1,5 @@
 (function () {
-  var WAIT = 5;
+  var WAIT = 3;
   var mask = document.createElement("div");
   mask.id = "notice-mask";
   mask.setAttribute("role", "dialog");
