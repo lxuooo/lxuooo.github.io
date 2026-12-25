@@ -1,4 +1,4 @@
-/* 刘彦希的 · 登录注册与聊天（好友 / 群聊） */
+/* 刘芸熙弄的 · 登录注册与聊天（好友 / 群聊） */
 (function () {
   "use strict";
 
@@ -320,7 +320,7 @@
     wrap.id = "lc-auth";
     wrap.innerHTML =
       '<div class="lc-auth-card">' +
-        '<div class="lc-auth-brand">刘彦希的</div>' +
+        '<div class="lc-auth-brand">刘芸熙弄的</div>' +
         "<h2>登录 / 注册</h2>" +
         '<div class="lc-auth-tabs">' +
           '<button type="button" data-authtab="login" class="on">登录</button>' +

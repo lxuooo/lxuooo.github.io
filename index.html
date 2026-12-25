@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>刘彦希的</title>
+<title>刘芸熙弄的</title>
 <link rel="stylesheet" href="chat/chat.css">
 <style>
   :root {
@@ -24,6 +24,7 @@
     background:
       radial-gradient(900px 520px at 8% -12%, rgba(110, 214, 255, .2), transparent 62%),
       radial-gradient(900px 560px at 96% 112%, rgba(255, 184, 77, .16), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px) 0 0 / 26px 26px,
       var(--bg);
     background-attachment: fixed;
     display: flex; justify-content: center;
@@ -44,9 +45,10 @@
   .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .brand h1 {
     display: flex; align-items: center; gap: 12px;
-    font-size: clamp(28px, 3vw, 40px);
-    font-weight: 800; letter-spacing: 2px; line-height: 1.15;
+    font-size: clamp(30px, 3.2vw, 42px);
+    font-weight: 800; letter-spacing: 2.5px; line-height: 1.15;
     color: var(--ink);
+    text-shadow: 0 2px 24px rgba(110, 214, 255, .18);
   }
   .brand h1::before {
     content: "";
@@ -60,8 +62,9 @@
   /* 最显眼：学校文件夹 */
   .school-hero {
     position: relative;
-    display: flex; align-items: center; gap: 28px;
-    padding: 26px 30px;
+    display: flex; align-items: center; gap: 30px;
+    padding: 26px 32px;
+    min-height: clamp(200px, 27vh, 276px);
     border-radius: 24px;
     text-decoration: none;
     background:
@@ -90,8 +93,11 @@
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
   .school-main h2 {
     margin-top: 10px;
-    font-size: clamp(28px, 3.2vw, 42px);
-    font-weight: 800; letter-spacing: 1px; line-height: 1.2;
+    font-size: clamp(30px, 3.4vw, 44px);
+    font-weight: 800; letter-spacing: 1.5px; line-height: 1.2;
+    background: linear-gradient(92deg, #ffffff 0%, #fff1d8 60%, #ffd28f 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
   }
   .school-main > p { margin-top: 8px; font-size: 14.5px; color: #cbd4e8; max-width: 62ch; }
   .school-main .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
@@ -108,11 +114,17 @@
     padding: 10px 22px; border-radius: 999px;
     background: var(--amber); color: #1b1405;
     font-size: 15px; font-weight: 800;
-    transition: gap .15s ease, filter .15s ease;
+    box-shadow: 0 8px 20px rgba(255, 184, 77, .22);
+    transition: gap .15s ease, filter .15s ease, box-shadow .15s ease;
   }
-  .school-hero:hover .school-cta { gap: 11px; filter: brightness(1.05); }
+  .school-hero:hover .school-cta { gap: 11px; filter: brightness(1.05); box-shadow: 0 10px 26px rgba(255, 184, 77, .32); }
   .school-cta svg { width: 15px; height: 15px; }
-  .school-files { flex: none; width: min(330px, 32%); display: grid; gap: 8px; }
+  .school-files {
+    flex: none; width: min(336px, 33%); display: grid; gap: 8px;
+    padding-left: 24px;
+    border-left: 1px solid rgba(255, 255, 255, .09);
+  }
+  .files-head { font-size: 11.5px; color: #97a4bf; letter-spacing: 1px; margin-bottom: 1px; }
   .file-row {
     display: flex; align-items: center; gap: 10px;
     padding: 8px 12px; border-radius: 11px;
@@ -120,7 +132,9 @@
     border: 1px solid rgba(255, 255, 255, .09);
     font-size: 12.5px; color: #d7deee;
     white-space: nowrap; overflow: hidden;
+    transition: border-color .18s ease, background .18s ease;
   }
+  .school-hero:hover .file-row { border-color: rgba(255, 255, 255, .16); background: rgba(8, 12, 24, .52); }
   .file-row .fname { overflow: hidden; text-overflow: ellipsis; }
   .ficon {
     width: 32px; height: 22px; flex: none; border-radius: 5px;
@@ -131,8 +145,9 @@
   .ficon.f-html { background: #4a6cf7; } .ficon.f-mp4 { background: #7b5ce0; }
 
   /* 我的作品 */
-  .works-head { display: flex; align-items: baseline; gap: 10px; padding: 0 2px; }
-  .works-head h2 { font-size: 15px; font-weight: 700; color: #dbe3f4; letter-spacing: 1px; }
+  .works-head { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+  .works-head h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #dbe3f4; letter-spacing: 1px; }
+  .works-head h2::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--sky), var(--amber)); }
   .works-head span { font-size: 12.5px; color: var(--muted); }
   .showcase {
     flex: 1;
@@ -218,7 +233,7 @@
   <main class="stage">
     <header class="top">
       <div class="brand">
-        <h1>刘彦希的</h1>
+        <h1>刘芸熙弄的</h1>
         <span class="tagline">资料、作品，还有和同学聊天的地方</span>
       </div>
     </header>
@@ -256,6 +271,7 @@
         </span>
       </div>
       <div class="school-files" aria-hidden="true">
+        <div class="files-head">文件夹内容预览</div>
         <div class="file-row"><span class="ficon f-pdf">PDF</span><span class="fname">七（2）班积分细则.pdf</span></div>
         <div class="file-row"><span class="ficon f-ppt">PPT</span><span class="fname">初一2班入学教育9.9pptx.pptx</span></div>
         <div class="file-row"><span class="ficon f-html">HTML</span><span class="fname">八上生字词识记默写大闯关.html</span></div>
@@ -299,7 +315,7 @@
     </section>
 
     <footer>
-      <span>刘彦希的 · 2026</span>
+      <span>刘芸熙弄的 · 2026</span>
       <span>由 GitHub Pages 托管</span>
     </footer>
   </main>
