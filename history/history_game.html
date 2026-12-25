@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>学科闯关游戏模板</title>
+<style>
+:root{
+  --bg:#050914; --line:rgba(125,165,255,.16); --line2:rgba(125,165,255,.3);
+  --cyan:#22d3ee; --amber:#fbbf24; --lime:#a3e635; --rose:#fb7185; --violet:#a78bfa; --green:#34d399;
+  --text:#eef4ff; --muted:#95a5c8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--text);
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(34,211,238,.14), transparent 60%),
+    radial-gradient(800px 600px at -5% 15%, rgba(251,191,36,.10), transparent 55%),
+    radial-gradient(900px 700px at 50% 110%, rgba(129,140,248,.14), transparent 60%),
+    #050914;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(125,165,255,.055) 1px, transparent 1px),linear-gradient(90deg, rgba(125,165,255,.055) 1px, transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 25%, #000 30%, transparent 85%);
+  mask-image:radial-gradient(ellipse at 50% 25%, #000 30%, transparent 85%);}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:99}
+#app{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:22px 16px 60px}
+.screen{display:none;animation:rise .3s ease}
+.screen.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg, rgba(16,27,54,.9), rgba(9,15,32,.88));border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px}
+.btn{border:0;border-radius:13px;padding:12px 19px;font-size:15px;font-weight:800;font-family:inherit;letter-spacing:.3px;color:#04121f;cursor:pointer;background:linear-gradient(135deg,var(--cyan),#60a5fa);box-shadow:0 10px 24px rgba(34,211,238,.25);transition:transform .12s, filter .12s}
+.btn:hover{filter:brightness(1.06)} .btn:active{transform:scale(.97)}
+.btn.sm{padding:8px 13px;font-size:13.5px;border-radius:11px}
+.btn.gold{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 10px 24px rgba(251,191,36,.28)}
+.btn.pink{background:linear-gradient(135deg,#f472b6,#a855f7);box-shadow:0 10px 24px rgba(244,114,182,.26)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.11)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(34,211,238,.12);color:#a5f3fc;border:1px solid rgba(34,211,238,.28)}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text);font-size:17px;cursor:pointer;font-family:inherit;flex:none}
+.icon-btn:hover{background:rgba(255,255,255,.13)}
+
+/* home */
+.hero-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.unit-badge{display:inline-block;font-family:Bahnschrift,Consolas,monospace;font-size:12px;font-weight:800;letter-spacing:2px;color:#062033;background:linear-gradient(135deg,var(--cyan),var(--amber));padding:5px 11px;border-radius:8px;margin-bottom:10px}
+.brand h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:.5px;font-weight:900;background:linear-gradient(100deg,#fff 10%,#7dd3fc 45%,#fcd34d 85%);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+.brand h1 span{display:block;font-size:.44em;letter-spacing:2.5px;font-weight:800;color:#9ad9ff;-webkit-text-fill-color:#9ad9ff;margin-top:6px}
+.brand p{margin:8px 0 0;font-size:13.5px}
+.streak-line{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:#fde68a;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.25);padding:5px 11px;border-radius:999px}
+.profile{display:flex;gap:12px;align-items:center;padding:14px 16px;min-width:300px;flex:0 1 360px}
+.avatar{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,rgba(34,211,238,.25),rgba(129,140,248,.18));border:1px solid rgba(34,211,238,.35);flex:none}
+.pinfo{flex:1;min-width:0}
+.lvline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:6px}
+.lvline b{font-size:14.5px} .xpnum{font-family:Bahnschrift,Consolas,monospace;color:var(--amber);font-weight:800;font-size:13px}
+.xpbar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:5px}
+.xpbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .4s}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-family:Bahnschrift,Consolas,monospace;font-size:21px;color:#bae6fd;letter-spacing:.5px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 2px 12px}
+.section-head h2{margin:0;font-size:19px;letter-spacing:.5px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+#wrongBadge{font-style:normal;background:var(--rose);color:#3b0514;border-radius:99px;padding:1px 6px;font-size:11px;margin-left:2px}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mission{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;cursor:pointer;color:inherit;font-family:inherit;transition:transform .12s, border-color .12s, box-shadow .12s;position:relative;overflow:hidden}
+.mission:hover:not(.locked){transform:translateY(-2px);border-color:var(--line2);box-shadow:0 16px 36px rgba(0,0,0,.38)}
+.mission .m-num{font-family:Bahnschrift,Consolas,monospace;font-size:12px;color:var(--muted);letter-spacing:1px;align-self:flex-start;margin-top:3px;flex:none}
+.m-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:25px;flex:none;background:linear-gradient(145deg, color-mix(in srgb, var(--c) 30%, transparent), rgba(255,255,255,.03));border:1px solid color-mix(in srgb, var(--c) 46%, transparent)}
+.m-body{flex:1;min-width:0}
+.m-title{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.m-title .best{font-size:11px;font-weight:700;color:var(--lime);background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.3);padding:1px 7px;border-radius:99px}
+.m-desc{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.m-stars{font-size:14px;letter-spacing:2px;color:var(--amber);margin-top:4px;line-height:1}
+.m-stars .off{color:rgba(255,255,255,.15)}
+.m-go{font-size:12.5px;font-weight:800;color:var(--cyan);white-space:nowrap;flex:none}
+.mission.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.5)} .mission.locked .m-go{color:var(--muted)}
+.tip{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin-top:16px;font-size:13px;line-height:1.65}
+.tip > span{font-size:20px;flex:none} .tip p{margin:0;color:#c7d3ed}
+.footer-note{text-align:center;font-size:12px;margin-top:18px}
+.ach-card{margin-top:14px;padding:14px 16px}
+.ach-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:10px}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ach{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);font-size:12.5px;font-weight:700;min-width:0}
+.ach .ach-ic{font-size:18px;flex:none} .ach .ach-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ach.locked{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-weight:600}
+.ach.locked .ach-ic{filter:grayscale(1);opacity:.5}
+
+/* optional mode rail (theater / custom) */
+.mode-rail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:2px 0 18px}
+.mode-btn{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 15px;border-radius:18px;cursor:pointer;color:inherit;font-family:inherit;background:linear-gradient(145deg, rgba(20,32,66,.92), rgba(10,17,38,.92));border:1px solid var(--line2);box-shadow:0 12px 28px rgba(0,0,0,.32);transition:.12s;position:relative;overflow:hidden}
+.mode-btn::before{content:"";position:absolute;inset:0;background:radial-gradient(240px 120px at 0% 0%, var(--mc, rgba(34,211,238,.22)), transparent 70%);pointer-events:none}
+.mode-btn:hover{transform:translateY(-2px);border-color:var(--mc, var(--cyan));box-shadow:0 18px 36px rgba(0,0,0,.42)}
+.mode-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:25px;flex:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);position:relative;z-index:1}
+.mode-tx{position:relative;z-index:1;min-width:0}
+.mode-tx b{display:block;font-size:15.5px} .mode-tx span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.mode-arrow{margin-left:auto;font-size:13px;font-weight:800;color:var(--mc, var(--cyan));flex:none;position:relative;z-index:1;white-space:nowrap}
+
+/* play */
+.play-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.play-info{flex:1;min-width:0}
+.play-line{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px;flex-wrap:wrap}
+.play-count{margin-left:auto;color:var(--muted);font-family:Bahnschrift,Consolas,monospace;font-size:13px}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .25s;border-radius:99px}
+.combo{font-weight:900;font-size:13.5px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);white-space:nowrap;transition:.15s}
+.combo.hot{color:#2b1200;background:linear-gradient(135deg,#fbbf24,#fb923c);border-color:transparent;box-shadow:0 0 18px rgba(251,191,36,.45);transform:scale(1.05)}
+.qcard{padding:24px;border-radius:22px;min-height:230px;margin-top:10px}
+.qmeta{display:flex;gap:10px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+.qtag{font-size:12px;font-weight:800;letter-spacing:.5px;color:#062033;background:linear-gradient(135deg,var(--cyan),#60a5fa);padding:4px 10px;border-radius:999px}
+.qprompt{font-size:24px;font-weight:800;line-height:1.4;word-break:break-word}
+.qprompt.long{font-size:19px;line-height:1.55}
+.qsub{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.55}
+.qfig{margin-top:10px}.qfig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;transition:.12s;min-height:56px;line-height:1.4}
+.opt:hover:not(:disabled){background:rgba(56,189,248,.12);border-color:var(--cyan);transform:translateY(-1px)}
+.opt .key{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-family:Bahnschrift,Consolas,monospace;font-size:13px;color:var(--muted);flex:none}
+.opt.good{background:rgba(52,211,153,.16);border-color:var(--green);color:#d1fae5}
+.opt.good .key{background:var(--green);color:#052e16}
+.opt.bad{background:rgba(251,113,133,.15);border-color:var(--rose);color:#ffe4e6}
+.opt.bad .key{background:var(--rose);color:#4c0519}
+.opt.sel{border-color:var(--amber);background:rgba(251,191,36,.14)}
+.opt:disabled{cursor:default;opacity:.82}.opt.good:disabled,.opt.bad:disabled{opacity:1}
+.fill-row{display:flex;gap:10px;margin-top:20px}
+.fill-row input{flex:1;min-width:0;font:inherit;font-size:19px;font-weight:700;padding:13px 15px;border-radius:13px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text);outline:none}
+.fill-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.fill-unit{display:flex;align-items:center;font-weight:800;color:var(--amber);font-size:16px}
+.feedback{margin-top:14px;border-radius:16px;padding:14px 16px;border:1px solid var(--line);background:rgba(255,255,255,.04);animation:rise .2s ease}
+.feedback.good{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.09)}
+.feedback.bad{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08)}
+.fb-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:15px}
+.fb-head .gain{color:var(--amber);font-weight:800;font-size:14px}
+.fb-exp{margin-top:6px;color:#c9d6f0;font-size:14px;line-height:1.65}
+.nextwrap{display:flex;justify-content:center;margin-top:16px;min-height:46px}
+
+/* result */
+.result-card{margin-top:5vh;padding:30px 24px;text-align:center;border-radius:24px}
+.res-icon{font-size:60px;line-height:1}
+.res-stars{font-size:40px;letter-spacing:8px;margin:8px 0 4px;color:rgba(255,255,255,.14);min-height:48px}
+.res-stars span.on{color:var(--amber);text-shadow:0 0 18px rgba(251,191,36,.65);animation:pop .4s ease both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.result-card h2{margin:6px 0 4px;font-size:26px}
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 6px}
+.res-grid div{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;padding:12px 6px}
+.res-grid b{display:block;font-size:22px;color:var(--cyan);font-family:Bahnschrift,Consolas,monospace}
+.res-grid span{font-size:12px;color:var(--muted)}
+.res-wrong{text-align:left;margin-top:16px;font-size:13.5px}
+.rw-title{font-weight:800;margin-bottom:8px;color:var(--amber)} .rw-title.good{color:var(--lime)}
+.rw-item{display:flex;gap:8px;align-items:baseline;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:6px;line-height:1.5;flex-wrap:wrap}
+.rw-item .rw-q{color:#dbe6fb;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.rw-item .rw-a{color:var(--green);font-weight:700}
+.res-actions{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* handbook / wrong */
+.sub-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sub-top h2{margin:0;font-size:21px} .sub-top .pill{margin-left:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-size:13.5px;font-weight:700;padding:8px 14px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;transition:.12s}
+.tab.on{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(96,165,250,.15));color:#e0f7ff;border-color:rgba(34,211,238,.5)}
+.book-item{display:flex;gap:12px;padding:11px 14px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:7px;line-height:1.55}
+.speak-btn{border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.1);color:#a5f3fc;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:10px;cursor:pointer;flex:none}
+.speak-btn:hover{background:rgba(34,211,238,.2)}
+.wrong-item{padding:12px 14px;margin-bottom:8px;border-radius:14px}
+.wi-tag{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.wi-prompt{font-size:14.5px;font-weight:700;line-height:1.55;word-break:break-word}
+.wi-ans{font-size:13px;color:var(--green);margin-top:4px}
+
+/* theater */
+.stage-card{padding:16px 16px 18px}
+.scene-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scene-tab{font:inherit;font-size:13.5px;font-weight:800;padding:9px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;transition:.12s}
+.scene-tab:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.scene-tab.on{background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(96,165,250,.15));color:#e0f7ff;border-color:rgba(34,211,238,.55)}
+.scene-tab .done-mark{color:var(--lime);margin-left:4px}
+.theater-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.theater-head h3{margin:0;font-size:17px} .theater-head .muted{font-size:12.5px}
+.chat-area{display:flex;flex-direction:column;gap:12px;min-height:220px;padding:6px 2px 4px}
+.chat-row{display:flex;gap:10px;align-items:flex-end;animation:rise .25s ease}
+.chat-row.right{flex-direction:row-reverse}
+.chat-ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;flex:none;background:linear-gradient(145deg, rgba(34,211,238,.2), rgba(129,140,248,.16));border:1.5px solid rgba(125,165,255,.35)}
+.chat-row.right .chat-ava{background:linear-gradient(145deg, rgba(251,191,36,.24), rgba(251,113,133,.16));border-color:rgba(251,191,36,.4)}
+.chat-msg{max-width:min(78%, 620px);display:flex;flex-direction:column;gap:3px}
+.chat-row.right .chat-msg{align-items:flex-end}
+.chat-name{font-size:11.5px;color:var(--muted);font-weight:700;padding:0 4px}
+.chat-bubble{background:rgba(255,255,255,.065);border:1px solid var(--line2);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15.5px;line-height:1.55;font-weight:600;word-break:break-word}
+.chat-row.right .chat-bubble{background:linear-gradient(145deg, rgba(251,191,36,.16), rgba(251,146,60,.08));border-color:rgba(251,191,36,.38);border-radius:16px 16px 4px 16px}
+.chat-zh{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400;line-height:1.5}
+.chat-tools{display:flex;gap:6px;margin-top:2px}.chat-tools .speak-btn{padding:4px 9px;font-size:11.5px}
+.chat-choices{margin:4px 2px 0;padding:13px 14px;border-radius:16px;background:rgba(34,211,238,.07);border:1px dashed rgba(34,211,238,.4)}
+.chat-choices .cc-title{font-size:13px;font-weight:800;color:#a5f3fc;margin-bottom:9px}
+.choice-btn{display:block;width:100%;text-align:left;padding:11px 13px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.045);color:var(--text);font:inherit;cursor:pointer;transition:.12s}
+.choice-btn:last-child{margin-bottom:0}
+.choice-btn:hover:not(:disabled){background:rgba(56,189,248,.14);border-color:var(--cyan);transform:translateY(-1px)}
+.choice-btn .ce{font-size:14.5px;font-weight:700;line-height:1.5} .choice-btn .cz{font-size:12px;color:var(--muted);margin-top:2px}
+.choice-btn.good{background:rgba(52,211,153,.16);border-color:var(--green)}
+.choice-btn.bad{background:rgba(251,113,133,.14);border-color:var(--rose);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.choice-btn:disabled{cursor:default;opacity:.82}
+.cc-feedback{margin-top:9px;font-size:13px;line-height:1.6;padding:8px 11px;border-radius:10px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.25);color:#fde68a}
+.stage-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.scene-complete{padding:16px;text-align:center;border-radius:16px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);margin-top:12px}
+.scene-complete .big{font-size:44px;line-height:1}
+.scene-complete h4{margin:4px 0 4px;font-size:19px;color:#d1fae5}
+.scene-complete p{margin:0 0 10px;font-size:13px;color:#b6d8cb}
+
+/* modal / toast */
+.modal{position:fixed;inset:0;z-index:120;background:rgba(2,6,16,.72);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.modal-box{width:100%;max-width:760px;max-height:86vh;overflow:auto;padding:20px 22px}
+.modal-box h3{margin:0 0 10px;font-size:19px}
+.modal-box .kb-card{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:10px;line-height:1.75;font-size:14px}
+.modal-box .kb-card h4{margin:0 0 6px;font-size:15px;color:#a5f3fc}
+.modal-box .kb-card ul{margin:4px 0;padding-left:20px}
+.modal-box .kb-card code{background:rgba(251,191,36,.12);color:#fde68a;padding:2px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:13px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.switchrow input{width:18px;height:18px;accent-color:#22d3ee}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:150;opacity:0;pointer-events:none;background:rgba(8,15,32,.95);border:1px solid var(--line2);color:#e0f2fe;padding:10px 16px;border-radius:12px;font-size:13.5px;transition:.22s;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .mission-grid,.mode-rail{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .opts{grid-template-columns:1fr}
+  .res-grid{grid-template-columns:repeat(2,1fr)}
+  .profile{min-width:0;flex:1 1 100%}
+  .qprompt{font-size:20px}.qprompt.long{font-size:17.5px}
+  .qcard{padding:18px 16px 20px}
+  .chat-msg{max-width:82%}.chat-bubble{font-size:14px}
+  .ach-grid{grid-template-columns:repeat(2,1fr)}
+  #app{padding:16px 12px 50px}
+}
+/* ================= 近代风云录 · 历史游戏专属样式 ================= */
+:root{
+  --cyan:#eab308; --amber:#fbbf24; --lime:#a3e635; --rose:#fb7185; --violet:#c084fc; --green:#34d399;
+  --line:rgba(234,179,8,.18); --line2:rgba(234,179,8,.36);
+  --muted:#b7a98f;
+}
+body{
+  background:
+    radial-gradient(1000px 620px at 88% -10%, rgba(234,179,8,.13), transparent 60%),
+    radial-gradient(820px 600px at -5% 12%, rgba(239,68,68,.11), transparent 55%),
+    radial-gradient(900px 720px at 50% 112%, rgba(180,83,9,.15), transparent 60%),
+    #0b0908;
+}
+body::before{
+  background-image:linear-gradient(rgba(234,179,8,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(234,179,8,.05) 1px, transparent 1px);
+}
+.card{
+  background:linear-gradient(160deg, rgba(36,27,20,.93), rgba(15,12,10,.92));
+  border-color:rgba(234,179,8,.22);
+  box-shadow:0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.brand h1{
+  font-family:"STKaiti","KaiTi","Kaiti SC","Microsoft YaHei",serif;
+  background:linear-gradient(100deg,#fff7e0 8%,#fcd34d 48%,#fb7185 88%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  letter-spacing:2px;
+}
+.brand h1 span{color:#fcd34d; -webkit-text-fill-color:#fcd34d;}
+.unit-badge{background:linear-gradient(135deg,#f59e0b,#dc2626); color:#fff7ed; letter-spacing:1.5px;}
+.avatar{background:linear-gradient(145deg,rgba(234,179,8,.25),rgba(239,68,68,.16)); border-color:rgba(234,179,8,.4);}
+.xpbar i{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+.btn{background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#2b1400; box-shadow:0 10px 24px rgba(251,191,36,.22);}
+.btn.gold{background:linear-gradient(135deg,#fb923c,#ef4444); color:#fff7ed; box-shadow:0 10px 24px rgba(239,68,68,.26);}
+.btn.ghost{background:rgba(255,255,255,.05); color:var(--text); border:1px solid rgba(234,179,8,.32);}
+.icon-btn{background:rgba(255,255,255,.05); border-color:rgba(234,179,8,.32);}
+.pill{background:rgba(234,179,8,.13); color:#fde68a; border-color:rgba(234,179,8,.34);}
+.streak-line{color:#fde68a; background:rgba(251,191,36,.09); border-color:rgba(251,191,36,.28);}
+.qtag{color:#2b1400; background:linear-gradient(135deg,#fbbf24,#f97316);}
+.speak-btn{border-color:rgba(234,179,8,.36); background:rgba(234,179,8,.1); color:#fde68a;}
+.speak-btn:hover{background:rgba(234,179,8,.22);}
+.qprompt{font-family:"STKaiti","KaiTi","Kaiti SC","Microsoft YaHei",serif; letter-spacing:.5px;}
+.qcard{border-color:rgba(234,179,8,.24);}
+.opt{background:rgba(255,255,255,.04); border-color:rgba(234,179,8,.3);}
+.opt:hover:not(:disabled){background:rgba(234,179,8,.12); border-color:var(--amber);}
+.opt.sel{border-color:var(--amber); background:rgba(251,191,36,.16);}
+.combo.hot{background:linear-gradient(135deg,#fbbf24,#f97316); color:#2b1200;}
+.progress i{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+.chat-row .chat-ava{background:linear-gradient(145deg,rgba(234,179,8,.22),rgba(239,68,68,.16)); border-color:rgba(234,179,8,.4);}
+.chat-row.right .chat-ava{background:linear-gradient(145deg,rgba(239,68,68,.24),rgba(251,191,36,.16)); border-color:rgba(239,68,68,.42);}
+.chat-choices{background:rgba(234,179,8,.07); border-color:rgba(234,179,8,.42);}
+.chat-choices .cc-title{color:#fde68a;}
+.choice-btn{border-color:rgba(234,179,8,.28);}
+.choice-btn:hover:not(:disabled){background:rgba(234,179,8,.12); border-color:var(--amber);}
+.stage-card{padding:16px 16px 18px;}
+.modal-box .kb-card{border-color:rgba(234,179,8,.2); background:rgba(255,255,255,.035);}
+.modal-box .kb-card h4{color:#fde68a;}
+.modal-box .kb-card b{color:#fcd34d;}
+
+/* ---------- 首页模式按钮：2 列 ---------- */
+.mode-rail{grid-template-columns:repeat(2,1fr);}
+.mode-btn{border-color:rgba(234,179,8,.3);}
+.mode-btn .mode-arrow{font-size:12.5px;}
+
+/* ---------- 首页：近代史时空长卷地图 ---------- */
+.hist-map{
+  position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1000/400;margin-bottom:10px;
+  border:1.5px solid rgba(234,179,8,.38);
+  box-shadow:0 22px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.hist-svg{position:absolute;inset:0}
+.hist-svg svg{width:100%;height:100%;display:block}
+.hist-markers{position:absolute;inset:0}
+.h-node{
+  position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;
+  cursor:pointer;font-family:inherit;color:inherit;background:none;border:0;padding:0;z-index:2;transition:transform .15s;
+}
+.h-node:hover:not(.locked){transform:translate(-50%,-50%) scale(1.1);z-index:6}
+.h-year{
+  font-size:10.5px;font-weight:800;color:#fde68a;background:rgba(10,8,6,.78);padding:1px 6px;border-radius:999px;
+  border:1px solid rgba(234,179,8,.32);line-height:1.35;white-space:nowrap;
+}
+.h-dot{
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;position:relative;
+  background:radial-gradient(circle at 32% 28%,#4a3520,#1c130b 70%);border:2.5px solid var(--c,#fbbf24);
+  box-shadow:0 5px 14px rgba(0,0,0,.55), 0 0 18px color-mix(in srgb, var(--c,#fbbf24) 50%, transparent);
+}
+.h-node.done .h-dot{background:radial-gradient(circle at 32% 28%,#2f5e2a,#122b11 70%);border-color:var(--lime)}
+.h-node.current .h-dot{animation:hPulse 1.7s ease-in-out infinite}
+@keyframes hPulse{
+  0%,100%{box-shadow:0 5px 14px rgba(0,0,0,.55), 0 0 0 0 color-mix(in srgb, var(--c,#fbbf24) 55%, transparent)}
+  50%{box-shadow:0 5px 14px rgba(0,0,0,.55), 0 0 0 11px transparent}
+}
+.h-label{
+  font-size:11.5px;font-weight:800;white-space:nowrap;background:rgba(10,8,6,.86);border:1px solid rgba(234,179,8,.32);
+  padding:2px 8px;border-radius:999px;color:#fff4d6;text-shadow:0 1px 3px #000;
+}
+.h-stars{font-size:10px;line-height:1;color:var(--amber);letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 3px #000}
+.h-stars .off{color:rgba(255,255,255,.26)}
+.h-node.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.7)}
+.h-node.locked .h-label{color:#b9ad97}
+.hist-caption{
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;max-width:94%;text-align:center;
+  font-size:11.5px;font-weight:700;color:#ffe9b0;background:rgba(10,8,6,.72);border:1px solid rgba(255,220,140,.22);
+  padding:4px 14px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px);
+}
+.hist-subhead{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;font-size:14px;font-weight:800;color:#fde68a}
+
+/* ---------- 时空长廊 ---------- */
+.tl-card{padding:14px 14px 8px;margin-bottom:12px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px;color:#d6c9b4;margin-bottom:6px}
+.tl-legend i.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tl-legend .dot.old{background:#fbbf24}
+.tl-legend .dot.new{background:#f87171}
+.tl-count{margin-left:auto;font-weight:800;color:#fde68a}
+.tl-count b{color:#fff}
+.tl-scroll{overflow-x:auto;overflow-y:hidden;border-radius:14px;background:rgba(0,0,0,.22)}
+.tl-svg-inner{min-width:1080px;padding:2px 0 4px}
+.tl-svg-inner svg{display:block;width:100%;height:auto}
+.tl-event{cursor:pointer}
+.tl-event:hover circle{stroke:#fff}
+.tl-event circle{transition:fill .15s, stroke .15s}
+.tl-detail{padding:16px 18px;min-height:150px}
+.tl-empty{color:#a99c85;font-size:14px;line-height:1.7}
+.tl-d-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tl-d-year{
+  font-family:Bahnschrift,Consolas,monospace;font-size:15px;font-weight:900;color:#fbbf24;
+  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);padding:3px 10px;border-radius:999px;
+}
+.tl-detail h3{margin:0;font-size:19px;color:#fff4d6;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif}
+.tl-detail p{margin:7px 0 0;font-size:14.5px;line-height:1.8;color:#d8ccb8}
+.tl-detail .tl-unit{font-size:12px;color:#a99c85;margin-top:8px}
+.tl-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- 时空排序 ---------- */
+.game-card{padding:16px 18px;min-height:420px}
+.game-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.game-head h3{margin:0;font-size:18px;color:#fff4d6;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif}
+.round-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.round-pill{
+  font:inherit;font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(234,179,8,.3);background:rgba(255,255,255,.04);color:#c9bca6;cursor:pointer;
+}
+.round-pill.on{background:rgba(234,179,8,.18);color:#fff4d6;border-color:var(--amber)}
+.round-pill.done{border-color:var(--lime);color:#d9f99d}
+.order-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.order-slot{
+  min-height:62px;border-radius:12px;border:1.5px dashed rgba(234,179,8,.3);padding:8px 10px;
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.025);
+}
+.order-slot.filled{border-style:solid;border-color:rgba(163,230,53,.55);background:rgba(163,230,53,.09)}
+.order-slot .os-n{
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);
+  font-size:11px;font-weight:800;color:#c9bca6;flex:none;
+}
+.order-slot.filled .os-n{background:var(--lime);color:#0c1a06}
+.order-slot .os-t{min-width:0}
+.order-slot .os-name{font-size:13.5px;font-weight:800;line-height:1.4;color:#f5ecd9}
+.order-slot .os-year{font-size:11px;color:#a99c85;font-family:Bahnschrift,Consolas,monospace}
+.order-bank{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;min-height:60px}
+.order-card-btn{
+  font:inherit;font-size:14px;font-weight:800;padding:11px 14px;border-radius:12px;border:1px solid rgba(234,179,8,.36);
+  background:linear-gradient(145deg, rgba(71,52,28,.78), rgba(35,25,15,.82));color:#fff4d6;cursor:pointer;transition:.12s;
+}
+.order-card-btn:hover{transform:translateY(-2px);border-color:var(--amber);background:rgba(120,86,36,.6)}
+.order-card-btn.bad{animation:shake .3s ease;border-color:var(--rose);background:rgba(251,113,133,.18)}
+.order-msg{margin-top:12px;min-height:24px;font-size:13.5px;font-weight:700;color:#fde68a;line-height:1.6}
+.order-msg.ok{color:#bef264}
+.order-msg.bad{color:#fda4af}
+.game-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.game-done{
+  margin-top:10px;padding:14px;border-radius:14px;text-align:center;
+  background:rgba(163,230,53,.09);border:1px solid rgba(163,230,53,.4);
+}
+.game-done h4{margin:2px 0 6px;font-size:18px;color:#ecfccb}
+.game-done p{margin:0 0 10px;font-size:13px;color:#c9d6b0}
+
+/* ---------- 风云人物连线 ---------- */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.match-col h4{margin:0 0 8px;font-size:13px;color:#c9bca6;font-weight:800;letter-spacing:.5px}
+.match-item{
+  display:block;width:100%;text-align:left;padding:10px 11px;margin-bottom:8px;border-radius:12px;
+  border:1px solid rgba(234,179,8,.28);background:rgba(255,255,255,.04);color:#f5ecd9;
+  font:inherit;font-size:13.5px;font-weight:700;line-height:1.45;cursor:pointer;transition:.12s;min-height:46px;
+}
+.match-item:hover:not(:disabled){border-color:var(--amber);background:rgba(234,179,8,.1);transform:translateY(-1px)}
+.match-item.sel{border-color:var(--amber);background:rgba(234,179,8,.22);box-shadow:0 0 0 2px rgba(251,191,36,.25)}
+.match-item.done{border-color:rgba(163,230,53,.55);background:rgba(163,230,53,.12);color:#d9f99d;opacity:.85;cursor:default}
+.match-item.bad{animation:shake .3s ease;border-color:var(--rose)}
+.match-item:disabled{cursor:default}
+
+@media (max-width:760px){
+  .h-dot{width:28px;height:28px;font-size:14px;border-width:2px}
+  .h-year{font-size:8.5px;padding:0 4px}
+  .h-label,.h-stars{display:none}
+  .hist-caption{font-size:10px;padding:3px 9px;bottom:5px}
+  .mode-rail{grid-template-columns:1fr}
+  .order-slots{grid-template-columns:1fr 1fr}
+  .match-cols{gap:6px}
+  .match-item{font-size:12px;padding:8px 8px}
+  .tl-detail h3{font-size:17px}
+}
+
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen on">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="unit-badge" id="mUnit">UNIT</div>
+          <h1 id="mTitle">学科闯关王<span id="mSub">互动学习闯关</span></h1>
+          <p class="muted" id="mSubject"></p>
+          <div class="streak-line">🔥 连续学习 <b id="stStreak">0</b> 天 · 今天也要加油！</div>
+        </div>
+        <div class="profile card">
+          <div class="avatar" id="avatar">🧑‍🚀</div>
+          <div class="pinfo">
+            <div class="lvline"><b id="lvName">Lv.1</b><span class="xpnum" id="xpNum">0 XP</span></div>
+            <div class="xpbar"><i id="xpFill"></i></div>
+            <div class="muted small" id="lvHint"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b id="stRight">0</b><span>累计答对</span></div>
+        <div class="stat"><b id="stAcc">—</b><span>总正确率</span></div>
+        <div class="stat"><b id="stStars">0 / 0</b><span>收集星星</span></div>
+        <div class="stat"><b id="stWrong">0</b><span>错题待消灭</span></div>
+      </div>
+    </header>
+
+    <div class="mode-rail" id="modeRail" hidden></div>
+
+    <div class="section-head">
+      <h2>🎯 闯关地图</h2>
+      <div class="head-actions">
+        <button class="btn ghost sm" id="btnBook">📘 知识手册</button>
+        <button class="btn ghost sm" id="btnFormula" hidden>🧮 资料卡</button>
+        <button class="btn ghost sm" id="btnWrong">📕 错题本 <em id="wrongBadge">0</em></button>
+        <button class="btn ghost sm" id="btnSettings">⚙️ 设置</button>
+      </div>
+    </div>
+    <div class="mission-grid" id="missionGrid"></div>
+
+    <div class="tip card">
+      <span>💡</span>
+      <p><b>玩法：</b>按顺序闯关，先读知识卡再答题；每题都有解析，答错的题会自动收进错题本，在错题特训里答对一次就能消灭它。每关最多 3 颗星，按正确率 90% / 70% / 50% 评定。</p>
+    </div>
+
+    <div class="card ach-card">
+      <div class="ach-head">🏅 成就墙 <span class="muted small" id="achCount">0 / 0</span></div>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+    <p class="footer-note muted">单文件离线游戏 · 进度自动保存在本机浏览器 · 建议用 Chrome / Edge 打开 · 支持英文朗读</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="play" class="screen">
+    <div class="play-top">
+      <button class="icon-btn" id="playExit" title="退出本局">✕</button>
+      <div class="play-info">
+        <div class="play-line"><span class="pill" id="playTag">关卡</span><b id="playTitle"></b><span class="play-count" id="playCount"></span></div>
+        <div class="progress"><i id="playFill"></i></div>
+      </div>
+      <div class="combo" id="playCombo">🔥 0</div>
+    </div>
+    <div class="card qcard" id="qcard">
+      <div class="qmeta"><span class="qtag" id="qTag"></span><span class="muted small" id="qSource"></span></div>
+      <div class="qprompt" id="qPrompt"></div>
+      <div class="qsub" id="qSub"></div>
+      <div class="qfig" id="qFig"></div>
+      <div id="qBody"></div>
+    </div>
+    <div class="feedback" id="feedback" hidden></div>
+    <div class="nextwrap"><button class="btn" id="btnNext" hidden>继续 →</button></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="screen">
+    <div class="card result-card">
+      <div class="res-icon" id="resIcon">🏆</div>
+      <div class="res-stars" id="resStars"></div>
+      <h2 id="resTitle">本关完成！</h2>
+      <p class="muted" id="resSub" style="margin:4px 0 0;font-size:14px"></p>
+      <div class="res-grid">
+        <div><b id="resAcc">0%</b><span>正确率</span></div>
+        <div><b id="resRight">0</b><span>答对题数</span></div>
+        <div><b id="resCombo">0</b><span>最高连击</span></div>
+        <div><b id="resXp">+0</b><span>获得 XP</span></div>
+      </div>
+      <div class="res-wrong" id="resWrong"></div>
+      <div class="res-actions">
+        <button class="btn ghost" id="resHome">🏠 返回首页</button>
+        <button class="btn" id="resAgain">🔄 再来一次</button>
+        <button class="btn gold" id="resNext">下一关 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THEATER（可选） ============ -->
+  <section id="theater" class="screen">
+    <div class="sub-top">
+      <button class="icon-btn" id="theaterBack">←</button>
+      <h2>🎭 情景剧场</h2>
+      <span class="muted small">听角色说话 · 帮他们选出最合适的台词</span>
+    </div>
+    <div class="scene-tabs" id="sceneTabs"></div>
+    <div class="card stage-card" id="theaterStage"></div>
+  </section>
+
+  <!-- ============ WRONG BOOK ============ -->
+  <section id="wrong" class="screen">
+    <div class="sub-top">
+      <button class="icon-btn" id="wrongBack">←</button>
+      <h2>📕 错题本</h2>
+      <span class="pill" id="wrongCount">0 题</span>
+    </div>
+    <p class="muted small" style="margin:0 4px 12px">答错的题会收进这里；在错题特训中答对一次，就能把它彻底消灭。</p>
+    <div id="wrongList"></div>
+    <button class="btn gold" id="btnWrongRun" style="width:100%;margin-top:12px">🎯 开始错题特训</button>
+  </section>
+
+    <!-- ============ 时空长廊 ============ -->
+  <section id="screen-timeline" class="screen">
+    <div class="sub-top">
+      <button class="icon-btn" id="tlBack">←</button>
+      <h2>🕰️ 时空长廊</h2>
+      <span class="muted small">点亮事件，穿越 1840—1949</span>
+    </div>
+    <div class="card tl-card">
+      <div class="tl-legend">
+        <span><i class="dot old"></i>旧民主主义革命时期（1840—1919）</span>
+        <span><i class="dot new"></i>新民主主义革命时期（1919—1949）</span>
+        <span class="tl-count">已点亮 <b id="tlCount">0</b> / 26</span>
+      </div>
+      <div class="tl-scroll"><div class="tl-svg-inner" id="tlSvg"></div></div>
+    </div>
+    <div class="card tl-detail" id="tlDetail"></div>
+  </section>
+
+  <!-- ============ 时空排序 ============ -->
+  <section id="screen-order" class="screen">
+    <div class="sub-top">
+      <button class="icon-btn" id="orderBack">←</button>
+      <h2>📜 时空排序</h2>
+      <span class="muted small">按时间先后点击事件卡片</span>
+    </div>
+    <div class="card game-card" id="orderBody"></div>
+  </section>
+
+  <!-- ============ 风云人物连线 ============ -->
+  <section id="screen-match" class="screen">
+    <div class="sub-top">
+      <button class="icon-btn" id="matchBack">←</button>
+      <h2>🧑 风云人物连线</h2>
+      <span class="muted small">把历史人物和他们的贡献配成一对</span>
+    </div>
+    <div class="card game-card" id="matchBody"></div>
+  </section>
+
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="mainModal">
+  <div class="card modal-box">
+    <div id="mainModalBody"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm" id="mainModalClose">关闭</button></div>
+  </div>
+</div>
+<div class="modal" id="settingsModal">
+  <div class="card modal-box" style="max-width:380px">
+    <h3>⚙️ 设置</h3>
+    <label class="switchrow"><span>🔊 游戏音效</span><input type="checkbox" id="setSound"></label>
+    <label class="switchrow"><span>🗣️ 答对后自动朗读（若题目提供 say）</span><input type="checkbox" id="setAutoRead"></label>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost sm" id="btnReset" style="margin-right:auto">重置全部进度</button>
+      <button class="btn sm" id="btnCloseSettings">完成</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   学科闯关游戏模板 · 单文件引擎
+   数据由 build.py 注入：GAME_DATA
+   可扩展：custom.css / custom.html / custom.js
+   ===================================================================== */
+const GAME_DATA = /*__GAME_DATA__*/ {"meta":{"title":"近代风云录","subtitle":"MODERN CHINA 1840—1949 · 历史闯关","unit":"八上历史","subjectLine":"统编版（人教版）八年级上册 · 中国近代史 · 7 个单元 + 活动课","avatar":"📜","storageKey":"hist8a_v1","xpName":"XP","speechLang":"zh-CN"},"missions":[{"id":"m1","name":"鸦片风云","icon":"⚓","color":"#f59e0b","desc":"第一单元 · 中国开始沦为半殖民地半封建社会（1840—1864）","knowledge":[{"title":"鸦片战争与虎门销烟","html":"<ul><li>英国为<b>打开中国市场<\/b>，向中国走私鸦片。鸦片泛滥导致白银外流、摧残身心、削弱军队战斗力。<\/li><li>1838年底道光帝派<b>林则徐<\/b>为钦差大臣赴广东禁烟；<b>1839年6月3日至25日<\/b>，林则徐在<b>虎门海滩<\/b>当众销毁鸦片。虎门销烟是中国人民禁烟斗争的伟大胜利，显示了中华民族反抗外来侵略的坚强意志。<\/li><li><b>1840年6月<\/b>英国舰队封锁广东海面，鸦片战争爆发；1841年英军强占香港岛；1842年8月清政府被迫签订《南京条约》。<\/li><li><b>失败根本原因：<\/b>中国落后的封建制度无法对抗先进的资本主义制度。<\/li><\/ul>"},{"title":"《南京条约》与鸦片战争的影响","html":"<ul><li><b>1842年《南京条约》<\/b>（中国近代史上第一个不平等条约）：割<b>香港岛<\/b>给英国；赔款<b>2100万银元<\/b>；开放<b>广州、厦门、福州、宁波、上海<\/b>五处为通商口岸；英商进出口货物应纳税款，必须经过双方协议。<\/li><li>附件：领事裁判权、片面最惠国待遇、在通商口岸租地建房等。<\/li><li><b>影响：<\/b>中国独立主权的完整性遭到破坏，传统的小农经济逐步瓦解，中国<b>开始沦为半殖民地半封建社会<\/b>；鸦片战争成为中国近代史的开端。<\/li><\/ul>"},{"title":"第二次鸦片战争与沙俄侵华","html":"<ul><li><b>1856年10月—1860年10月<\/b>；主凶：<b>英国、法国<\/b>；帮凶：美国、俄国。借口：英国“亚罗号事件”、法国“马神甫事件”。<\/li><li><b>1860年10月英法联军火烧圆明园<\/b>，占领北京。<\/li><li><b>《天津条约》（1858）：<\/b>外国公使进驻北京；增开汉口、南京等十处通商口岸；外国商船和军舰可以在长江各口岸自由航行；赔偿英法巨额白银。<\/li><li><b>《北京条约》（1860）：<\/b>承认《天津条约》有效；增开天津为商埠；割九龙司地方一区给英国；赔款额大幅增加。<\/li><li>第二次鸦片战争前后，<b>沙俄<\/b>共割占中国东北和西北领土<b>150多万平方千米<\/b>。<\/li><li><b>影响：<\/b>中国半殖民地化程度<b>进一步加深<\/b>。<\/li><\/ul>"},{"title":"太平天国运动","html":"<ul><li>1843年洪秀全创立“拜上帝会”；<b>1851年1月11日金田起义<\/b>，建号太平天国；1853年定都天京（南京），颁布《天朝田亩制度》（不分男女，按人口和年龄平均分配土地；带有很大空想性，无法实现）。<\/li><li>1856年<b>天京事变<\/b>，太平天国由盛转衰；洪仁玕《资政新篇》提出向西方学习、改革内政，是中国最早提出发展资本主义的方案。<\/li><li><b>1864年天京陷落<\/b>，运动失败。<\/li><li><b>性质：<\/b>中国历史上规模最宏大的一次反封建反侵略的农民战争。<\/li><li><b>失败原因：<\/b>农民阶级的局限性（根本原因）、中外反动势力联合镇压。它沉重打击了清朝统治和外国侵略势力。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"鸦片战争的原因","q":"英国发动鸦片战争的根本原因是？","opts":["打开中国市场，倾销商品、掠夺原料","林则徐虎门销烟","清政府禁止鸦片贸易","中英贸易中中国处于出超地位"],"ans":"打开中国市场，倾销商品、掠夺原料","exp":"英国完成工业革命后，急需打开中国市场；虎门销烟只是英国发动战争的借口（导火线）。"},{"type":"single","kp":"《南京条约》","q":"1842年签订的中国近代史上第一个不平等条约是？","opts":["《南京条约》","《北京条约》","《马关条约》","《辛丑条约》"],"ans":"《南京条约》","exp":"1842年8月，清政府被迫签订中英《南京条约》，中国开始沦为半殖民地半封建社会。"},{"type":"multi","kp":"《南京条约》内容（多选）","q":"下列属于《南京条约》内容的有？","opts":["割香港岛给英国","赔款2100万银元","开放广州、厦门、福州、宁波、上海五处为通商口岸","允许日本在通商口岸开设工厂"],"ans":["割香港岛给英国","赔款2100万银元","开放广州、厦门、福州、宁波、上海五处为通商口岸"],"exp":"“允许日本在通商口岸开设工厂”是1895年《马关条约》的内容。"},{"type":"single","kp":"鸦片战争的影响","q":"鸦片战争后，中国开始沦为？","opts":["半殖民地半封建社会","封建社会","资本主义社会","社会主义社会"],"ans":"半殖民地半封建社会","exp":"鸦片战争使中国独立主权的完整性遭到破坏，传统的小农经济逐步瓦解，中国开始沦为半殖民地半封建社会，是中国近代史的开端。"},{"type":"fill","kp":"鸦片战争时间","q":"英国发动鸦片战争是在 ______ 年。","ans":1840,"unit":"年","exp":"1840年6月英国舰队封锁广东海面，鸦片战争爆发；1842年清政府战败签订《南京条约》。"},{"type":"single","kp":"鸦片战争失败原因","q":"清朝在鸦片战争中失败的根本原因是？","opts":["中国落后的封建制度无法对抗先进的资本主义制度","英国船坚炮利","林则徐指挥失误","清政府没有组织抵抗"],"ans":"中国落后的封建制度无法对抗先进的资本主义制度","exp":"英国综合国力强大、船坚炮利是重要原因，但根本原因在于清朝封建专制制度腐败、国力衰弱。"},{"type":"single","kp":"第二次鸦片战争","q":"第二次鸦片战争的主凶是？","opts":["英国和法国","美国和俄国","英国和美国","日本和俄国"],"ans":"英国和法国","exp":"第二次鸦片战争的主凶是英国、法国，美国和俄国是帮凶。"},{"type":"single","kp":"火烧圆明园","q":"1860年，火烧圆明园的侵略者是？","opts":["英法联军","八国联军","英美联军","日俄联军"],"ans":"英法联军","exp":"1860年10月，英法联军攻入北京，火烧圆明园，犯下滔天罪行。"},{"type":"multi","kp":"第二次鸦片战争条约（多选）","q":"第二次鸦片战争期间签订的不平等条约有？","opts":["《天津条约》","《北京条约》","《南京条约》","《马关条约》"],"ans":["《天津条约》","《北京条约》"],"exp":"1858年签订《天津条约》，1860年签订《北京条约》；《南京条约》是鸦片战争后签订，《马关条约》是甲午中日战争后签订。"},{"type":"fill","kp":"沙俄割占领土","q":"第二次鸦片战争前后，沙俄共割占中国东北和西北领土 ______ 多万平方千米。","ans":150,"unit":"万平方千米","exp":"沙俄趁火打劫，通过一系列不平等条约割占中国东北和西北领土150多万平方千米。"},{"type":"single","kp":"第二次鸦片战争的影响","q":"第二次鸦片战争使中国社会？","opts":["半殖民地化程度进一步加深","开始沦为半殖民地半封建社会","完全陷入半殖民地半封建社会的深渊","大大加深了半殖民地化程度"],"ans":"半殖民地化程度进一步加深","exp":"鸦片战争：开始沦为；第二次鸦片战争：进一步加深；甲午中日战争：大大加深；八国联军侵华：完全陷入。"},{"type":"single","kp":"太平天国运动","q":"太平天国运动爆发的标志是？","opts":["金田起义","永安建制","定都天京","天京事变"],"ans":"金田起义","exp":"1851年1月11日，洪秀全在广西桂平金田村发动起义，建号太平天国。"},{"type":"single","kp":"《天朝田亩制度》","q":"关于太平天国颁布的《天朝田亩制度》，说法正确的是？","opts":["主张不分男女，按人口和年龄平均分配土地，带有很大空想性","是中国最早提出发展资本主义的方案","在解放区实现了耕者有其田","是资产阶级革命的纲领"],"ans":"主张不分男女，按人口和年龄平均分配土地，带有很大空想性","exp":"《天朝田亩制度》是农民阶级的理想蓝图，无法实现；最早提出发展资本主义的方案是洪仁玕的《资政新篇》。"},{"type":"single","kp":"天京事变","q":"太平天国由盛转衰的转折点是？","opts":["天京事变","金田起义","北伐失利","天京陷落"],"ans":"天京事变","exp":"1856年天京事变使太平天国领导集团分裂、元气大伤，由盛转衰；1864年天京陷落标志运动失败。"},{"type":"fill","kp":"太平天国失败","q":"太平天国运动失败（天京陷落）是在 ______ 年。","ans":1864,"unit":"年","exp":"1864年天京陷落，太平天国运动失败。"}]},{"id":"m2","name":"救亡图存","icon":"🚢","color":"#ef4444","desc":"第二单元 · 早期现代化的初步探索和民族危机加剧（1860s—1901）","knowledge":[{"title":"洋务运动","html":"<ul><li><b>时间：<\/b>19世纪60年代—90年代中期；<b>目的：<\/b>强兵富国，维护清王朝统治。<\/li><li><b>代表人物：<\/b>中央奕訢；地方<b>曾国藩、李鸿章、左宗棠、张之洞<\/b>。<\/li><li><b>口号：<\/b>前期“<b>自强<\/b>”（军事工业：安庆内军械所、江南机器制造总局、福州船政局）；后期“<b>求富<\/b>”（民用企业：轮船招商局、开平煤矿、汉阳铁厂、湖北织布局）。<\/li><li><b>其他：<\/b>创办新式学堂（1862年京师同文馆）；筹建南洋、北洋、福建、广东海军；1885年成立海军衙门，北洋舰队成军。<\/li><li><b>评价：<\/b>中国历史上第一次近代化运动（地主阶级自救运动）；客观上促进了中国民族资本主义的产生，对外国资本入侵起一定抵制作用；但只学技术、不改变封建制度，没有使中国走上富强道路。<\/li><\/ul>"},{"title":"边疆危机与民族资本主义的发展","html":"<ul><li>19世纪六七十年代，美、日侵略台湾；俄国侵占伊犁。<b>左宗棠<\/b>率军收复新疆（1875年出兵，1878年收复除伊犁外地区）；<b>1884年清政府在新疆建省<\/b>。<\/li><li>1884年中法战争爆发，1885年<b>冯子材取得镇南关大捷<\/b>；中法战争后<b>1885年台湾建省<\/b>。<\/li><li><b>民族资本主义发展：<\/b>19世纪六七十年代产生，甲午战后初步发展；<b>张謇<\/b>提出“实业救国”，创办大生纱厂；一战期间（1914—1918）出现短暂春天。<\/li><li>特点：以轻工业为主，地区分布不平衡（集中在沿海、沿江），总体比较落后。<\/li><\/ul>"},{"title":"甲午中日战争与《马关条约》","html":"<ul><li><b>1894—1895年<\/b>：1894年7月丰岛海战爆发；平壤战役（左宝贵牺牲）；<b>黄海海战<\/b>（<b>邓世昌<\/b>率致远舰英勇殉国）；辽东半岛战役（旅顺大屠杀）；<b>威海卫战役<\/b>北洋舰队全军覆没。<\/li><li><b>《马关条约》（1895年）：<\/b>割辽东半岛、台湾全岛及所有附属各岛屿、澎湖列岛给日本；赔偿日本兵费白银<b>2亿两<\/b>；开放沙市、重庆、苏州、杭州为商埠；<b>允许日本在通商口岸开设工厂<\/b>（便利列强对华资本输出，严重阻碍中国民族资本主义发展）。<\/li><li><b>影响：<\/b>使中国丧失更多主权，<b>大大加深<\/b>了中国半殖民地化程度；列强掀起<b>瓜分中国的狂潮<\/b>。<\/li><li>1899年美国提出“<b>门户开放<\/b>”照会，要求“利益均沾”。<\/li><\/ul>"},{"title":"戊戌变法","html":"<ul><li><b>序幕：<\/b>1895年“<b>公车上书<\/b>”（康有为、梁启超），维新变法运动兴起。<\/li><li><b>宣传：<\/b>梁启超《时务报》发表《变法通议》；严复《国闻报》，翻译《天演论》；组织强学会等。<\/li><li><b>百日维新：<\/b>1898年6月11日光绪帝颁布“明定国是”诏书。内容：裁撤冗官冗员，允许官民上书言事；鼓励私人兴办工矿企业，发展农工商业；废除八股，改试策论，开办京师大学堂；裁减绿营，训练新式军队。<\/li><li><b>结果：<\/b>1898年9月21日慈禧太后发动戊戌政变，囚禁光绪帝，杀害谭嗣同等“戊戌六君子”，变法失败。<\/li><li><b>意义：<\/b>在思想文化方面产生广泛而持久的影响，起到<b>思想启蒙<\/b>作用；说明资产阶级改良道路在半殖民地半封建的中国行不通。<\/li><\/ul>"},{"title":"义和团运动与《辛丑条约》","html":"<ul><li><b>义和团运动：<\/b>兴起于山东、直隶，口号“<b>扶清灭洋<\/b>”；是反帝爱国运动，但具有盲目排外、对清政府认识不清的局限性。<\/li><li><b>八国联军侵华（1900年）：<\/b>英、美、俄、日、法、德、意、奥八国；廊坊阻击战、天津保卫战（聂士成牺牲），攻占北京。<\/li><li><b>《辛丑条约》（1901年）：<\/b>赔款白银<b>4.5亿两<\/b>，分39年还清，本息共9.8亿两；<b>清政府保证严禁人民参加各种形式的反帝活动<\/b>；拆除大沽炮台，允许外国军队驻扎从北京到山海关铁路沿线要地；划定北京东交民巷为使馆界，不准中国人居住；改总理衙门为外务部，班列六部之前。<\/li><li><b>影响：<\/b>中国<b>完全陷入半殖民地半封建社会的深渊<\/b>；清政府沦为帝国主义统治中国的工具。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"洋务运动的口号","q":"洋务运动前期和后期分别打出的口号是？","opts":["“自强”“求富”","“师夷长技”“变法维新”","“扶清灭洋”“驱除鞑虏”","“民主”“科学”"],"ans":"“自强”“求富”","exp":"洋务运动前期以“自强”为口号创办军事工业，后期以“求富”为口号创办民用企业。"},{"type":"single","kp":"洋务派代表","q":"下列人物中，属于洋务派地方代表的是？","opts":["曾国藩、李鸿章、左宗棠、张之洞","康有为、梁启超","孙中山、黄兴","陈独秀、李大钊"],"ans":"曾国藩、李鸿章、左宗棠、张之洞","exp":"洋务派在中央以奕訢为代表，在地方以曾国藩、李鸿章、左宗棠、张之洞为代表。"},{"type":"single","kp":"洋务运动的评价","q":"洋务运动是中国历史上第一次？","opts":["近代化运动","资产阶级革命","思想解放运动","农民战争"],"ans":"近代化运动","exp":"洋务运动是地主阶级的自救运动，也是中国历史上第一次近代化运动，客观上促进了中国民族资本主义的产生。"},{"type":"single","kp":"洋务运动的局限","q":"洋务运动没有使中国走上富强道路，根本原因是？","opts":["只学习西方先进技术，没有改变封建制度","没有创办军事工业","没有得到外国支持","慈禧太后反对洋务运动"],"ans":"只学习西方先进技术，没有改变封建制度","exp":"洋务派只引进西方技术而不改变腐朽的封建制度，这是洋务运动失败的根本原因。"},{"type":"single","kp":"收复新疆","q":"率军收复新疆的清朝将领是？","opts":["左宗棠","李鸿章","曾国藩","张之洞"],"ans":"左宗棠","exp":"1875年左宗棠率军收复新疆，1878年收复除伊犁外的新疆地区；1884年清政府在新疆建立行省。"},{"type":"fill","kp":"新疆建省","q":"清政府在新疆建立行省是在 ______ 年。","ans":1884,"unit":"年","exp":"1884年清政府在新疆建立行省；1885年中法战争后又在台湾建立行省。"},{"type":"single","kp":"中法战争","q":"中法战争中，取得镇南关大捷的清军将领是？","opts":["冯子材","刘铭传","邓世昌","左宝贵"],"ans":"冯子材","exp":"1885年冯子材率军取得镇南关大捷；中法战争后清政府于1885年在台湾建立行省。"},{"type":"single","kp":"黄海海战","q":"在黄海海战中壮烈殉国的致远舰管带是？","opts":["邓世昌","丁汝昌","左宝贵","徐骧"],"ans":"邓世昌","exp":"1894年9月黄海海战中，致远舰管带邓世昌与全舰将士英勇殉国；北洋舰队在威海卫战役中全军覆没。"},{"type":"multi","kp":"《马关条约》内容（多选）","q":"下列属于《马关条约》内容的有？","opts":["割辽东半岛、台湾全岛及所有附属各岛屿、澎湖列岛给日本","赔偿日本兵费白银2亿两","开放沙市、重庆、苏州、杭州为商埠","允许日本在通商口岸开设工厂","割香港岛给英国"],"ans":["割辽东半岛、台湾全岛及所有附属各岛屿、澎湖列岛给日本","赔偿日本兵费白银2亿两","开放沙市、重庆、苏州、杭州为商埠","允许日本在通商口岸开设工厂"],"exp":"“割香港岛给英国”是《南京条约》的内容。"},{"type":"single","kp":"甲午中日战争的影响","q":"《马关条约》的签订使中国？","opts":["大大加深了半殖民地化程度","开始沦为半殖民地半封建社会","完全陷入半殖民地半封建社会深渊","半殖民地化程度进一步加深"],"ans":"大大加深了半殖民地化程度","exp":"《马关条约》使中国丧失更多主权，大大加深了中国半殖民地化程度，列强掀起瓜分中国的狂潮。"},{"type":"single","kp":"门户开放","q":"1899年向列强提出“门户开放”照会的国家是？","opts":["美国","英国","日本","俄国"],"ans":"美国","exp":"1899年美国提出“门户开放”照会，承认各国在华势力范围和既得特权，同时要求“利益均沾”。"},{"type":"single","kp":"民族资本主义的发展","q":"提出“实业救国”，创办大生纱厂的实业家是？","opts":["张謇","侯德榜","詹天佑","荣宗敬"],"ans":"张謇","exp":"张謇提出“实业救国”，创办大生纱厂；一战期间中国民族工业出现短暂春天。"},{"type":"single","kp":"公车上书","q":"揭开维新变法运动序幕的事件是？","opts":["公车上书","强学会成立","百日维新","戊戌政变"],"ans":"公车上书","exp":"1895年春，康有为、梁启超联合各省参加科举考试的举人上书光绪帝，史称“公车上书”，揭开维新变法运动序幕。"},{"type":"multi","kp":"戊戌变法内容（多选）","q":"戊戌变法（百日维新）的内容包括？","opts":["裁撤冗官冗员，允许官民上书言事","鼓励私人兴办工矿企业，发展农工商业","废除八股，改试策论，开办京师大学堂","裁减绿营，训练新式军队","驱除鞑虏，恢复中华"],"ans":["裁撤冗官冗员，允许官民上书言事","鼓励私人兴办工矿企业，发展农工商业","废除八股，改试策论，开办京师大学堂","裁减绿营，训练新式军队"],"exp":"“驱除鞑虏，恢复中华”是中国同盟会的政治纲领。"},{"type":"single","kp":"戊戌变法的意义","q":"戊戌变法在思想文化方面产生了广泛而持久的影响，起到了？","opts":["思想启蒙作用","使民主共和观念深入人心","动摇封建礼教统治地位的作用","传播马克思主义的作用"],"ans":"思想启蒙作用","exp":"戊戌变法在社会上起了思想启蒙作用；它的失败说明资产阶级改良道路在半殖民地半封建的中国行不通。"},{"type":"single","kp":"义和团运动","q":"义和团运动提出的口号是？","opts":["“扶清灭洋”","“自强求富”","“外争主权，内除国贼”","“驱除鞑虏，恢复中华”"],"ans":"“扶清灭洋”","exp":"义和团是反帝爱国运动，口号“扶清灭洋”带有盲目排外和对清政府认识不清的局限性。"},{"type":"single","kp":"《辛丑条约》","q":"《辛丑条约》中最能说明清政府沦为帝国主义统治中国工具的内容是？","opts":["清政府保证严禁人民参加各种形式的反帝活动","赔款白银4.5亿两","划定北京东交民巷为使馆界","拆除大沽炮台"],"ans":"清政府保证严禁人民参加各种形式的反帝活动","exp":"1901年《辛丑条约》使中国完全陷入半殖民地半封建社会的深渊，清政府沦为帝国主义统治中国的工具。"}]},{"id":"m3","name":"共和曙光","icon":"🌟","color":"#eab308","desc":"第三单元 · 资产阶级民主革命与中华民国的建立（1905—1916）","knowledge":[{"title":"中国同盟会与三民主义","html":"<ul><li><b>孙中山早年：<\/b>1894年在檀香山成立<b>兴中会<\/b>，提出“振兴中华”；1895年广州起义失败。<\/li><li><b>革命思想传播：<\/b>章炳麟《驳康有为论革命书》、邹容《革命军》、陈天华《猛回头》《警世钟》。<\/li><li><b>1905年8月<\/b>，孙中山联合兴中会、华兴会、光复会等，在<b>日本东京<\/b>成立<b>中国同盟会<\/b>：政治纲领“驱除鞑虏，恢复中华，创立民国，平均地权”；孙中山为总理；机关报《民报》。<\/li><li><b>性质：<\/b>第一个全国规模的、统一的资产阶级革命政党。<\/li><li><b>三民主义：<\/b>孙中山在《民报》发刊词中把纲领阐发为<b>民族主义、民权主义、民生主义<\/b>，成为资产阶级革命的指导思想。<\/li><li><b>革命志士：<\/b>萍浏醴起义（同盟会领导的第一次武装起义）、安庆起义（徐锡麟、秋瑾）、黄花岗起义（1911年，黄兴等）。<\/li><\/ul>"},{"title":"辛亥革命与中华民国的创建","html":"<ul><li><b>武昌起义：1911年10月10日<\/b>，湖北新军中的革命党人发动起义，攻占武昌，成立湖北军政府；各省纷纷响应。<\/li><li><b>1912年1月1日<\/b>，<b>中华民国临时政府<\/b>在南京成立，孙中山就任临时大总统，改用公历，以1912年为民国元年。<\/li><li><b>1912年2月12日<\/b>，宣统帝退位，清朝统治结束，中国两千多年君主专制制度终结。<\/li><li><b>1912年3月11日<\/b>，《中华民国临时约法》颁布：主权在民、三权分立、自由平等；是中国历史上第一部具有资产阶级共和国宪法性质的重要文件。<\/li><li>1912年3月，袁世凯在北京就任中华民国临时大总统，窃取辛亥革命果实。<\/li><li><b>辛亥革命意义：<\/b>推翻清王朝反动统治，宣告两千多年君主专制制度终结；开创完全意义上的近代民族民主革命；极大推动中华民族思想解放。但没有改变中国半殖民地半封建社会的性质，反帝反封建任务没有完成。<\/li><\/ul>"},{"title":"近代社会生活的变化","html":"<ul><li>辛亥革命后，民国政府颁布法令，推行<b>剪辫、易服、劝禁缠足<\/b>等社会习俗变革，体现平等自由的新风尚。<\/li><li>火车、轮船、电车、汽车等新式交通工具传入，方便人们出行，促进了商品流通。<\/li><li>电报、电话、照相、电影等传入中国；大众传媒发展，1872年创办的《申报》是近代中国存在时间最长的中文报纸；商务印书馆是近代规模最大的文化出版机构。<\/li><li>但近代社会生活的变化呈现出新旧并呈、多元发展的特征，城乡、地区之间发展很不平衡。<\/li><\/ul>"},{"title":"帝制复辟与军阀割据","html":"<ul><li><b>二次革命（1913年）：<\/b>1913年3月宋教仁在上海遇刺（“宋案”），袁世凯武力镇压国民党，孙中山、黄兴发动二次革命，失败。<\/li><li><b>袁世凯复辟：<\/b>强迫国会选举其为正式大总统，解散国民党和国会；废除《临时约法》，颁布《中华民国约法》，改内阁制为总统制；<b>接受日本“二十一条”大部分内容<\/b>；1915年底改中华民国为中华帝国，年号<b>洪宪<\/b>。<\/li><li><b>护国战争：<\/b>1915年底<b>蔡锷、李烈钧、唐继尧<\/b>在云南宣告独立、组织护国军讨袁；1916年3月袁世凯被迫取消帝制，6月死去。<\/li><li><b>军阀割据：<\/b>直系（冯国璋、曹锟）、皖系（段祺瑞）、奉系（张作霖）、滇系（唐继尧）、桂系（陆荣廷）；军阀混战，社会经济凋敝。<\/li><li>孙中山先后发动护国运动、护法运动（1917—1918），认识到南北军阀本质一致。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"兴中会","q":"1894年，孙中山在檀香山成立的第一个革命团体是？","opts":["兴中会","中国同盟会","华兴会","光复会"],"ans":"兴中会","exp":"1894年11月孙中山在檀香山成立兴中会，提出“振兴中华”的口号。"},{"type":"single","kp":"中国同盟会","q":"1905年8月，中国同盟会成立的地点和性质分别是？","opts":["日本东京；第一个全国规模的、统一的资产阶级革命政党","美国檀香山；第一个革命团体","南京；资产阶级共和国","广州；国民党"],"ans":"日本东京；第一个全国规模的、统一的资产阶级革命政党","exp":"1905年8月孙中山在日本东京成立中国同盟会，这是第一个全国规模的、统一的资产阶级革命政党。"},{"type":"multi","kp":"三民主义（多选）","q":"孙中山阐发的三民主义包括？","opts":["民族主义","民权主义","民生主义","民主主义"],"ans":["民族主义","民权主义","民生主义"],"exp":"孙中山在《民报》发刊词中把同盟会纲领阐发为民族主义、民权主义、民生主义，合称“三民主义”。"},{"type":"single","kp":"同盟会纲领","q":"中国同盟会的政治纲领是？","opts":["驱除鞑虏，恢复中华，创立民国，平均地权","自强求富","扶清灭洋","外争主权，内除国贼"],"ans":"驱除鞑虏，恢复中华，创立民国，平均地权","exp":"“驱除鞑虏，恢复中华，创立民国，平均地权”是中国同盟会的十六字政治纲领。"},{"type":"single","kp":"武昌起义","q":"辛亥革命首义——武昌起义爆发于？","opts":["1911年10月10日","1912年1月1日","1905年8月20日","1919年5月4日"],"ans":"1911年10月10日","exp":"1911年10月10日湖北新军中的革命党人发动武昌起义，攻占武昌，成立湖北军政府。"},{"type":"fill","kp":"中华民国成立","q":"中华民国临时政府成立于 ______ 年1月1日。","ans":1912,"unit":"年","exp":"1912年1月1日，孙中山在南京宣誓就职，中华民国临时政府成立，以1912年为民国元年。"},{"type":"single","kp":"辛亥革命的意义","q":"宣告中国两千多年君主专制制度终结的事件是？","opts":["辛亥革命（清帝退位）","戊戌变法","二次革命","五四运动"],"ans":"辛亥革命（清帝退位）","exp":"1912年2月12日宣统帝退位，清朝统治结束；辛亥革命推翻了清王朝反动统治，宣告中国两千多年君主专制制度的终结。"},{"type":"single","kp":"《中华民国临时约法》","q":"《中华民国临时约法》的性质是？","opts":["中国历史上第一部具有资产阶级共和国宪法性质的文件","中国第一部社会主义宪法","中国近代第一个不平等条约","资产阶级改良运动纲领"],"ans":"中国历史上第一部具有资产阶级共和国宪法性质的文件","exp":"1912年3月11日颁布的《中华民国临时约法》规定主权在民、三权分立、自由平等，具有反封建专制的进步意义。"},{"type":"single","kp":"二次革命","q":"1913年孙中山、黄兴发动“二次革命”的直接原因是？","opts":["宋教仁遇刺身亡（“宋案”）","袁世凯复辟帝制","巴黎和会中国外交失败","袁世凯接受“二十一条”"],"ans":"宋教仁遇刺身亡（“宋案”）","exp":"1913年3月宋教仁在上海遇刺，袁世凯武力镇压国民党，孙中山、黄兴发动二次革命，但很快失败。"},{"type":"single","kp":"袁世凯复辟","q":"1915年底袁世凯复辟帝制，改中华民国为中华帝国，定年号为？","opts":["洪宪","康德","宣统","中华"],"ans":"洪宪","exp":"1915年底袁世凯下令改中华民国为中华帝国，年号洪宪；护国战争爆发后，1916年3月被迫取消帝制。"},{"type":"single","kp":"护国战争","q":"1915年底在云南宣告独立、组织护国军讨袁的将领是？","opts":["蔡锷、李烈钧、唐继尧","冯国璋、曹锟、段祺瑞","张作霖、陆荣廷、唐继尧","宋教仁、黄兴、蔡元培"],"ans":"蔡锷、李烈钧、唐继尧","exp":"1915年底蔡锷、李烈钧、唐继尧在云南宣告独立，组织护国军北上讨袁，护国战争爆发。"},{"type":"single","kp":"军阀割据","q":"下列军阀与派系对应错误的是？","opts":["冯国璋——直系","段祺瑞——皖系","张作霖——奉系","唐继尧——奉系"],"ans":"唐继尧——奉系","exp":"唐继尧属于滇系军阀；奉系军阀是张作霖。"},{"type":"single","kp":"社会生活的变化","q":"辛亥革命后，民国政府颁布法令推行的社会习俗变革包括？","opts":["剪辫、易服、劝禁缠足","恢复科举考试","提倡跪拜礼","禁止使用公历"],"ans":"剪辫、易服、劝禁缠足","exp":"辛亥革命后，民国政府颁布剪辫、易服、劝禁缠足等法令，体现出平等自由的新风尚。"},{"type":"multi","kp":"辛亥革命的意义（多选）","q":"辛亥革命的历史意义包括？","opts":["推翻清王朝反动统治，结束两千多年君主专制制度","开创完全意义上的近代民族民主革命","极大推动中华民族的思想解放","改变了中国半殖民地半封建社会的性质"],"ans":["推翻清王朝反动统治，结束两千多年君主专制制度","开创完全意义上的近代民族民主革命","极大推动中华民族的思想解放"],"exp":"辛亥革命的局限在于没有改变中国半殖民地半封建社会的性质，反帝反封建的革命任务没有完成。"}]},{"id":"m4","name":"觉醒年代","icon":"📰","color":"#22d3ee","desc":"第四单元 · 新民主主义革命的兴起（1915—1923）","knowledge":[{"title":"新文化运动","html":"<ul><li><b>兴起标志：<\/b>1915年<b>陈独秀<\/b>在上海创办《<b>青年杂志<\/b>》（后改名《新青年》），发表《敬告青年》。<\/li><li><b>代表人物：<\/b>陈独秀、蔡元培（北大校长，主张“兼容并包、思想自由”）、胡适、李大钊、鲁迅。<\/li><li><b>重要阵地：<\/b>《新青年》和北京大学。<\/li><li><b>口号（旗帜）：<\/b><b>民主与科学<\/b>（“德先生”“赛先生”）。<\/li><li><b>内容：<\/b>抨击旧道德和旧文化（鲁迅《狂人日记》——中国现代文学史上第一篇白话小说，揭露封建礼教吃人本质）；提倡民主与科学；提倡文学革命（胡适《文学改良刍议》主张白话文，陈独秀《文学革命论》）。<\/li><li><b>意义：<\/b>动摇了封建道德礼教的统治地位，掀起思想解放潮流，为随后爆发的五四运动起了思想宣传和铺垫作用。<\/li><\/ul>"},{"title":"五四运动","html":"<ul><li><b>导火线：<\/b>1919年<b>巴黎和会上中国外交失败<\/b>（列强将德国在山东的权益转给日本）。<\/li><li><b>爆发：<\/b>1919年5月4日，北京学生游行示威；口号“<b>外争主权，内除国贼<\/b>”“誓死力争，还我青岛”“取消二十一条”“拒绝在和约上签字”。<\/li><li><b>发展：<\/b>6月5日后，<b>上海<\/b>工人罢工、商人罢市，运动中心从北京转到上海，主力从学生转为<b>工人阶级<\/b>。<\/li><li><b>结果：<\/b>北洋政府释放被捕学生、罢免曹汝霖等人职务，中国代表拒绝在“巴黎和约”上签字，直接目标实现。<\/li><li><b>性质：<\/b>彻底反帝反封建的伟大爱国革命运动；伟大社会革命运动；伟大思想启蒙运动。<\/li><li><b>意义：<\/b>推动中国社会进步，促进马克思主义传播及其与工人运动结合，为中国共产党成立做了思想上干部上的准备；是中国旧民主主义革命走向新民主主义革命的转折点（新民主主义革命开端）；五四精神核心是<b>爱国主义<\/b>。<\/li><\/ul>"},{"title":"中国共产党诞生","html":"<ul><li><b>思想基础：<\/b>李大钊率先举起马克思主义旗帜（《庶民的胜利》《布尔什维主义的胜利》《我的马克思主义观》）；各地成立共产党早期组织（1920年陈独秀在上海、李大钊在北京）。<\/li><li><b>中共一大：1921年7月23日<\/b>在上海开幕，后转移到浙江嘉兴南湖游船；毛泽东、董必武、李达等13位代表参加。内容：确定党的名称为“中国共产党”；奋斗目标是推翻资产阶级，建立无产阶级专政，实现社会主义和共产主义；选举陈独秀为中央局书记。<\/li><li><b>意义：<\/b>中国共产党的诞生，是中国历史上开天辟地的大事变；自从有了中国共产党，中国革命的面貌就焕然一新了。<\/li><li><b>中共二大（1922年）：<\/b>明确反帝反封建的民主革命纲领（最低纲领：打倒军阀，推翻国际帝国主义的压迫，统一中国为真正的民主共和国；最高纲领：实现共产主义）。<\/li><li><b>工人运动：<\/b>1922—1923年全国工人运动高潮；1923年京汉铁路工人大罢工（林祥谦、施洋牺牲）失败后，中共认识到必须团结一切可能的同盟者。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"新文化运动的兴起","q":"新文化运动兴起的标志是？","opts":["1915年陈独秀在上海创办《青年杂志》（后改名《新青年》）","鲁迅发表《狂人日记》","蔡元培担任北京大学校长","五四运动爆发"],"ans":"1915年陈独秀在上海创办《青年杂志》（后改名《新青年》）","exp":"1915年陈独秀创办《青年杂志》，标志新文化运动兴起，口号是民主与科学。"},{"type":"single","kp":"新文化运动的口号","q":"新文化运动高举的两面大旗是？","opts":["民主与科学","自强与求富","民族与民权","变法与维新"],"ans":"民主与科学","exp":"新文化运动提倡民主与科学，即“德先生”和“赛先生”。"},{"type":"single","kp":"文学革命","q":"中国现代文学史上第一篇白话小说是？","opts":["鲁迅《狂人日记》","胡适《文学改良刍议》","陈独秀《文学革命论》","郭沫若《女神》"],"ans":"鲁迅《狂人日记》","exp":"鲁迅的《狂人日记》以白话文写成，揭露了封建礼教吃人的本质；胡适发表《文学改良刍议》，主张用白话文代替文言文。"},{"type":"single","kp":"五四运动的导火线","q":"五四运动爆发的导火线是？","opts":["1919年巴黎和会上中国外交失败","袁世凯接受“二十一条”","北洋政府逮捕学生","日本制造九一八事变"],"ans":"1919年巴黎和会上中国外交失败","exp":"巴黎和会上列强将德国在山东的权益转给日本，中国外交失败，直接引发五四运动。"},{"type":"multi","kp":"五四运动口号（多选）","q":"五四运动中的口号包括？","opts":["外争主权，内除国贼","誓死力争，还我青岛","取消二十一条","驱除鞑虏，恢复中华"],"ans":["外争主权，内除国贼","誓死力争，还我青岛","取消二十一条"],"exp":"“外争主权，内除国贼”最能体现五四运动反帝反封建的性质；“驱除鞑虏，恢复中华”是同盟会纲领。"},{"type":"single","kp":"五四运动的主力变化","q":"1919年6月5日以后，五四运动的中心和主力分别转变为？","opts":["上海、工人阶级","北京、学生","上海、学生","北京、工人阶级"],"ans":"上海、工人阶级","exp":"6月5日后上海工人罢工、商人罢市，运动中心从北京转到上海，工人阶级成为运动主力。"},{"type":"single","kp":"五四运动的意义","q":"五四运动是中国？","opts":["旧民主主义革命走向新民主主义革命的转折点","新民主主义革命取得胜利的标志","中国近代史的开端","民族解放战争完全胜利的标志"],"ans":"旧民主主义革命走向新民主主义革命的转折点","exp":"五四运动是中国旧民主主义革命走向新民主主义革命的转折点，标志着中国新民主主义革命的开始。"},{"type":"single","kp":"五四精神","q":"五四精神的核心是？","opts":["爱国主义","科学主义","个人主义","享乐主义"],"ans":"爱国主义","exp":"五四运动孕育了以爱国、进步、民主、科学为主要内容的伟大五四精神，其核心是爱国主义。"},{"type":"single","kp":"马克思主义的传播","q":"在中国率先举起马克思主义旗帜的是？","opts":["李大钊","陈独秀","胡适","鲁迅"],"ans":"李大钊","exp":"李大钊发表《庶民的胜利》《布尔什维主义的胜利》等文章，在中国率先传播马克思主义。"},{"type":"fill","kp":"中共一大时间","q":"中国共产党第一次全国代表大会于 ______ 年7月在上海开幕。","ans":1921,"unit":"年","exp":"1921年7月23日中共一大在上海开幕，后转移到浙江嘉兴南湖游船继续举行。"},{"type":"multi","kp":"中共一大内容（多选）","q":"中共一大的内容包括？","opts":["确定党的名称为“中国共产党”","奋斗目标是推翻资产阶级，建立无产阶级专政，实现社会主义和共产主义","选举陈独秀为中央局书记","制定了反帝反封建的民主革命纲领"],"ans":["确定党的名称为“中国共产党”","奋斗目标是推翻资产阶级，建立无产阶级专政，实现社会主义和共产主义","选举陈独秀为中央局书记"],"exp":"制定反帝反封建的民主革命纲领是1922年中共二大的内容。"},{"type":"single","kp":"中国共产党诞生的意义","q":"中国共产党的诞生是？","opts":["中国历史上开天辟地的大事变","中国近代史的开端","新民主主义革命的开端","中国完全陷入半殖民地半封建社会的标志"],"ans":"中国历史上开天辟地的大事变","exp":"中国共产党的诞生是中国历史上开天辟地的大事变；自从有了中国共产党，中国革命的面貌就焕然一新了。"},{"type":"single","kp":"中共二大","q":"1922年中共二大明确提出的民主革命纲领是？","opts":["打倒军阀，推翻国际帝国主义的压迫，统一中国为真正的民主共和国","驱除鞑虏，恢复中华，创立民国，平均地权","自强求富","联俄、联共、扶助农工"],"ans":"打倒军阀，推翻国际帝国主义的压迫，统一中国为真正的民主共和国","exp":"中共二大制定了党在民主革命阶段的纲领（最低纲领），在中国人民面前第一次提出明确的反帝反封建的民主革命纲领。"},{"type":"single","kp":"早期工人运动","q":"1923年京汉铁路工人大罢工失败后，中国共产党认识到？","opts":["必须团结一切可能的同盟者，才能战胜强大的敌人","必须照搬俄国城市中心道路","必须放弃工人运动","必须依靠帝国主义的支持"],"ans":"必须团结一切可能的同盟者，才能战胜强大的敌人","exp":"京汉铁路工人大罢工是第一次全国工人运动高潮的顶点；失败使中共认识到必须团结一切可能的同盟者。"}]},{"id":"m5","name":"星火燎原","icon":"🚩","color":"#f97316","desc":"第五单元 · 从国共合作到农村革命根据地的建立（1924—1936）","knowledge":[{"title":"国共合作与北伐战争","html":"<ul><li><b>中共三大（1923年）：<\/b>决定同国民党合作，建立革命统一战线。<\/li><li><b>国民党一大（1924年1月，广州）：<\/b>把旧三民主义发展为新三民主义，确定<b>联俄、联共、扶助农工<\/b>三大政策；标志<b>国共两党第一次合作正式建立<\/b>。<\/li><li><b>黄埔军校（1924年5月，广州）：<\/b>孙中山任总理，蒋介石任校长，周恩来任政治部主任，培养大批军事政治人才。<\/li><li><b>北伐战争（1926年）：<\/b>目的：推翻北洋军阀统治，统一全国；对象：<b>吴佩孚、孙传芳、张作霖<\/b>；主战场：湖南、湖北；<b>叶挺<\/b>率领的第四军独立团在汀泗桥、贺胜桥战役中屡建战功，所在部队被誉为“铁军”。北伐军从珠江流域打到长江流域。<\/li><li><b>合作破裂：<\/b>1927年4月12日蒋介石在上海发动“四一二反革命政变”，在南京建立“国民政府”；7月15日汪精卫发动“分共”，国民革命失败。1928年底张学良“东北易帜”，南京国民政府名义上统一全国。<\/li><\/ul>"},{"title":"毛泽东开辟井冈山道路","html":"<ul><li><b>南昌起义（1927年8月1日）：<\/b>周恩来、贺龙、叶挺、朱德、刘伯承领导；打响武装反抗国民党反动派的<b>第一枪<\/b>；标志着中国共产党独立领导革命战争、创建人民军队和武装夺取政权的开端。<\/li><li><b>八七会议（1927年8月7日，汉口）：<\/b>确定土地革命和武装反抗国民党反动统治的总方针；毛泽东提出“政权是由枪杆子中取得的”。<\/li><li><b>秋收起义（1927年9月）：<\/b>毛泽东领导；进攻长沙受挫后转向农村；三湾改编确立党对军队的绝对领导；<b>1927年10月创建井冈山革命根据地<\/b>——第一个农村革命根据地。<\/li><li><b>井冈山会师（1928年4月）：<\/b>朱德、陈毅与毛泽东会师，成立中国工农红军第四军，朱德任军长，毛泽东任党代表。<\/li><li><b>工农武装割据：<\/b>土地革命（打土豪分田地）、武装斗争、根据地建设；1929年古田会议确立“思想建党、政治建军”原则；1931年11月中华苏维埃共和国临时中央政府在<b>瑞金<\/b>成立，毛泽东任主席。<\/li><li><b>意义：<\/b>开辟了“农村包围城市、武装夺取政权”的革命道路。<\/li><\/ul>"},{"title":"中国工农红军长征与遵义会议","html":"<ul><li><b>原因：<\/b>博古、李德等人在军事上的“左”倾错误导致第五次反“围剿”失利；1934年10月中央红军被迫从江西瑞金出发，开始长征。<\/li><li><b>路线：<\/b>突破四道封锁线→湘江战役（损失惨重）→强渡乌江→<b>遵义会议<\/b>→四渡赤水（打乱敌人追剿计划）→巧渡金沙江（跳出敌人包围圈）→强渡大渡河、飞夺泸定桥→翻雪山、过草地→1935年10月中央红军到达陕北吴起镇→<b>1936年10月红一、红二、红四方面军在甘肃会宁会师<\/b>，长征胜利结束。<\/li><li><b>遵义会议（1935年1月）：<\/b>集中全力纠正博古等人在军事上和组织上的“左”的错误，肯定毛泽东的正确军事主张，增选毛泽东为中央政治局常委，取消博古、李德的最高军事指挥权。<\/li><li><b>遵义会议意义：<\/b>开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位；挽救了党、挽救了红军、挽救了中国革命；是党的历史上<b>生死攸关的转折点<\/b>；是中国共产党从幼年走向成熟的标志。<\/li><li><b>长征意义：<\/b>粉碎了国民党反动派消灭红军的企图，保存了党和红军的基干力量，使中国革命转危为安，打开了中国革命的新局面。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"国共合作正式建立","q":"国共两党第一次合作正式建立的标志是？","opts":["1924年国民党一大召开","中共三大召开","黄埔军校建立","北伐战争开始"],"ans":"1924年国民党一大召开","exp":"1924年1月国民党一大在广州召开，把旧三民主义发展为新三民主义，确定联俄、联共、扶助农工三大政策，标志国共第一次合作正式建立。"},{"type":"single","kp":"黄埔军校","q":"黄埔军校的政治部主任是？","opts":["周恩来","孙中山","蒋介石","叶挺"],"ans":"周恩来","exp":"黄埔军校中孙中山任总理，蒋介石任校长，周恩来任政治部主任。"},{"type":"single","kp":"北伐战争的对象","q":"北伐战争的主要对象是？","opts":["吴佩孚、孙传芳、张作霖","袁世凯、段祺瑞、张作霖","日本侵略者","蒋介石、汪精卫"],"ans":"吴佩孚、孙传芳、张作霖","exp":"北伐的目的是推翻北洋军阀统治，统一全国，主要对象是吴佩孚、孙传芳、张作霖三派军阀。"},{"type":"single","kp":"叶挺独立团","q":"北伐战争中，在汀泗桥、贺胜桥战役中屡建战功、所在部队被誉为“铁军”的是？","opts":["叶挺率领的第四军独立团","彭德怀率领的部队","朱德率领的部队","冯玉祥率领的部队"],"ans":"叶挺率领的第四军独立团","exp":"叶挺率领的第四军独立团在汀泗桥、贺胜桥战役中英勇善战，为第四军赢得“铁军”称号。"},{"type":"single","kp":"国共合作破裂","q":"1927年蒋介石发动四一二反革命政变、汪精卫发动“分共”，标志着？","opts":["第一次国共合作破裂，国民革命失败","北伐战争取得胜利","第二次国共合作开始","抗日战争开始"],"ans":"第一次国共合作破裂，国民革命失败","exp":"1927年4月12日蒋介石在上海发动反革命政变，7月汪精卫在武汉“分共”，第一次国共合作破裂，国民革命失败。"},{"type":"single","kp":"南昌起义","q":"打响武装反抗国民党反动派第一枪的是？","opts":["南昌起义","秋收起义","广州起义","井冈山会师"],"ans":"南昌起义","exp":"1927年8月1日南昌起义打响了武装反抗国民党反动派的第一枪，是中国共产党独立领导革命战争、创建人民军队的开始。"},{"type":"single","kp":"八七会议","q":"1927年八七会议确定的总方针是？","opts":["土地革命和武装反抗国民党反动统治","建立革命统一战线","开展城市工人运动","进行战略转移"],"ans":"土地革命和武装反抗国民党反动统治","exp":"八七会议在汉口召开，确定土地革命和武装反抗国民党反动统治的总方针，毛泽东提出“政权是由枪杆子中取得的”。"},{"type":"single","kp":"井冈山道路","q":"毛泽东领导的秋收起义受挫后，中国革命找到的正确道路是？","opts":["农村包围城市、武装夺取政权","城市中心武装暴动","资产阶级议会道路","依赖外国援助"],"ans":"农村包围城市、武装夺取政权","exp":"秋收起义受挫后，毛泽东率部队转向农村，创建井冈山革命根据地，开辟了农村包围城市、武装夺取政权的道路。"},{"type":"single","kp":"井冈山会师","q":"1928年4月井冈山会师后成立的中国工农红军第四军，军长是？","opts":["朱德","毛泽东","彭德怀","叶挺"],"ans":"朱德","exp":"1928年4月朱德、陈毅率部与毛泽东在井冈山会师，成立中国工农红军第四军，朱德任军长，毛泽东任党代表。"},{"type":"single","kp":"第一个农村革命根据地","q":"中国第一个农村革命根据地是？","opts":["井冈山革命根据地","中央革命根据地","闽浙赣革命根据地","鄂豫皖革命根据地"],"ans":"井冈山革命根据地","exp":"1927年10月毛泽东创建井冈山革命根据地，这是中国第一个农村革命根据地。"},{"type":"single","kp":"古田会议","q":"1929年古田会议确立的重要原则是？","opts":["思想建党、政治建军","支部建在连上","农村包围城市","武装反抗国民党反动派"],"ans":"思想建党、政治建军","exp":"1929年12月古田会议确立了思想建党、政治建军的原则；“支部建在连上”是1927年三湾改编的内容。"},{"type":"single","kp":"中华苏维埃共和国","q":"1931年11月成立的中华苏维埃共和国临时中央政府定都于？","opts":["瑞金","井冈山","延安","遵义"],"ans":"瑞金","exp":"1931年11月中华苏维埃共和国临时中央政府在江西瑞金成立，毛泽东当选主席。"},{"type":"single","kp":"长征的原因","q":"中央红军被迫进行战略转移（长征）的直接原因是？","opts":["第五次反“围剿”失利","日本发动九一八事变","西安事变爆发","国共第二次合作破裂"],"ans":"第五次反“围剿”失利","exp":"博古、李德等人在军事上的“左”倾错误导致第五次反“围剿”失利，1934年10月中央红军被迫开始长征。"},{"type":"fill","kp":"遵义会议时间","q":"遵义会议召开于 ______ 年1月。","ans":1935,"unit":"年","exp":"1935年1月遵义会议召开，是中国共产党历史上生死攸关的转折点。"},{"type":"single","kp":"遵义会议的意义","q":"遵义会议是中国共产党历史上生死攸关的转折点，主要是因为？","opts":["开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位","确立了毛泽东思想为党的指导思想","实现了国共第一次合作","标志着长征胜利结束"],"ans":"开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位","exp":"遵义会议挽救了党、挽救了红军、挽救了中国革命，是党从幼年走向成熟的标志。"},{"type":"single","kp":"长征胜利结束","q":"红军长征胜利结束的标志是？","opts":["1936年10月红一、红二、红四方面军在甘肃会宁会师","1935年10月中央红军到达陕北吴起镇","遵义会议召开","强渡大渡河"],"ans":"1936年10月红一、红二、红四方面军在甘肃会宁会师","exp":"1935年10月中央红军到达吴起镇与陕北红军会师；1936年10月三大主力在甘肃会宁会师，宣告长征胜利结束。"}]},{"id":"m6","name":"浴血抗战","icon":"🛡️","color":"#84cc16","desc":"第六单元 · 中华民族的抗日战争（1931—1945）","knowledge":[{"title":"从九一八事变到西安事变","html":"<ul><li><b>九一八事变：1931年9月18日<\/b>，日军炸毁沈阳柳条湖附近南满铁路，反诬中国军队破坏，进攻东北军驻地北大营，占领沈阳。蒋介石实行不抵抗政策，东北三省沦陷；1932年日本扶植溥仪建立伪满洲国（长春）。<b>中国人民的局部抗战开始。<\/b><\/li><li><b>局部抗战：<\/b>东北抗日义勇军；杨靖宇等在东北组织游击队，后改编为东北抗日联军；1932年一·二八事变，十九路军奋起抵抗；1935年一二·九运动（北平学生高呼“停止内战，一致对外”），促进全国抗日救亡运动新高潮。<\/li><li><b>西安事变：1936年12月12日<\/b>，<b>张学良、杨虎城<\/b>在西安扣押蒋介石，要求停止内战、联共抗日。中共派<b>周恩来<\/b>等赴西安调停，主张和平解决。<\/li><li><b>西安事变和平解决的意义：<\/b>揭开了国共两党由内战到联合抗日的序幕，成为扭转时局的关键；十年内战基本结束，<b>抗日民族统一战线初步形成<\/b>。<\/li><\/ul>"},{"title":"七七事变与全民族抗战","html":"<ul><li><b>七七事变（卢沟桥事变）：1937年7月7日<\/b>，日军以士兵失踪为借口，炮轰卢沟桥和宛平城。赵登禹、佟麟阁将军殉国。<b>七七事变标志着中国全民族抗战的开始。<\/b><\/li><li><b>第二次国共合作：<\/b>1937年9月，国民党中央通讯社发表《中共中央为公布国共合作宣言》，蒋介石发表谈话承认中国共产党合法地位，<b>抗日民族统一战线正式建立<\/b>，全民族抗战局面形成。<\/li><li><b>淞沪会战（1937年8月—11月）：<\/b>姚子青率部坚守宝山，谢晋元率“八百壮士”坚守四行仓库；上海失陷，但淞沪会战打破了日本三个月灭亡中国的迷梦。<\/li><li><b>南京大屠杀：<\/b>1937年12月13日日军攻陷南京，屠杀手无寸铁的中国居民和放下武器的士兵达<b>30万人以上<\/b>。每年12月13日为南京大屠杀死难者国家公祭日。<\/li><\/ul>"},{"title":"正面战场和敌后战场","html":"<ul><li><b>正面战场：<\/b>淞沪会战；太原会战（<b>平型关大捷<\/b>，1937年9月，八路军第115师，全国抗战以来中国军队取得的第一个大胜利）；徐州会战（<b>台儿庄战役<\/b>，1938年3—4月，李宗仁指挥，抗战以来中国正面战场取得的最大一场胜仗）；武汉会战（1938年6—10月，使日本企图迅速灭亡中国的既定战略彻底破灭，抗战进入<b>相持阶段<\/b>）；第三次长沙会战（1941年12月—1942年1月，中国军队取得胜利）。<\/li><li><b>敌后战场：<\/b>八路军、新四军深入敌后，建立抗日根据地；<b>百团大战<\/b>（1940年下半年，彭德怀指挥，破袭日军交通线、拔除据点，是抗日战争中中国军队主动出击日军的最大规模战役）。<\/li><li><b>《论持久战》（1938年）：<\/b>毛泽东驳斥“亡国论”“速胜论”，指出抗日战争是持久战，最后胜利是中国的。<\/li><li><b>全民族抗战：<\/b>海外华侨（陈嘉庚等）捐款捐物支援祖国；国际友人白求恩、柯棣华等来华支援。<\/li><\/ul>"},{"title":"抗日战争的胜利","html":"<ul><li><b>中共七大（1945年4—6月，延安）：<\/b>毛泽东作《论联合政府》报告；制定党的政治路线；<b>确立毛泽东思想为党的指导思想<\/b>并写入党章；为争取抗日战争的最后胜利准备了条件，为中国共产党和中国人民指明了战后的奋斗方向。<\/li><li><b>胜利：<\/b>1945年8月15日日本宣布无条件投降；9月2日日本政府正式签署投降书；10月25日台湾光复，回到祖国怀抱。<\/li><li><b>胜利原因：<\/b>中国共产党在全民族抗战中发挥了<b>中流砥柱<\/b>作用；中国人民空前的民族团结和英勇的民族抗争（决定性因素）；世界反法西斯力量的支持。<\/li><li><b>意义：<\/b>中国近代以来第一次取得完全胜利的民族解放战争；促进了中华民族的觉醒，为中国共产党带领中国人民实现彻底的民族独立和人民解放奠定了重要基础；中国战场是世界反法西斯战争的东方主战场，对世界反法西斯战争胜利作出巨大贡献；提高了中国的国际地位。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"九一八事变","q":"1931年9月18日，日本关东军制造九一八事变，进攻中国东北军驻地？","opts":["沈阳北大营","北平卢沟桥","上海闸北","南京"],"ans":"沈阳北大营","exp":"1931年9月18日日军炸毁柳条湖附近南满铁路，反诬中国军队破坏，进攻东北军驻地北大营，占领沈阳；中国人民局部抗战开始。"},{"type":"single","kp":"东北抗日联军","q":"九一八事变后，在东北组织抗日游击队、后成为东北抗日联军主要领导人之一的是？","opts":["杨靖宇","张学良","杨虎城","佟麟阁"],"ans":"杨靖宇","exp":"中国共产党派杨靖宇等在东北组织抗日游击队，后改编为东北抗日联军，杨靖宇是主要领导人之一。"},{"type":"single","kp":"一二·九运动","q":"1935年12月9日，北平学生举行一二·九运动，高呼的口号是？","opts":["停止内战，一致对外","外争主权，内除国贼","扶清灭洋","自强求富"],"ans":"停止内战，一致对外","exp":"一二·九运动促进了全国抗日救亡运动新高潮的到来。"},{"type":"single","kp":"西安事变","q":"1936年12月12日发动西安事变的两位将领是？","opts":["张学良、杨虎城","张学良、周恩来","杨虎城、叶挺","李宗仁、白崇禧"],"ans":"张学良、杨虎城","exp":"1936年12月12日，张学良、杨虎城在西安扣押蒋介石，实行“兵谏”，要求停止内战、联共抗日。"},{"type":"single","kp":"西安事变的和平解决","q":"西安事变得以和平解决的关键是？","opts":["中国共产党派周恩来等赴西安调停，主张和平解决","蒋介石主动接受抗日主张","张学良单方面释放蒋介石","美国出面调停"],"ans":"中国共产党派周恩来等赴西安调停，主张和平解决","exp":"西安事变和平解决揭开了国共两党由内战到联合抗日的序幕，十年内战基本结束，抗日民族统一战线初步形成。"},{"type":"single","kp":"七七事变","q":"1937年7月7日，日军炮轰卢沟桥，制造七七事变，标志着？","opts":["中国全民族抗战的开始","中国人民局部抗战开始","抗日民族统一战线正式建立","抗战进入相持阶段"],"ans":"中国全民族抗战的开始","exp":"七七事变标志着中国全民族抗战的开始；赵登禹、佟麟阁将军在战斗中壮烈殉国。"},{"type":"single","kp":"抗日民族统一战线","q":"抗日民族统一战线正式建立的标志是？","opts":["1937年9月国民党中央通讯社发表《中共中央为公布国共合作宣言》","西安事变和平解决","七七事变爆发","中共七大召开"],"ans":"1937年9月国民党中央通讯社发表《中共中央为公布国共合作宣言》","exp":"1937年9月，国共合作宣言发表，蒋介石发表谈话承认中共合法地位，标志抗日民族统一战线正式建立。"},{"type":"single","kp":"淞沪会战","q":"淞沪会战中，率领“八百壮士”坚守四行仓库的将领是？","opts":["谢晋元","姚子青","佟麟阁","李宗仁"],"ans":"谢晋元","exp":"淞沪会战中姚子青率部坚守宝山，谢晋元率“八百壮士”坚守四行仓库；淞沪会战打破了日本三个月灭亡中国的迷梦。"},{"type":"single","kp":"南京大屠杀","q":"1937年12月13日日军攻陷南京，制造南京大屠杀，屠杀中国军民人数？","opts":["30万人以上","3万人","10万人","100万人"],"ans":"30万人以上","exp":"日军在南京屠杀手无寸铁的中国居民和放下武器的士兵达30万人以上；每年12月13日为南京大屠杀死难者国家公祭日。"},{"type":"single","kp":"平型关大捷","q":"全国抗战爆发后中国军队取得的第一个大胜利是？","opts":["平型关大捷","台儿庄战役","百团大战","第三次长沙会战"],"ans":"平型关大捷","exp":"1937年9月，八路军第115师在平型关伏击日军，取得全国抗战以来中国军队的第一个大胜利。"},{"type":"single","kp":"台儿庄战役","q":"抗战以来中国正面战场取得的最大一场胜仗是？","opts":["台儿庄战役","淞沪会战","武汉会战","百团大战"],"ans":"台儿庄战役","exp":"1938年3—4月，李宗仁指挥中国军队取得台儿庄战役胜利，这是抗战以来中国正面战场取得的最大一场胜仗。"},{"type":"single","kp":"武汉会战","q":"武汉会战（1938年6—10月）的历史意义是？","opts":["日本企图迅速灭亡中国的既定战略彻底破灭，抗战进入相持阶段","中国全民族抗战开始","抗日战争取得完全胜利","抗日民族统一战线初步形成"],"ans":"日本企图迅速灭亡中国的既定战略彻底破灭，抗战进入相持阶段","exp":"武汉会战使日本企图迅速灭亡中国的既定战略彻底破灭，抗日战争进入相持阶段。"},{"type":"single","kp":"百团大战","q":"抗日战争中中国军队主动出击日军的最大规模战役是？","opts":["百团大战","台儿庄战役","平型关大捷","淞沪会战"],"ans":"百团大战","exp":"1940年下半年，彭德怀指挥八路军发动百团大战，破袭日军交通线、拔除据点，是中国军队主动出击日军的最大规模战役。"},{"type":"fill","kp":"中共七大","q":"中国共产党第七次全国代表大会于 ______ 年在延安召开。","ans":1945,"unit":"年","exp":"1945年4—6月中共七大在延安召开，确立毛泽东思想为党的指导思想。"},{"type":"multi","kp":"中共七大（多选）","q":"关于中共七大（1945年延安），说法正确的有？","opts":["毛泽东作《论联合政府》报告","确立毛泽东思想为党的指导思想","为争取抗日战争的最后胜利准备了条件","标志着抗日战争取得完全胜利"],"ans":["毛泽东作《论联合政府》报告","确立毛泽东思想为党的指导思想","为争取抗日战争的最后胜利准备了条件"],"exp":"抗战胜利的标志是1945年8月15日日本宣布无条件投降、9月2日正式签署投降书，不是中共七大。"},{"type":"single","kp":"抗战胜利的标志","q":"中国人民抗日战争取得胜利的标志是？","opts":["1945年8月15日日本宣布无条件投降，9月2日正式签署投降书","1945年10月25日台湾光复","1945年9月9日南京受降","1945年4月中共七大召开"],"ans":"1945年8月15日日本宣布无条件投降，9月2日正式签署投降书","exp":"1945年8月15日日本宣布无条件投降，9月2日正式签署投降书；10月25日台湾光复，回到祖国怀抱。"},{"type":"multi","kp":"抗战胜利的原因（多选）","q":"抗日战争胜利的原因包括？","opts":["中国共产党在全民族抗战中发挥了中流砥柱作用","中国人民空前的民族团结和英勇的民族抗争","世界反法西斯力量的支持","美国单独击败了日本"],"ans":["中国共产党在全民族抗战中发挥了中流砥柱作用","中国人民空前的民族团结和英勇的民族抗争","世界反法西斯力量的支持"],"exp":"抗日战争的胜利是全民族抗战的结果，中国人民空前的民族团结和英勇抗争是决定性因素，中国战场是世界反法西斯战争的东方主战场。"}]},{"id":"m7","name":"决胜千里","icon":"🎯","color":"#a78bfa","desc":"第七单元 · 人民解放战争（1945—1949）","knowledge":[{"title":"重庆谈判与内战爆发","html":"<ul><li><b>重庆谈判（1945年8—10月）：<\/b>蒋介石三次电邀毛泽东到重庆谈判，真实目的是为发动内战争取时间，并在政治上获得主动。中共为了争取国内和平、揭穿蒋介石假和平的阴谋，毛泽东、周恩来等赴重庆谈判。<\/li><li><b>结果：<\/b>1945年10月10日国共双方签署《政府与中共代表会谈纪要》（“<b>双十协定<\/b>”），确定和平建国基本方针，同意以和平、民主、团结、统一为基础，建设独立、自由和富强的新中国。<\/li><li><b>政治协商会议：<\/b>1946年1月在重庆召开，通过和平建国纲领案等；蒋介石不久撕毁协议。<\/li><li><b>全面内战爆发：1946年6月<\/b>，国民党军队20多万人进攻<b>中原解放区<\/b>。<\/li><li><b>粉碎国民党进攻：<\/b>毛泽东提出“一切反动派都是纸老虎”；中共中央主动撤出延安、转战陕北（彭德怀、习仲勋指挥西北野战军取得青化砭、沙家店等战役胜利）；华东野战军取得<b>孟良崮战役<\/b>胜利（歼灭国民党整编第74师）。<\/li><\/ul>"},{"title":"解放区的土地改革与战略进攻","html":"<ul><li><b>土地改革（1947年）：<\/b>中共中央颁布《<b>中国土地法大纲<\/b>》，解放区开展土地改革，实行<b>耕者有其田<\/b>；激发农民革命热情和生产积极性，为解放战争胜利提供了人力物力保障。<\/li><li><b>挺进大别山（1947年夏）：<\/b><b>刘伯承、邓小平<\/b>率晋冀鲁豫野战军主力强渡黄河，千里跃进大别山，<b>揭开了人民解放军战略进攻的序幕<\/b>。<\/li><\/ul>"},{"title":"三大战役与渡江战役","html":"<ul><li><b>三大战役（1948年9月—1949年1月）：<\/b><\/li><li><b>辽沈战役（1948.9—11）：<\/b>林彪、罗荣桓指挥东北野战军，攻占<b>锦州<\/b>，解放东北全境。<\/li><li><b>淮海战役（1948.11—1949.1）：<\/b>以<b>徐州<\/b>为中心，刘伯承、陈毅、邓小平、粟裕、谭震林等指挥，解放长江中下游以北广大地区。<\/li><li><b>平津战役（1948.11—1949.1）：<\/b>华北野战军与东北野战军联合发起，<b>傅作义<\/b>接受和平改编，<b>北平和平解放<\/b>。<\/li><li><b>意义：<\/b>三大战役共歼灭和改编国民党军队150多万人，国民党军队主力基本被消灭，大大加速了人民解放战争在全国的胜利。<\/li><li><b>渡江战役：<\/b>1949年4月21日毛泽东、朱德发布“向全国进军的命令”，人民解放军百万雄师横渡长江，<b>4月23日解放南京<\/b>，统治中国22年的国民党政权垮台。<\/li><\/ul>"},{"title":"活动课 · 探寻红色文化的历史基因","html":"<ul><li><b>红色文化<\/b>是中国共产党领导中国人民在革命斗争中孕育的先进文化，承载着革命先辈的理想信念和奋斗精神。<\/li><li>代表精神：<b>井冈山精神、长征精神、延安精神、抗战精神<\/b>等。<\/li><li>红色文化遗址：井冈山革命根据地旧址、遵义会议会址、延安革命旧址、西柏坡中共中央旧址等。<\/li><li><b>历史启示：<\/b>落后就要挨打；民族独立和人民解放是近代中国人民的不懈追求；只有中国共产党才能领导中国革命取得胜利。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"重庆谈判","q":"1945年8月毛泽东、周恩来等赴重庆与国民党谈判，10月10日国共双方签署了？","opts":["《政府与中共代表会谈纪要》（“双十协定”）","《中国土地法大纲》","《中共中央为公布国共合作宣言》","《中华民国临时约法》"],"ans":"《政府与中共代表会谈纪要》（“双十协定”）","exp":"重庆谈判后签署“双十协定”，确定和平建国基本方针；但蒋介石内战方针未变。"},{"type":"single","kp":"重庆谈判的背景","q":"蒋介石邀请毛泽东赴重庆谈判的真实目的是？","opts":["为发动内战争取时间，并在政治上获得主动","真心希望和平建国","为了实现国共长期合作","为了接受中共的领导"],"ans":"为发动内战争取时间，并在政治上获得主动","exp":"中共为争取国内和平、揭穿蒋介石假和平的阴谋，派毛泽东、周恩来等赴重庆谈判。"},{"type":"single","kp":"全面内战爆发","q":"全面内战爆发的标志是？","opts":["1946年6月国民党军队大举进攻中原解放区","重庆谈判破裂","国民党军队重点进攻陕北解放区","国民党军队重点进攻山东解放区"],"ans":"1946年6月国民党军队大举进攻中原解放区","exp":"1946年6月，国民党军队20多万人进攻中原解放区，全面内战爆发。"},{"type":"single","kp":"转战陕北","q":"1947年3月国民党军队重点进攻陕北解放区和山东解放区，中共中央采取的策略是？","opts":["主动撤出延安，转战陕北，粉碎敌人重点进攻","死守延安，寸土不让","放弃解放区，向苏联撤退","立即进行战略决战"],"ans":"主动撤出延安，转战陕北，粉碎敌人重点进攻","exp":"中共中央主动撤出延安，转战陕北；彭德怀、习仲勋指挥西北野战军取得青化砭、沙家店等战役胜利。"},{"type":"single","kp":"孟良崮战役","q":"1947年5月，华东野战军在山东孟良崮战役中歼灭了国民党王牌军？","opts":["整编第74师","国民革命军第1军","整编第18军","国民革命军第5军"],"ans":"整编第74师","exp":"孟良崮战役歼灭国民党整编第74师，粉碎了国民党对山东解放区的重点进攻。"},{"type":"single","kp":"土地改革","q":"1947年中共中央颁布的土地改革文件是？","opts":["《中国土地法大纲》","《天朝田亩制度》","《资政新篇》","《双十协定》"],"ans":"《中国土地法大纲》","exp":"1947年中共中央颁布《中国土地法大纲》，解放区开展土地改革，实行耕者有其田。"},{"type":"single","kp":"挺进大别山","q":"揭开人民解放军战略进攻序幕的事件是？","opts":["刘邓大军挺进大别山","辽沈战役","渡江战役","孟良崮战役"],"ans":"刘邓大军挺进大别山","exp":"1947年夏，刘伯承、邓小平率晋冀鲁豫野战军主力强渡黄河，千里跃进大别山，揭开了战略进攻的序幕。"},{"type":"multi","kp":"三大战役（多选）","q":"三大战役包括？","opts":["辽沈战役","淮海战役","平津战役","渡江战役"],"ans":["辽沈战役","淮海战役","平津战役"],"exp":"三大战役指辽沈战役、淮海战役、平津战役；渡江战役是三大战役之后进行的。"},{"type":"single","kp":"辽沈战役","q":"辽沈战役的关键是攻占？","opts":["锦州","徐州","北平","天津"],"ans":"锦州","exp":"1948年9—11月林彪、罗荣桓指挥东北野战军发起辽沈战役，攻克锦州，解放东北全境。"},{"type":"single","kp":"淮海战役","q":"淮海战役的中心是？","opts":["徐州","锦州","北平","南京"],"ans":"徐州","exp":"淮海战役以徐州为中心，1948年11月—1949年1月进行，解放了长江中下游以北广大地区。"},{"type":"single","kp":"平津战役","q":"平津战役中，接受和平改编、使北平和平解放的国民党将领是？","opts":["傅作义","杜聿明","蒋介石","张学良"],"ans":"傅作义","exp":"1949年1月，傅作义接受和平改编，北平和平解放，古都文物得以保存。"},{"type":"fill","kp":"三大战役的战果","q":"三大战役共歼灭和改编国民党军队 ______ 多万人。","ans":150,"unit":"万","exp":"三大战役共歼灭和改编国民党军队150多万人，国民党军队主力基本被消灭。"},{"type":"single","kp":"渡江战役与南京解放","q":"1949年4月23日人民解放军占领南京，标志着？","opts":["统治中国22年的国民党政权垮台","中华人民共和国成立","全国大陆完全解放","三大战役胜利结束"],"ans":"统治中国22年的国民党政权垮台","exp":"1949年4月21日渡江战役开始，百万雄师横渡长江，23日解放南京，统治中国22年的国民党政权垮台。"},{"type":"single","kp":"解放战争胜利的原因","q":"人民解放战争取得胜利的根本原因是？","opts":["中国共产党的正确领导和人民群众的支持","美国的军事援助","国民党军队装备差","苏联出兵东北"],"ans":"中国共产党的正确领导和人民群众的支持","exp":"人民群众的大力支持是人民解放战争胜利的源泉；中国共产党的正确领导是胜利的根本保证。"}]},{"id":"m8","name":"红色基因","icon":"🏆","color":"#fb7185","desc":"活动课 · 探寻红色文化的历史基因 + 全册综合挑战","knowledge":[{"title":"近代史核心线索速记","html":"<ul><li><b>两条主线：<\/b>列强侵华，中国逐步沦为半殖民地半封建社会；中国人民不断反抗侵略、探索救国道路。<\/li><li><b>列强侵华与条约：<\/b>鸦片战争《南京条约》（开始沦为）→第二次鸦片战争（进一步加深）→甲午中日战争《马关条约》（大大加深）→八国联军侵华《辛丑条约》（完全陷入）。<\/li><li><b>近代化探索：<\/b>洋务运动（学技术/器物）→戊戌变法、辛亥革命（学制度）→新文化运动（学思想文化）。<\/li><li><b>红色革命历程：<\/b>五四运动（新民主主义革命开端）→中共成立（开天辟地）→国共合作、北伐→南昌起义、井冈山道路→红军长征、遵义会议（生死攸关的转折点）→全民族抗战（中流砥柱）→解放战争胜利。<\/li><li><b>标志性事件：<\/b>近代史开端——鸦片战争；新民主主义革命开端——五四运动；全民族抗战开始——七七事变；抗战胜利——1945年8月15日；开天辟地——中共成立；生死攸关转折点——遵义会议。<\/li><\/ul>"},{"title":"活动课 · 探寻红色文化的历史基因","html":"<ul><li><b>红色文化<\/b>是中国共产党领导中国人民在革命斗争中孕育的先进文化，是革命先辈理想信念和奋斗精神的集中体现。<\/li><li><b>革命精神：<\/b>井冈山精神、长征精神、延安精神、抗战精神等。<\/li><li><b>红色遗址：<\/b>井冈山革命旧址、遵义会议会址、延安革命旧址、西柏坡中共中央旧址等。<\/li><li><b>学史崇德：<\/b>从红色文化中汲取力量，坚定理想信念，传承红色基因。<\/li><\/ul>"},{"title":"学史方法","html":"<ul><li><b>如何评价历史人物：<\/b>放在特定的历史条件下，坚持一分为二、客观全面，看其是否推动社会进步。<\/li><li><b>如何从历史图像中获取信息：<\/b>看时间、地点、人物、文字说明，结合时代背景判断史料价值。<\/li><li><b>如何从重大历史题材影视剧中获取信息：<\/b>区分艺术创作与历史事实，用可靠史料相互印证。<\/li><\/ul>"}],"questions":[{"type":"single","kp":"近代史的开端","q":"中国近代史的开端是？","opts":["鸦片战争","第二次鸦片战争","甲午中日战争","辛亥革命"],"ans":"鸦片战争","exp":"1840年鸦片战争爆发，中国开始沦为半殖民地半封建社会，鸦片战争成为中国近代史的开端。"},{"type":"single","kp":"新民主主义革命开端","q":"中国旧民主主义革命走向新民主主义革命的转折点是？","opts":["五四运动","辛亥革命","中国共产党成立","长征胜利"],"ans":"五四运动","exp":"1919年五四运动是中国旧民主主义革命走向新民主主义革命的转折点。"},{"type":"single","kp":"开天辟地的大事变","q":"中国历史上开天辟地的大事变是？","opts":["中国共产党的成立","辛亥革命","戊戌变法","抗日战争的胜利"],"ans":"中国共产党的成立","exp":"1921年中国共产党成立，是开天辟地的大事变，中国革命的面貌焕然一新。"},{"type":"single","kp":"生死攸关的转折点","q":"中国共产党历史上生死攸关的转折点是？","opts":["遵义会议","中共一大","中共七大","八七会议"],"ans":"遵义会议","exp":"1935年1月遵义会议挽救了党、挽救了红军、挽救了中国革命，是党的历史上生死攸关的转折点。"},{"type":"single","kp":"全民族抗战开始","q":"中国全民族抗战开始的标志是？","opts":["七七事变","九一八事变","西安事变","八一三事变"],"ans":"七七事变","exp":"1937年7月7日卢沟桥事变（七七事变）标志中国全民族抗战的开始；九一八事变标志中国人民局部抗战开始。"},{"type":"single","kp":"抗战胜利的意义","q":"中国近代以来第一次取得完全胜利的民族解放战争是？","opts":["抗日战争","鸦片战争","甲午中日战争","人民解放战争"],"ans":"抗日战争","exp":"抗日战争是中国近代以来第一次取得完全胜利的民族解放战争，中国战场是世界反法西斯战争的东方主战场。"},{"type":"single","kp":"近代化探索的历程","q":"中国近代化探索由学习西方技术到学习制度再到学习思想文化，对应的代表性事件排列正确的是？","opts":["洋务运动→戊戌变法、辛亥革命→新文化运动","戊戌变法→洋务运动→新文化运动","辛亥革命→洋务运动→戊戌变法","新文化运动→戊戌变法→洋务运动"],"ans":"洋务运动→戊戌变法、辛亥革命→新文化运动","exp":"洋务运动学技术（器物），戊戌变法和辛亥革命学制度，新文化运动学思想文化，层层深入。"},{"type":"multi","kp":"红色文化（多选）","q":"下列属于中国共产党在近代革命中形成的革命精神的有？","opts":["井冈山精神","长征精神","延安精神","拜金主义"],"ans":["井冈山精神","长征精神","延安精神"],"exp":"井冈山精神、长征精神、延安精神、抗战精神等都是红色文化的重要组成部分。"},{"type":"single","kp":"红色文化遗址","q":"活动课“探寻红色文化的历史基因”中，下列属于红色文化遗址的是？","opts":["井冈山革命旧址","圆明园遗址","北京东交民巷使馆界旧址","江南机器制造总局旧址"],"ans":"井冈山革命旧址","exp":"井冈山革命旧址、遵义会议会址、延安革命旧址等是中国共产党领导革命斗争的重要见证；圆明园遗址是列强侵华罪证。"},{"type":"single","kp":"国共关系的演变","q":"国共两党第二次合作正式开始的标志是？","opts":["1937年9月《中共中央为公布国共合作宣言》发表","1924年国民党一大召开","1945年重庆谈判","1936年西安事变"],"ans":"1937年9月《中共中央为公布国共合作宣言》发表","exp":"1924年国民党一大标志第一次国共合作正式建立；1937年9月国共合作宣言发表标志第二次国共合作正式建立。"},{"type":"single","kp":"南京解放","q":"1949年4月23日，人民解放军占领的城市是？","opts":["南京","上海","北平","武汉"],"ans":"南京","exp":"1949年4月23日南京解放，标志着统治中国22年的国民党政权垮台。"},{"type":"single","kp":"历史启示","q":"从中国近代史的学习中，我们得到的启示不包括？","opts":["落后就要挨打，必须走现代化道路","只有中国共产党才能领导中国革命取得胜利","民族独立和人民解放是历史发展的必然要求","闭关锁国有利于国家发展"],"ans":"闭关锁国有利于国家发展","exp":"近代中国的屈辱历史告诉我们：闭关锁国导致落后，落后就要挨打；只有坚持开放进步、实现民族独立和国家富强，才能屹立于世界民族之林。"}]}],"formulas":[{"title":"不平等条约对比","html":"<ul style='padding-left:20px;line-height:1.9;font-size:14px'><li><b>《南京条约》1842<\/b>：割香港岛；赔2100万银元；五口通商；协定关税 → <b>开始沦为<\/b>半殖民地半封建社会。<\/li><li><b>《马关条约》1895<\/b>：割辽东半岛、台湾全岛及所有附属各岛屿、澎湖列岛；赔2亿两；开沙市、重庆、苏州、杭州；允许日本在通商口岸开设工厂 → <b>大大加深<\/b>半殖民地化程度。<\/li><li><b>《辛丑条约》1901<\/b>：赔款4.5亿两；清政府严禁人民反帝；拆大沽炮台、允许列强驻兵；划定东交民巷使馆界；改总理衙门为外务部 → <b>完全陷入<\/b>半殖民地半封建社会的深渊。<\/li><\/ul>"},{"title":"标志性事件速记","html":"<ul style='padding-left:20px;line-height:1.9;font-size:14px'><li>中国近代史开端 —— <b>鸦片战争<\/b><\/li><li>中国新民主主义革命开端 —— <b>五四运动<\/b><\/li><li>中国全民族抗战开始 —— <b>七七事变<\/b><\/li><li>中国人民局部抗战开始 —— <b>九一八事变<\/b><\/li><li>开天辟地的大事变 —— <b>中国共产党成立<\/b><\/li><li>党的历史上生死攸关的转折点 —— <b>遵义会议<\/b><\/li><li>中国近代史上第一个不平等条约 —— <b>《南京条约》<\/b><\/li><li>中国历史上第一部具有资产阶级共和国宪法性质的文件 —— <b>《中华民国临时约法》<\/b><\/li><li>第一个全国规模的、统一的资产阶级革命政党 —— <b>中国同盟会<\/b><\/li><li>第一个农村革命根据地 —— <b>井冈山革命根据地<\/b><\/li><\/ul>"},{"title":"近代化探索三步走","html":"<p style='font-size:15px;line-height:1.9'><b>① 学习技术（器物）：<\/b>洋务运动（自强、求富）——中国历史上第一次近代化运动。<br><b>② 学习制度：<\/b>戊戌变法（资产阶级改良）→ 辛亥革命（资产阶级革命，结束君主专制）。<br><b>③ 学习思想文化：<\/b>新文化运动（民主与科学）→ 五四运动（马克思主义传播，新民主主义革命开端）。<\/p><p style='font-size:13px;color:#95a5c8'>启示：只学技术不改制度不行；只有中国共产党才能领导中国革命取得胜利。<\/p>"},{"title":"中国近代史大事年表（节选）","html":"<div style='font-size:13.5px;line-height:1.9'><b>1840—1842<\/b> 鸦片战争　｜　<b>1856—1860<\/b> 第二次鸦片战争　｜　<b>1851—1864<\/b> 太平天国运动　｜　<b>19世纪60—90年代<\/b> 洋务运动　｜　<b>1894—1895<\/b> 甲午中日战争　｜　<b>1898<\/b> 戊戌变法　｜　<b>1900—1901<\/b> 八国联军侵华、《辛丑条约》　｜　<b>1905<\/b> 中国同盟会成立　｜　<b>1911<\/b> 辛亥革命　｜　<b>1912<\/b> 中华民国成立　｜　<b>1915<\/b> 新文化运动兴起　｜　<b>1919<\/b> 五四运动　｜　<b>1921<\/b> 中国共产党成立　｜　<b>1924<\/b> 国共第一次合作　｜　<b>1926<\/b> 北伐战争　｜　<b>1927<\/b> 南昌起义、井冈山革命根据地　｜　<b>1934—1936<\/b> 红军长征　｜　<b>1931<\/b> 九一八事变　｜　<b>1936<\/b> 西安事变　｜　<b>1937<\/b> 七七事变、南京大屠杀　｜　<b>1940<\/b> 百团大战　｜　<b>1945<\/b> 中共七大、抗日战争胜利　｜　<b>1946<\/b> 全面内战爆发　｜　<b>1948—1949<\/b> 三大战役　｜　<b>1949.4.23<\/b> 南京解放<\/div>"}],"theater":{"scenes":[{"id":"t1","icon":"🔥","title":"虎门销烟","sub":"1839年 · 广东虎门","tip":"虎门销烟是中国人民禁烟斗争的伟大胜利，显示了中华民族反抗外来侵略的坚强意志；它成为英国发动鸦片战争的借口（导火线）。","cast":{"a":{"name":"随从","emoji":"🧑‍💼","side":"left"},"b":{"name":"林则徐","emoji":"🧔","side":"right"}},"lines":[{"who":"a","en":"大人，英国商人把鸦片都藏在趸船上，不肯交出来，还说这是他们的财产。","zh":"1839年 · 广东"},{"who":"b","choices":[{"en":"鸦片残害中国人的身体和意志！限他们三天内交出全部鸦片，否则封舱、停止贸易！","zh":"","ok":true},{"en":"那就随他们去吧，我们也管不了。","zh":"","ok":false,"note":"林则徐是坚定的禁烟派，绝不会放任鸦片毒害百姓。"},{"en":"把鸦片收下来，再转手卖给其他商人。","zh":"","ok":false,"note":"禁烟是为了挽救民族危亡，怎么能转卖害人呢？"}]},{"who":"a","en":"大人，鸦片收齐了，一共两万多箱，接下来怎么处理？","zh":""},{"who":"b","choices":[{"en":"就在虎门海滩当众销毁，让百姓和外国商人都看看中国人禁烟的决心！","zh":"","ok":true},{"en":"倒进珠江，让水冲走算了。","zh":"","ok":false,"note":"当众销毁才能震慑侵略者、表明禁烟决心，也能防止鸦片再次流入民间。"},{"en":"先搬进仓库，以后慢慢处理。","zh":"","ok":false,"note":"鸦片留在仓库难免生变，林则徐选择当众销毁。"}]},{"who":"a","en":"1839年6月3日至25日，虎门海滩浓烟滚滚，两万多箱鸦片被当众销毁！","zh":"虎门销烟 · 中国人民禁烟斗争的伟大胜利"}]},{"id":"t2","icon":"📣","title":"五四风雷","sub":"1919年 · 北京 · 上海","tip":"五四运动是彻底反帝反封建的伟大爱国革命运动，是中国旧民主主义革命走向新民主主义革命的转折点，五四精神的核心是爱国主义。","cast":{"a":{"name":"同学","emoji":"🧑‍🎓","side":"left"},"b":{"name":"学生代表","emoji":"📣","side":"right"}},"lines":[{"who":"a","en":"听说了吗？巴黎和会上列强把德国在山东的权益转给了日本，北洋政府竟然准备在和约上签字！","zh":"1919年5月"},{"who":"b","choices":[{"en":"绝不能答应！我们去天安门前游行，喊出“外争主权，内除国贼”！","zh":"","ok":true},{"en":"这是政府的事，我们学生还是回去读书吧。","zh":"","ok":false,"note":"五四青年挺身而出，用行动唤醒民众，掀起爱国运动。"},{"en":"等外国人来帮我们主持公道吧。","zh":"","ok":false,"note":"巴黎和会已经暴露了列强的真面目，必须靠中国人民自己抗争。"}]},{"who":"a","en":"北京的同学们都行动起来了！那接下来呢？","zh":""},{"who":"b","choices":[{"en":"6月5日上海工人罢工、商人罢市，运动的主力转向工人阶级！","zh":"","ok":true},{"en":"运动只靠北京学生就够了，不用发动其他人。","zh":"","ok":false,"note":"6月5日后上海工人罢工、商人罢市，工人阶级成为运动主力。"},{"en":"我们向日本大使馆道歉，请他们原谅。","zh":"","ok":false,"note":"五四运动是反帝爱国运动，绝不是低头道歉。"}]},{"who":"a","en":"北洋政府释放了被捕学生、罢免了曹汝霖等人，中国代表也拒签和约了！","zh":"五四运动直接目标实现 · 新民主主义革命的开端"}]},{"id":"t3","icon":"🧭","title":"伟大的转折 · 遵义会议","sub":"1935年1月 · 贵州遵义","tip":"遵义会议开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位，是党的历史上生死攸关的转折点，是中国共产党从幼年走向成熟的标志。","cast":{"a":{"name":"周恩来","emoji":"🧑‍💼","side":"left"},"b":{"name":"毛泽东","emoji":"🧑‍🦱","side":"right"}},"lines":[{"who":"a","en":"湘江战役后，中央红军损失惨重，敌人还在围追堵截。我们必须纠正军事指挥上的错误！","zh":""},{"who":"b","choices":[{"en":"不能再照搬老办法了！要灵活机动，避实击虚，四渡赤水，甩开敌人的围追堵截！","zh":"","ok":true},{"en":"继续正面硬拼，打下大城市给敌人看看。","zh":"","ok":false,"note":"敌强我弱，硬拼只会让红军遭受更大损失。"},{"en":"解散红军，大家各自回家隐蔽起来。","zh":"","ok":false,"note":"遵义会议是要纠正错误、挽救红军，而不是解散红军。"}]},{"who":"a","en":"会议增选毛泽东为中央政治局常委，取消了博古、李德的最高军事指挥权。","zh":"1935年1月 · 遵义会议"},{"who":"b","choices":[{"en":"让我们团结起来，实事求是，到敌人力量薄弱的地方去，到农村去，把革命的火种保留下来！","zh":"","ok":true},{"en":"从今天起，中国革命只能照抄别国经验。","zh":"","ok":false,"note":"遵义会议正是纠正照搬教条的错误，开始独立自主解决中国革命问题。"},{"en":"红军以后不要再打仗，全部放下武器。","zh":"","ok":false,"note":"遵义会议后红军灵活作战，四渡赤水、巧渡金沙江，最终取得长征胜利。"}]},{"who":"a","en":"1935年1月遵义会议，挽救了党、挽救了红军、挽救了中国革命！","zh":"党的历史上生死攸关的转折点"}]},{"id":"t4","icon":"🕊️","title":"西安事变","sub":"1936年12月12日 · 西安","tip":"西安事变和平解决，揭开了国共两党由内战到联合抗日的序幕，成为扭转时局的关键；十年内战基本结束，抗日民族统一战线初步形成。","cast":{"a":{"name":"杨虎城","emoji":"🎖️","side":"left"},"b":{"name":"张学良","emoji":"🎖️","side":"right"}},"lines":[{"who":"a","en":"日本侵略者步步紧逼，民族危机越来越严重，蒋介石却仍坚持“攘外必先安内”，继续内战。","zh":"1936年12月"},{"who":"b","choices":[{"en":"不能再这样下去了！我们来实行“兵谏”，扣留蒋介石，逼他停止内战、联共抗日！","zh":"","ok":true},{"en":"继续听从蒋介石的命令，全力“剿共”。","zh":"","ok":false,"note":"民族危机当前，停止内战、一致抗日才是民心所向。"},{"en":"我们直接投靠日本，保全自己的军队。","zh":"","ok":false,"note":"张学良、杨虎城是爱国将领，发动兵谏正是为了逼蒋抗日。"}]},{"who":"a","en":"事变发生后，中共派周恩来等来到西安调停，主张和平解决。","zh":""},{"who":"b","choices":[{"en":"只要蒋介石答应停止内战、联共抗日，我们就释放他，一致对外！","zh":"","ok":true},{"en":"把蒋介石交给我，我要亲自处决他！","zh":"","ok":false,"note":"中共从全民族利益出发，主张和平解决西安事变，逼蒋抗日。"},{"en":"把蒋介石送给日本，讨好日本。","zh":"","ok":false,"note":"和平解决事变、一致抗日才符合中华民族的根本利益。"}]},{"who":"a","en":"西安事变和平解决，十年内战基本结束，抗日民族统一战线初步形成！","zh":"扭转时局的关键"}]},{"id":"t5","icon":"⛵","title":"渡江战役 · 南京解放","sub":"1949年4月 · 长江","tip":"1949年4月23日南京解放，标志着统治中国22年的国民党政权垮台；人民解放军继续追歼残敌，解放全国大陆。","cast":{"a":{"name":"战士甲","emoji":"🪖","side":"left"},"b":{"name":"指挥员","emoji":"🎖️","side":"right"}},"lines":[{"who":"a","en":"百万雄师已经集结在长江北岸，什么时候发起渡江战役？","zh":"1949年4月"},{"who":"b","choices":[{"en":"4月21日，遵照毛泽东主席和朱德总司令“向全国进军的命令”，渡江！","zh":"","ok":true},{"en":"等国民党军队自己撤退，我们不用渡江。","zh":"","ok":false,"note":"毛泽东、朱德发布“向全国进军的命令”，人民解放军立即发起渡江战役。"},{"en":"我们退回北方，放弃解放南京。","zh":"","ok":false,"note":"渡江战役的目标就是解放南京、推翻国民党反动统治。"}]},{"who":"a","en":"冲啊！我们占领了南京总统府！","zh":"1949年4月23日 · 南京解放"},{"who":"b","choices":[{"en":"南京解放了！统治中国22年的国民党政权垮台了，我们继续追歼残敌，解放全中国！","zh":"","ok":true},{"en":"革命到此结束，可以解散回家了。","zh":"","ok":false,"note":"南京解放后，人民解放军继续追歼残敌，祖国大陆相继解放。"},{"en":"把南京交给帝国主义管理。","zh":"","ok":false,"note":"中国人民站起来了，绝不会再让列强干涉中国。"}]},{"who":"a","en":"1949年4月23日，南京解放，国民党政权垮台！","zh":"渡江战役胜利"}]}]}};
+
+const $ = id => document.getElementById(id);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const META = Object.assign({
+  title:'学科闯关王', subtitle:'互动学习闯关', unit:'UNIT', subjectLine:'', avatar:'🧑‍🚀',
+  storageKey:'learning_game_v1', xpName:'XP'
+}, GAME_DATA.meta || {});
+let MISSIONS = (GAME_DATA.missions || []).slice();
+let FORMULAS = GAME_DATA.formulas || [];
+let THEATER_SCENES = (GAME_DATA.theater && GAME_DATA.theater.scenes) || [];
+const DEFAULT_LEVELS = [
+  {xp:0, name:'实习学徒'}, {xp:100, name:'初级学员'}, {xp:260, name:'闯关新手'},
+  {xp:500, name:'知识探索者'}, {xp:820, name:'学习达人'}, {xp:1220, name:'学科魔法师'},
+  {xp:1700, name:'学科大法师'}, {xp:2300, name:'传奇学霸'}
+];
+const LEVELS = (META.levels && META.levels.length >= 2) ? META.levels : DEFAULT_LEVELS;
+const AVATARS = META.avatars || ['🧑‍🎓','🧑‍💻','📋','🎯','⏱️','🛠️','🚀','👑'];
+
+let ACHIEVEMENTS = [];
+function registerAchievement(a){ if(a && a.id && typeof a.test === 'function') ACHIEVEMENTS.push(a); }
+function totalStarCount(){
+  let t = 0;
+  MISSIONS.forEach(m => { t += (S.best && S.best[m.id] ? S.best[m.id].stars || 0 : 0); });
+  return t;
+}
+function buildBaseAchievements(){
+  const maxStars = MISSIONS.length * 3;
+  const base = [
+    {id:'first', icon:'🌱', name:'初来乍到', desc:'完成任意一局挑战', test:s => s.total > 0},
+    {id:'right30', icon:'⚡', name:'答题达人', desc:'累计答对 30 题', test:s => s.right >= 30},
+    {id:'combo8', icon:'🔥', name:'连击大师', desc:'单局最高连击达到 8', test:s => (s.maxCombo || 0) >= 8},
+    {id:'perfect', icon:'🌟', name:'完美主义', desc:'任意一关拿到 3 颗星', test:s => Object.values(s.best || {}).some(b => b.stars === 3)},
+    {id:'halfstars', icon:'✨', name:'星光熠熠', desc:'收集至少 ' + Math.ceil(maxStars / 2) + ' 颗星', test:s => totalStarCount() >= Math.ceil(maxStars / 2)},
+    {id:'allstars', icon:'👑', name:'全星王者', desc:'集齐全部 ' + maxStars + ' 颗星', test:s => totalStarCount() >= maxStars && maxStars > 0},
+    {id:'clean10', icon:'🧹', name:'错题清道夫', desc:'在错题特训中答对移出 10 道题', test:s => (s.cleaned || 0) >= 10},
+    {id:'streak3', icon:'📅', name:'坚持不懈', desc:'连续 3 天学习', test:s => (s.streak || 0) >= 3}
+  ];
+  if(THEATER_SCENES.length){
+    base.push({id:'theater', icon:'🎭', name:'情景剧明星', desc:'完成全部 ' + THEATER_SCENES.length + ' 个情景剧场', test:s => (s.theaterDone || []).length >= THEATER_SCENES.length});
+  }
+  ACHIEVEMENTS = [...base, ...ACHIEVEMENTS];
+}
+
+/* ---------- 存档 ---------- */
+const SAVE_KEY = META.storageKey;
+function defaultState(){ return { xp:0, unlocked:1, best:{}, wrong:[], right:0, total:0, streak:0, lastDay:'', maxCombo:0, cleaned:0, achievements:[], theaterDone:[], settings:{ sound:true, autoRead:true } }; }
+let S = defaultState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return defaultState();
+    const o = JSON.parse(raw);
+    return Object.assign(defaultState(), o, { settings: Object.assign({ sound:true, autoRead:true }, o.settings || {}) });
+  }catch(e){ return defaultState(); }
+}
+function saveState(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function levelOf(xp){
+  let i = 0;
+  for(let k = 0; k < LEVELS.length; k++) if(xp >= LEVELS[k].xp) i = k;
+  return { idx:i, cur:LEVELS[i], next:LEVELS[i+1] || null };
+}
+function todayStr(){ const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function dayBeforeStr(str){ const d = new Date(str + 'T00:00:00'); d.setDate(d.getDate() - 1); const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function touchStreak(){
+  const t = todayStr();
+  if(S.lastDay !== t){
+    S.streak = (S.lastDay && S.lastDay === dayBeforeStr(t)) ? (S.streak || 0) + 1 : 1;
+    S.lastDay = t;
+  }
+}
+
+/* ---------- 音效 / 朗读 ---------- */
+let actx = null;
+function ac(){ if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if(actx && actx.state === 'suspended'){ try{ actx.resume(); }catch(e){} } return actx; }
+function tone(f, dur, type='sine', delay=0, vol=.08){
+  if(!S.settings.sound) return;
+  const c = ac(); if(!c) return;
+  try{ const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .03); }catch(e){}
+}
+function sfx(kind){
+  if(!S.settings.sound) return;
+  if(kind === 'right'){ tone(660,.12,'triangle',0,.09); tone(880,.18,'triangle',.09,.09); }
+  else if(kind === 'wrong'){ tone(220,.2,'sawtooth',0,.055); tone(160,.28,'sawtooth',.12,.055); }
+  else if(kind === 'click'){ tone(520,.05,'square',0,.03); }
+  else if(kind === 'win'){ [523,659,784,1047].forEach((f,i) => tone(f,.22,'triangle',i*.09,.08)); }
+}
+let voices = [];
+function loadVoices(){ try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){} }
+if('speechSynthesis' in window){ loadVoices(); try{ window.speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+function speak(text){
+  if(!text) return;
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持语音朗读'); return; }
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = META.speechLang || 'en-US'; u.rate = .92;
+    const want = u.lang.replace('_', '-').toLowerCase(), lang2 = want.slice(0, 2);
+    const norm = v => String(v.lang || '').replace('_', '-').toLowerCase();
+    const v = voices.find(v => norm(v) === want) || voices.find(v => norm(v).startsWith(lang2)) || voices.find(v => /^en/i.test(v.lang));
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+let toastT = null;
+function toast(msg){
+  const el = $('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1900);
+}
+function showScreen(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo({top:0}); }
+
+/* ---------- 彩带 ---------- */
+const fxc = $('fx'), fxx = fxc.getContext('2d');
+let parts = [], fxRunning = false;
+function resizeFx(){ if(fxc){ fxc.width = window.innerWidth; fxc.height = window.innerHeight; } }
+window.addEventListener('resize', resizeFx); resizeFx();
+function confetti(n = 80){
+  if(!fxc) return;
+  const colors = ['#22d3ee','#fbbf24','#f472b6','#a3e635','#818cf8','#fb7185'];
+  for(let i = 0; i < n; i++) parts.push({ x:innerWidth/2 + (Math.random()-.5)*innerWidth*.5, y:innerHeight*.32, vx:(Math.random()-.5)*12, vy:-Math.random()*12-3, g:.36, s:6+Math.random()*7, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:colors[Math.floor(Math.random()*colors.length)], life:90+Math.random()*45 });
+  if(!fxRunning){ fxRunning = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  fxx.clearRect(0, 0, fxc.width, fxc.height);
+  parts = parts.filter(p => p.life > 0);
+  for(const p of parts){ p.life--; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= .995; p.r += p.vr; fxx.save(); fxx.translate(p.x, p.y); fxx.rotate(p.r); fxx.fillStyle = p.c; fxx.globalAlpha = Math.min(1, p.life / 30); fxx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6); fxx.restore(); }
+  if(parts.length) requestAnimationFrame(fxLoop); else { fxRunning = false; fxx.clearRect(0, 0, fxc.width, fxc.height); }
+}
+
+/* ---------- 数据准备 ---------- */
+let ALL_Q = {};
+function prepareData(){
+  MISSIONS = (GAME_DATA.missions || []).map((m, mi) => {
+    const copy = Object.assign({}, m);
+    copy.questions = (m.questions || []).map((q, qi) => {
+      const qc = Object.assign({}, q);
+      qc.uid = (m.id || ('m' + mi)) + '-' + qi;
+      qc.missionId = m.id; qc.missionName = m.name;
+      if(!qc.type) qc.type = Array.isArray(qc.ans) ? 'multi' : (typeof qc.ans === 'number' ? 'fill' : 'single');
+      if(qc.type === 'multi' && !Array.isArray(qc.ans)) qc.ans = [qc.ans];
+      return qc;
+    });
+    return copy;
+  });
+  ALL_Q = {};
+  MISSIONS.forEach(m => m.questions.forEach(q => { ALL_Q[q.uid] = q; }));
+}
+
+/* ---------- 通用工具 ---------- */
+function answerText(q){
+  if(q.type === 'fill') return q.ans + (q.unit ? ' ' + q.unit : '');
+  if(Array.isArray(q.ans)) return q.ans.join('、');
+  return q.ans;
+}
+function checkAchievements(){
+  const newly = [];
+  ACHIEVEMENTS.forEach(a => { if(!S.achievements.includes(a.id) && a.test(S)){ S.achievements.push(a.id); newly.push(a); } });
+  return newly;
+}
+function awardXp(n){
+  if(!n || n <= 0) return;
+  const before = levelOf(S.xp).idx;
+  S.xp += n; touchStreak(); saveState();
+  const after = levelOf(S.xp).idx;
+  if(after > before) setTimeout(() => toast('🎉 升级啦！Lv.' + (after + 1) + ' ' + LEVELS[after].name), 600);
+}
+function openModal(html){
+  $('mainModalBody').innerHTML = html;
+  $('mainModal').classList.add('on');
+}
+function closeModal(){ $('mainModal').classList.remove('on'); }
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  document.title = META.title + ' · ' + META.subtitle;
+  $('mUnit').textContent = META.unit;
+  $('mTitle').innerHTML = esc(META.title) + '<span>' + esc(META.subtitle) + '</span>';
+  $('mSubject').textContent = META.subjectLine || '';
+  const lv = levelOf(S.xp);
+  $('avatar').textContent = META.avatar || AVATARS[lv.idx] || '🧑‍🚀';
+  $('lvName').textContent = 'Lv.' + (lv.idx + 1) + ' ' + lv.cur.name;
+  $('xpNum').textContent = S.xp + ' ' + META.xpName;
+  if(lv.next){
+    const span = lv.next.xp - lv.cur.xp, got = S.xp - lv.cur.xp;
+    $('xpFill').style.width = Math.max(0, Math.min(100, got / span * 100)) + '%';
+    $('lvHint').textContent = '再得 ' + (lv.next.xp - S.xp) + ' ' + META.xpName + ' 升级为「' + lv.next.name + '」';
+  } else { $('xpFill').style.width = '100%'; $('lvHint').textContent = '已达最高等级！'; }
+  $('stRight').textContent = S.right;
+  $('stAcc').textContent = S.total ? Math.round(S.right / S.total * 100) + '%' : '—';
+  $('stStars').textContent = totalStarCount() + ' / ' + (MISSIONS.length * 3);
+  $('stWrong').textContent = S.wrong.length;
+  $('wrongBadge').textContent = S.wrong.length;
+  $('stStreak').textContent = S.streak || 0;
+  if($('btnFormula')) $('btnFormula').hidden = !FORMULAS.length;
+  const achOn = ACHIEVEMENTS.filter(a => S.achievements.includes(a.id));
+  $('achCount').textContent = achOn.length + ' / ' + ACHIEVEMENTS.length;
+  $('achGrid').innerHTML = ACHIEVEMENTS.map(a => {
+    const on = S.achievements.includes(a.id);
+    return `<div class="ach ${on ? '' : 'locked'}" title="${esc(a.name)}：${esc(a.desc)}（${on ? '已解锁' : '未解锁'}）"><span class="ach-ic">${on ? a.icon : '🔒'}</span><span class="ach-nm">${esc(a.name)}</span></div>`;
+  }).join('');
+  // 情景剧场入口（可选）
+  const rail = $('modeRail');
+  if(THEATER_SCENES.length){
+    rail.hidden = false;
+    const td = (S.theaterDone || []).length, doneAll = td >= THEATER_SCENES.length;
+    rail.innerHTML = `<button class="mode-btn" id="btnTheater" style="--mc:rgba(251,191,36,.28)">
+      <span class="mode-ic">🎭</span><span class="mode-tx"><b>情景剧场</b><span>听角色对话，选出最合适的台词</span></span>
+      <span class="mode-arrow" id="progTheater">${doneAll ? '完成 ✓' : (td > 0 ? td + '/' + THEATER_SCENES.length + ' →' : '进入 →')}</span></button>`;
+    $('btnTheater').onclick = () => { ac(); sfx('click'); openTheater(THEATER_SCENES[0].id); };
+  } else { rail.hidden = true; rail.innerHTML = ''; }
+  // 关卡卡片
+  $('missionGrid').innerHTML = MISSIONS.map((m, i) => {
+    const locked = (i + 1) > S.unlocked;
+    const b = S.best[m.id];
+    const stars = b ? ('★'.repeat(b.stars) + '<span class="off">' + '★'.repeat(3 - b.stars) + '</span>') : '<span class="off">★★★</span>';
+    return `<button class="mission card ${locked ? 'locked' : ''}" data-mid="${m.id}" ${locked ? 'data-locked="1"' : ''}>
+      <div class="m-num">0${i + 1}</div>
+      <div class="m-icon" style="--c:${m.color || '#22d3ee'}">${m.icon || '📘'}</div>
+      <div class="m-body">
+        <div class="m-title">${esc(m.name)}${b ? `<span class="best">最佳 ${Math.round(b.acc * 100)}%</span>` : ''}</div>
+        <div class="m-desc">${esc(m.desc || '')}</div>
+        <div class="m-stars">${stars}</div>
+      </div>
+      <div class="m-go">${locked ? '🔒 未解锁' : (b ? '再练一次 →' : '出发 →')}</div>
+    </button>`;
+  }).join('');
+  $$('.mission').forEach(el => {
+    el.onclick = () => {
+      ac();
+      if(el.dataset.locked){ toast('先完成上一关，才能解锁这里哦'); return; }
+      sfx('click');
+      startMission(el.dataset.mid);
+    };
+  });
+}
+
+/* ---------- 测验引擎 ---------- */
+let run = null, advTimer = null;
+function cloneQ(q){ return Object.assign({}, q); }
+function startMission(mid){
+  const idx = MISSIONS.findIndex(m => m.id === mid);
+  if(idx < 0) return;
+  if((idx + 1) > S.unlocked){ toast('先完成前面的关卡才能解锁这里哦'); return; }
+  clearTimeout(advTimer);
+  const m = MISSIONS[idx];
+  if(!m.questions || !m.questions.length){ toast('这一关还没有题目'); return; }
+  run = { mode:'mission', m, idx, qs:m.questions.map(cloneQ), i:0, right:0, combo:0, maxCombo:0, wrong:[], xp:0, cleaned:0, answered:false };
+  showScreen('play'); renderQ();
+}
+function startReview(){
+  if(!S.wrong.length){ toast('错题本是空的，太棒了！'); return; }
+  clearTimeout(advTimer);
+  const list = S.wrong.slice(0, 15).map(q => JSON.parse(JSON.stringify(q)));
+  run = { mode:'review', m:{ id:'review', name:'错题特训', icon:'🎯', color:'#fbbf24' }, idx:-1, qs:list, i:0, right:0, combo:0, maxCombo:0, wrong:[], xp:0, cleaned:0, answered:false };
+  showScreen('play'); renderQ();
+}
+function addWrong(q){
+  if(run.mode === 'review') return;
+  if(S.wrong.some(w => w.uid === q.uid)) return;
+  const snap = JSON.parse(JSON.stringify(q)); snap.from = run.m.name;
+  S.wrong.unshift(snap);
+  if(S.wrong.length > 80) S.wrong.length = 80;
+  saveState(); $('wrongBadge').textContent = S.wrong.length;
+}
+function removeWrong(uid){
+  const before = S.wrong.length;
+  S.wrong = S.wrong.filter(w => w.uid !== uid);
+  if(S.wrong.length !== before){ saveState(); $('wrongBadge').textContent = S.wrong.length; return true; }
+  return false;
+}
+function renderQ(){
+  clearTimeout(advTimer);
+  const q = run.qs[run.i], total = run.qs.length;
+  run.answered = false;
+  const isReview = run.mode === 'review';
+  $('playTag').textContent = isReview ? '错题特训' : ('MISSION 0' + (run.idx + 1));
+  $('playTitle').textContent = run.m.name;
+  $('playCount').textContent = (run.i + 1) + ' / ' + total;
+  $('playFill').style.width = (run.i / total * 100) + '%';
+  $('playCombo').textContent = '🔥 ' + run.combo;
+  $('playCombo').classList.toggle('hot', run.combo >= 3);
+  const fb = $('feedback'); fb.hidden = true; fb.className = 'feedback'; fb.innerHTML = '';
+  $('btnNext').hidden = true;
+  $('qTag').textContent = q.type === 'fill' ? '✏️ 填空' : (q.type === 'multi' ? '☑️ 多选' : (q.kp ? '🔘 ' + q.kp : '🔘 单选'));
+  $('qSource').textContent = q.kp && q.type !== 'fill' && q.type !== 'multi' ? '' : (q.from ? '来自：' + q.from : '');
+  const pr = $('qPrompt'); pr.textContent = q.q || ''; pr.className = 'qprompt' + (String(q.q || '').length > 30 ? ' long' : '');
+  $('qSub').textContent = q.sub || ''; $('qSub').hidden = !q.sub;
+  $('qFig').innerHTML = q.fig || ''; $('qFig').hidden = !q.fig;
+  const body = $('qBody');
+  const opts = Array.isArray(q.opts) ? shuffle(q.opts) : [];
+
+  if(q.type === 'fill'){
+    body.innerHTML = `<div class="fill-row"><input id="fillInput" autocomplete="off" inputmode="decimal" placeholder="只输入数字，如 -3 或 1.5"><span class="fill-unit">${esc(q.unit || '')}</span><button class="btn" id="fillGo">确定</button></div>
+      <div class="muted small" style="margin-top:8px">💡 只填数字即可；负数写负号，小数写小数点；按回车提交。</div>`;
+    const inp = $('fillInput');
+    setTimeout(() => { try{ inp.focus(); }catch(e){} }, 50);
+    const go = () => {
+      if(run.answered) return;
+      const raw = inp.value.trim().replace(/[－—−]/g, '-').replace(/\s+/g, '');
+      if(raw === ''){ toast('请先输入答案'); inp.focus(); return; }
+      const v = Number(raw);
+      if(isNaN(v)){ toast('请输入数字，例如 60、-3 或 1.5'); inp.focus(); return; }
+      const tol = typeof q.tol === 'number' ? q.tol : Math.max(0.01, Math.abs(q.ans) * 0.001);
+      const ok = Math.abs(v - q.ans) <= tol;
+      inp.disabled = true; $('fillGo').disabled = true;
+      inp.classList.add('right');
+      settle(ok, ok ? '' : '正确答案：' + answerText(q));
+    };
+    $('fillGo').onclick = go;
+    inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } };
+  } else if(q.type === 'multi'){
+    body.innerHTML = `<div class="opts" id="opts">${opts.map((o, i) => `<button class="opt" data-opt="${esc(o)}"><span class="key">${'ABCDEF'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="multiGo" disabled>确定答案（可多选）</button><span class="muted small">选好全部选项后点确定</span></div>`;
+    let selected = [];
+    body.querySelectorAll('.opt').forEach(b => {
+      b.onclick = () => {
+        if(run.answered) return;
+        sfx('click');
+        const v = b.dataset.opt, k = selected.indexOf(v);
+        if(k >= 0){ selected.splice(k, 1); b.classList.remove('sel'); } else { selected.push(v); b.classList.add('sel'); }
+        $('multiGo').disabled = !selected.length;
+        $('multiGo').textContent = selected.length ? '确定答案（已选 ' + selected.length + ' 项）' : '确定答案（可多选）';
+      };
+    });
+    $('multiGo').onclick = () => {
+      if(run.answered || !selected.length) return;
+      const ok = selected.length === q.ans.length && selected.every(x => q.ans.includes(x));
+      body.querySelectorAll('.opt').forEach(b => { b.disabled = true; const o = b.dataset.opt; if(q.ans.includes(o)){ b.classList.add('good'); b.classList.remove('sel'); } else if(selected.includes(o)){ b.classList.add('bad'); b.classList.remove('sel'); } });
+      $('multiGo').disabled = true;
+      settle(ok, ok ? '' : '正确答案：' + answerText(q));
+    };
+  } else {
+    body.innerHTML = `<div class="opts" id="opts">${opts.map((o, i) => `<button class="opt" data-opt="${esc(o)}"><span class="key">${'ABCDEF'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b => {
+      b.onclick = () => {
+        if(run.answered) return;
+        const ok = b.dataset.opt === q.ans;
+        body.querySelectorAll('.opt').forEach(x => { x.disabled = true; if(x.dataset.opt === q.ans) x.classList.add('good'); else if(x === b) x.classList.add('bad'); });
+        settle(ok, ok ? '' : '正确答案：' + answerText(q));
+      };
+    });
+  }
+}
+function settle(ok, wrongMsg){
+  if(!run || run.answered) return;
+  run.answered = true;
+  const q = run.qs[run.i];
+  const fb = $('feedback'); fb.hidden = false;
+  if(ok){
+    run.right++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo);
+    const gain = 10 + Math.min(run.combo - 1, 5) * 2;
+    run.xp += gain;
+    fb.className = 'feedback good';
+    fb.innerHTML = `<div class="fb-head"><b>✅ 回答正确！</b><span class="gain">+${gain} ${esc(META.xpName)}${run.combo >= 2 ? ' · 连击 ×' + run.combo : ''}</span></div>${q.exp ? `<div class="fb-exp">${esc(q.exp)}</div>` : ''}`;
+    sfx('right');
+    if(run.mode === 'review' && removeWrong(q.uid)) run.cleaned++;
+    if(q.say && S.settings.autoRead) speak(q.say);
+    $('playFill').style.width = ((run.i + 1) / run.qs.length * 100) + '%';
+    advTimer = setTimeout(() => { if(run && run.answered && $('play').classList.contains('on')) nextQ(); }, 1250);
+  } else {
+    run.combo = 0; run.wrong.push(q);
+    fb.className = 'feedback bad';
+    fb.innerHTML = `<div class="fb-head"><b>❌ 再想想～</b><span class="gain">${esc(wrongMsg || '')}</span></div>${q.exp ? `<div class="fb-exp">💡 ${esc(q.exp)}</div>` : ''}`;
+    sfx('wrong');
+    addWrong(q);
+    $('playFill').style.width = ((run.i + 1) / run.qs.length * 100) + '%';
+    $('btnNext').textContent = '我记住了，继续 →';
+    $('btnNext').hidden = false;
+    $('btnNext').onclick = () => { clearTimeout(advTimer); nextQ(); };
+  }
+  $('playCombo').textContent = '🔥 ' + run.combo;
+  $('playCombo').classList.toggle('hot', run.combo >= 3);
+}
+function nextQ(){
+  if(!run) return;
+  clearTimeout(advTimer);
+  if(run.i >= run.qs.length - 1){ finishQuiz(); return; }
+  run.i++; renderQ();
+}
+function finishQuiz(){
+  clearTimeout(advTimer);
+  const cur = run;
+  const total = cur.qs.length, acc = total ? cur.right / total : 0;
+  const isReview = cur.mode === 'review';
+  let stars = 0, bonus = 0;
+  if(isReview){ bonus = 25 + cur.right * 3; }
+  else {
+    stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.5 ? 1 : 0;
+    const prev = S.best[cur.m.id];
+    if(!prev || acc > prev.acc) S.best[cur.m.id] = { stars, acc, score:cur.right, date:Date.now() };
+    else if(stars > prev.stars) prev.stars = stars;
+    if(cur.idx >= 0) S.unlocked = Math.max(S.unlocked, Math.min(MISSIONS.length, cur.idx + 2));
+    bonus = 30 + stars * 15;
+  }
+  const earned = cur.xp + bonus;
+  S.xp += earned;
+  S.right += cur.right;
+  S.total += total;
+  S.maxCombo = Math.max(S.maxCombo || 0, cur.maxCombo);
+  S.cleaned = (S.cleaned || 0) + (cur.cleaned || 0);
+  touchStreak();
+  const newly = checkAchievements();
+  saveState(); renderHome();
+
+  $('resIcon').textContent = isReview ? (cur.wrong.length ? '📕' : '🎉') : (acc >= 0.9 ? '🏆' : acc >= 0.5 ? '🎉' : '💪');
+  $('resStars').innerHTML = isReview ? '' : [0,1,2].map(i => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
+  $('resTitle').textContent = isReview ? (cur.wrong.length ? '错题特训完成，继续加油！' : '错题全部消灭！') :
+    (acc >= 0.9 ? '完美通关！' : acc >= 0.5 ? '关卡完成！' : '差一点点，再试一次！');
+  $('resSub').textContent = cur.m.name + ' · 答对 ' + cur.right + ' / ' + total + ' 题 · 最高连击 ' + cur.maxCombo;
+  $('resAcc').textContent = Math.round(acc * 100) + '%';
+  $('resRight').textContent = cur.right + ' / ' + total;
+  $('resCombo').textContent = cur.maxCombo;
+  $('resXp').textContent = '+' + earned;
+  if(cur.wrong.length){
+    $('resWrong').innerHTML = `<div class="rw-title">还需要巩固（${cur.wrong.length} 题）</div>` +
+      cur.wrong.map(q => `<div class="rw-item"><span class="rw-q">${esc(q.q || '')}</span><span class="rw-a">✔ ${esc(answerText(q))}</span></div>`).join('') +
+      (isReview ? '' : '<div class="muted small">已收进错题本，去「错题本 → 错题特训」消灭它们吧。</div>');
+  } else {
+    $('resWrong').innerHTML = '<div class="rw-title good">✨ 全对！没有错题</div>';
+  }
+  $('resHome').onclick = () => { showScreen('home'); renderHome(); };
+  $('resAgain').onclick = () => { if(isReview) startReview(); else startMission(cur.m.id); };
+  const nextM = (!isReview && cur.idx >= 0 && cur.idx + 1 < MISSIONS.length) ? MISSIONS[cur.idx + 1] : null;
+  if(nextM){ $('resNext').hidden = false; $('resNext').textContent = '下一关：' + nextM.name + ' →'; $('resNext').onclick = () => startMission(nextM.id); }
+  else $('resNext').hidden = true;
+  showScreen('result');
+  run = null;
+  if(!isReview && acc >= 0.5){ confetti(acc >= 0.9 ? 120 : 70); sfx('win'); }
+  if(newly.length) setTimeout(() => toast('🏅 解锁成就：' + newly.map(a => a.icon + a.name).join('、')), 450);
+}
+
+/* ---------- 知识手册 / 资料卡 ---------- */
+function openBookModal(){
+  let h = `<h3>📘 知识手册</h3>`;
+  MISSIONS.forEach(m => {
+    h += `<div style="margin-bottom:14px"><div class="pill" style="margin-bottom:8px">${m.icon || '📘'} ${esc(m.name)}</div>`;
+    (m.knowledge || []).forEach(k => { h += `<div class="kb-card"><h4>${esc(k.title || '')}</h4>${k.html || ''}</div>`; });
+    h += '</div>';
+  });
+  if(!MISSIONS.some(m => (m.knowledge || []).length)) h += '<p class="muted">暂未添加知识卡，在数据文件的 missions[].knowledge 里补充。</p>';
+  openModal(h);
+}
+function openFormulaModal(){
+  let h = `<h3>🧮 资料卡</h3>`;
+  FORMULAS.forEach(f => { h += `<div class="kb-card"><h4>${esc(f.title || '')}</h4>${f.html || ''}</div>`; });
+  openModal(h);
+}
+
+/* ---------- 错题本 ---------- */
+function renderWrong(){
+  $('wrongCount').textContent = S.wrong.length + ' 题';
+  const list = $('wrongList');
+  if(!S.wrong.length){
+    list.innerHTML = '<div class="card empty" style="text-align:center;padding:34px 16px"><div style="font-size:42px">🎉</div><b style="display:block;margin:8px 0 4px">错题本是空的</b><p class="muted small">继续保持！去闯关吧。</p></div>';
+    $('btnWrongRun').disabled = true; return;
+  }
+  $('btnWrongRun').disabled = false;
+  list.innerHTML = S.wrong.map(q => `<div class="wrong-item card">
+    <div class="wi-tag">${esc(q.kp || '')}${q.from ? ' · ' + esc(q.from) : ''}</div>
+    <div class="wi-prompt">${esc(q.q || '')}</div>
+    <div class="wi-ans">✔ ${esc(answerText(q))}</div>
+  </div>`).join('');
+}
+
+/* ---------- 情景剧场（可选，数据结构见 README） ---------- */
+let theaterState = { sceneId: THEATER_SCENES[0] ? THEATER_SCENES[0].id : '', idx:0, chosen:{}, orders:{} };
+function openTheater(sceneId){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const sid = sceneId || theaterState.sceneId || (THEATER_SCENES[0] && THEATER_SCENES[0].id);
+  const sc = THEATER_SCENES.find(x => x.id === sid) || THEATER_SCENES[0];
+  if(!sc) return;
+  const orders = {};
+  sc.lines.forEach((ln, i) => { if(ln.choices) orders[i] = shuffle(ln.choices.map((_, j) => j)); });
+  theaterState = { sceneId: sc.id, idx:0, chosen:{}, orders };
+  showScreen('theater'); renderTheater();
+  if(S.settings.autoRead) autoSpeakLine();
+}
+function autoSpeakLine(){
+  const sc = THEATER_SCENES.find(x => x.id === theaterState.sceneId);
+  if(!sc) return;
+  const ln = sc.lines[theaterState.idx];
+  if(ln && !ln.choices) speak(ln.en);
+}
+function theaterRow(sc, who, en, zh){
+  const c = (sc.cast && sc.cast[who]) || { name: who || '', emoji: '🙂', side: 'left' };
+  return `<div class="chat-row ${c.side === 'right' ? 'right' : 'left'}">
+    <div class="chat-ava">${c.emoji || '🙂'}</div>
+    <div class="chat-msg"><div class="chat-name">${esc(c.name || '')}</div>
+      <div class="chat-bubble">${esc(en || '')}<div class="chat-zh">${esc(zh || '')}</div></div>
+      <div class="chat-tools"><button class="speak-btn" data-say="${esc(en || '')}">🔊 朗读</button></div>
+    </div></div>`;
+}
+function finishScene(sc){
+  theaterState.idx = sc.lines.length;
+  const first = !(S.theaterDone || []).includes(sc.id);
+  if(first){
+    S.theaterDone = Array.isArray(S.theaterDone) ? S.theaterDone : [];
+    S.theaterDone.push(sc.id);
+    awardXp(25);
+    const newly = checkAchievements();
+    saveState();
+    toast('🎭 场景完成！+25 ' + META.xpName);
+    if(newly.length) setTimeout(() => toast('🏅 解锁成就：' + newly.map(a => a.icon + a.name).join('、')), 500);
+    confetti(60); sfx('win');
+  }
+  renderTheater(); renderHome();
+}
+function renderTheater(){
+  if(!THEATER_SCENES.length) return;
+  const done = S.theaterDone || [];
+  $('sceneTabs').innerHTML = THEATER_SCENES.map((sc, i) => `<button class="scene-tab${sc.id === theaterState.sceneId ? ' on' : ''}" data-sid="${sc.id}">${sc.icon || '🎬'} 场景 ${i + 1} · ${esc(sc.title || '')}${done.includes(sc.id) ? '<span class="done-mark">✓</span>' : ''}</button>`).join('');
+  $$('#sceneTabs .scene-tab').forEach(b => { b.onclick = () => { sfx('click'); openTheater(b.dataset.sid); }; });
+  const sc = THEATER_SCENES.find(x => x.id === theaterState.sceneId) || THEATER_SCENES[0];
+  const st = theaterState, lines = sc.lines || [];
+  let html = `<div class="theater-head"><h3>${sc.icon || '🎬'} ${esc(sc.title || '')}</h3><span class="muted">${esc(sc.sub || '')}</span></div><div class="chat-area">`;
+  for(let i = 0; i <= Math.min(st.idx, lines.length - 1); i++){
+    const ln = lines[i];
+    if(ln.choices){ const ci = st.chosen[i]; if(ci != null) html += theaterRow(sc, ln.who, ln.choices[ci].en, ln.choices[ci].zh); }
+    else html += theaterRow(sc, ln.who, ln.en, ln.zh);
+  }
+  html += '</div>';
+  const cur = lines[st.idx];
+  if(cur){
+    if(cur.choices && st.chosen[st.idx] == null){
+      const who = (sc.cast && sc.cast[cur.who]) || { name: '', emoji: '🙂' };
+      const order = (st.orders && st.orders[st.idx]) || cur.choices.map((_, j) => j);
+      html += `<div class="chat-choices"><div class="cc-title">🎙️ 轮到 ${who.emoji} ${esc(who.name)} 了！选出最合适的台词：</div>` +
+        order.map(ci => { const c = cur.choices[ci]; return `<button class="choice-btn" data-ci="${ci}"><div class="ce">${esc(c.en)}</div><div class="cz">${esc(c.zh || '')}</div></button>`; }).join('') +
+        '<div class="cc-feedback" id="ccFeedback" hidden></div></div>';
+    }
+    html += '<div class="stage-actions">';
+    if(!cur.choices || st.chosen[st.idx] != null){
+      const isLast = st.idx === lines.length - 1;
+      html += `<button class="btn sm${isLast ? ' gold' : ''}" id="theaterNext">${isLast ? '🎉 完成这个场景' : '继续对话 →'}</button>`;
+    } else html += '<span class="muted small">💡 点上面的台词，帮角色把话说完吧～</span>';
+    html += '</div>';
+  } else {
+    const idx = THEATER_SCENES.findIndex(x => x.id === sc.id), nextSc = THEATER_SCENES[idx + 1];
+    html += `<div class="scene-complete"><div class="big">🎉</div><h4>场景完成！</h4><p>${esc(sc.tip || '')}</p><div class="row" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn sm ghost" id="thReplay">🔁 再演一次</button>
+      ${nextSc ? `<button class="btn sm gold" id="thNextScene">下一场景：${esc(nextSc.title || '')} →</button>` : '<button class="btn sm gold" id="thBackHome">🏠 返回首页</button>'}
+    </div></div>`;
+  }
+  $('theaterStage').innerHTML = html;
+  $('theaterStage').querySelectorAll('.speak-btn').forEach(b => b.onclick = () => speak(b.dataset.say));
+  $('theaterStage').querySelectorAll('.choice-btn').forEach(b => {
+    b.onclick = () => {
+      const ci = +b.dataset.ci, c = cur && cur.choices ? cur.choices[ci] : null;
+      if(!c) return;
+      if(c.ok){ sfx('right'); st.chosen[st.idx] = ci; renderTheater(); if(S.settings.autoRead) speak(c.en); }
+      else { sfx('wrong'); b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 420); const fb = $('ccFeedback'); if(fb){ fb.hidden = false; fb.textContent = '💡 ' + (c.note || '再读一读上下文，换一句试试～'); } }
+    };
+  });
+  const nx = $('theaterNext');
+  if(nx) nx.onclick = () => { sfx('click'); if(st.idx >= lines.length - 1){ finishScene(sc); return; } st.idx++; renderTheater(); if(S.settings.autoRead) autoSpeakLine(); };
+  const rp = $('thReplay'); if(rp) rp.onclick = () => { sfx('click'); openTheater(sc.id); };
+  const ns = $('thNextScene'); if(ns) ns.onclick = () => { sfx('click'); const idx = THEATER_SCENES.findIndex(x => x.id === sc.id); openTheater(THEATER_SCENES[idx + 1].id); };
+  const bh = $('thBackHome'); if(bh) bh.onclick = () => { sfx('click'); showScreen('home'); renderHome(); };
+}
+
+/* ---------- 事件绑定 ---------- */
+function bindBaseEvents(){
+  $('btnBook').onclick = () => { sfx('click'); openBookModal(); };
+  $('btnFormula').onclick = () => { sfx('click'); openFormulaModal(); };
+  $('btnWrong').onclick = () => { sfx('click'); renderWrong(); showScreen('wrong'); };
+  $('btnSettings').onclick = () => { $('setSound').checked = !!S.settings.sound; $('setAutoRead').checked = !!S.settings.autoRead; $('settingsModal').classList.add('on'); };
+  $('btnCloseSettings').onclick = () => $('settingsModal').classList.remove('on');
+  $('settingsModal').onclick = e => { if(e.target === $('settingsModal')) $('settingsModal').classList.remove('on'); };
+  $('setSound').onchange = e => { S.settings.sound = e.target.checked; saveState(); if(e.target.checked) sfx('right'); };
+  $('setAutoRead').onchange = e => { S.settings.autoRead = e.target.checked; saveState(); };
+  $('btnReset').onclick = () => { if(confirm('确定要重置全部进度吗？等级、星星和错题本都会清空。')){ S = defaultState(); saveState(); renderHome(); $('settingsModal').classList.remove('on'); toast('进度已重置'); } };
+  $('mainModalClose').onclick = closeModal;
+  $('mainModal').onclick = e => { if(e.target === $('mainModal')) closeModal(); };
+  $('wrongBack').onclick = () => { showScreen('home'); renderHome(); };
+  $('btnWrongRun').onclick = startReview;
+  $('theaterBack').onclick = () => { sfx('click'); try{ speechSynthesis.cancel(); }catch(e){} showScreen('home'); renderHome(); };
+  $('playExit').onclick = () => {
+    if(!run){ showScreen('home'); return; }
+    if(confirm('退出后本局进度不会保存，确定退出吗？')){ clearTimeout(advTimer); run = null; showScreen('home'); renderHome(); }
+  };
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ closeModal(); }
+    if(e.key === 'Enter' && $('play').classList.contains('on') && !$('btnNext').hidden){ e.preventDefault(); $('btnNext').click(); }
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function initTemplate(){
+  prepareData();
+  buildBaseAchievements();
+  S = loadState();
+  // 容错：旧存档缺少新字段
+  if(!Array.isArray(S.achievements)) S.achievements = [];
+  if(!Array.isArray(S.theaterDone)) S.theaterDone = [];
+  if(!Array.isArray(S.wrong)) S.wrong = [];
+  if(!S.best || typeof S.best !== 'object') S.best = {};
+  bindBaseEvents();
+  renderHome();
+  showScreen('home');
+}
+/* =====================================================================
+   近代风云录 · 历史游戏专属扩展
+   1) 首页八关“时空长卷”SVG 地图  2) 时空长廊  3) 时空排序  4) 风云人物连线
+   ===================================================================== */
+
+/* ---------- 时空长廊：26 个关键事件 ---------- */
+const HIST_EVENTS = [
+  { id:'e1', year:1839, date:'1839年6月', title:'虎门销烟', icon:'🔥', unit:'第一单元', mid:'m1', desc:'林则徐在虎门海滩当众销毁两万多箱鸦片，是中国人民禁烟斗争的伟大胜利，显示了中华民族反抗外来侵略的坚强意志，也成为英国发动鸦片战争的借口。' },
+  { id:'e2', year:1840, date:'1840年6月', title:'鸦片战争爆发', icon:'⚓', unit:'第一单元', mid:'m1', desc:'英国舰队封锁广东海面，鸦片战争爆发。1842年清政府战败签订《南京条约》，中国开始沦为半殖民地半封建社会，鸦片战争成为中国近代史的开端。' },
+  { id:'e3', year:1851, date:'1851年1月11日', title:'金田起义', icon:'⚔️', unit:'第一单元', mid:'m1', desc:'洪秀全在广西桂平金田村发动起义，建号太平天国，太平天国运动开始。这是中国历史上规模最宏大的一次反封建反侵略的农民战争。' },
+  { id:'e4', year:1856, date:'1856年10月', title:'第二次鸦片战争爆发', icon:'🔥', unit:'第一单元', mid:'m1', desc:'英法联军发动第二次鸦片战争，1860年火烧圆明园，迫使清政府签订《天津条约》《北京条约》，中国半殖民地化程度进一步加深。' },
+  { id:'e5', year:1861, date:'19世纪60年代', title:'洋务运动开始', icon:'⚙️', unit:'第二单元', mid:'m2', desc:'洋务派以“自强”“求富”为口号，创办近代军事工业、民用企业、新式学堂和新式海军。洋务运动是中国历史上第一次近代化运动，但只学技术、不改变封建制度，没有使中国走上富强道路。' },
+  { id:'e6', year:1894, date:'1894年7月', title:'甲午中日战争爆发', icon:'🚢', unit:'第二单元', mid:'m2', desc:'1894—1895年甲午中日战争爆发。黄海海战中邓世昌英勇殉国，威海卫战役中北洋舰队全军覆没。1895年《马关条约》签订，大大加深了中国半殖民地化程度。' },
+  { id:'e7', year:1898, date:'1898年6月11日', title:'戊戌变法（百日维新）', icon:'📜', unit:'第二单元', mid:'m2', desc:'光绪帝颁布“明定国是”诏书，康有为、梁启超等维新派推动变法。9月慈禧太后发动戊戌政变，变法失败。戊戌变法在思想文化方面起了思想启蒙作用。' },
+  { id:'e8', year:1900, date:'1900年6月', title:'八国联军侵华', icon:'🛡️', unit:'第二单元', mid:'m2', desc:'英、美、俄、日、法、德、意、奥八国联军侵华，1901年强迫清政府签订《辛丑条约》，中国完全陷入半殖民地半封建社会的深渊。' },
+  { id:'e9', year:1905, date:'1905年8月', title:'中国同盟会成立', icon:'⭐', unit:'第三单元', mid:'m3', desc:'孙中山在日本东京成立中国同盟会，提出“驱除鞑虏，恢复中华，创立民国，平均地权”的政治纲领，这是第一个全国规模的、统一的资产阶级革命政党。' },
+  { id:'e10', year:1911, date:'1911年10月10日', title:'辛亥革命（武昌起义）', icon:'🎉', unit:'第三单元', mid:'m3', desc:'武昌起义爆发，各省纷纷响应。辛亥革命推翻了清王朝反动统治，宣告中国两千多年君主专制制度终结，极大推动了中华民族的思想解放。' },
+  { id:'e11', year:1915, date:'1915年', title:'新文化运动兴起', icon:'📰', unit:'第四单元', mid:'m4', desc:'陈独秀在上海创办《青年杂志》（后改名《新青年》），高举民主与科学两面大旗，掀起思想解放潮流，为五四运动起了思想宣传和铺垫作用。' },
+  { id:'e12', year:1919, date:'1919年5月4日', title:'五四运动', icon:'📣', unit:'第四单元', mid:'m4', desc:'巴黎和会上中国外交失败引发五四运动。它是一场彻底反帝反封建的伟大爱国革命运动，是中国旧民主主义革命走向新民主主义革命的转折点（新民主主义革命开端）。' },
+  { id:'e13', year:1921, date:'1921年7月', title:'中国共产党成立', icon:'🚩', unit:'第四单元', mid:'m4', desc:'中共一大在上海开幕，后转移到浙江嘉兴南湖游船。中国共产党的诞生是中国历史上开天辟地的大事变，中国革命的面貌焕然一新。' },
+  { id:'e14', year:1924, date:'1924年1月', title:'国共第一次合作', icon:'🤝', unit:'第五单元', mid:'m5', desc:'国民党一大在广州召开，把旧三民主义发展为新三民主义，确定联俄、联共、扶助农工三大政策，标志国共两党第一次合作正式建立。' },
+  { id:'e15', year:1927.6, date:'1927年8月1日', title:'南昌起义', icon:'💥', unit:'第五单元', mid:'m5', desc:'周恩来、贺龙、叶挺、朱德、刘伯承等领导南昌起义，打响武装反抗国民党反动派的第一枪，是中国共产党独立领导革命战争、创建人民军队和武装夺取政权的开端。' },
+  { id:'e16', year:1927.9, date:'1927年10月', title:'井冈山革命根据地', icon:'⛰️', unit:'第五单元', mid:'m5', desc:'毛泽东率秋收起义部队到达井冈山，创建第一个农村革命根据地，开辟了“农村包围城市、武装夺取政权”的革命道路。' },
+  { id:'e17', year:1931, date:'1931年9月18日', title:'九一八事变', icon:'💣', unit:'第六单元', mid:'m6', desc:'日军进攻沈阳北大营，制造九一八事变。由于蒋介石不抵抗政策，东北三省沦陷，中国人民的局部抗战开始。' },
+  { id:'e18', year:1934, date:'1934年10月', title:'红军长征开始', icon:'🥾', unit:'第五单元', mid:'m5', desc:'第五次反“围剿”失利，中央红军被迫从江西瑞金出发开始长征，进行伟大的战略转移。' },
+  { id:'e19', year:1935, date:'1935年1月', title:'遵义会议', icon:'🧭', unit:'第五单元', mid:'m5', desc:'遵义会议开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位，挽救了党、挽救了红军、挽救了中国革命，是党的历史上生死攸关的转折点。' },
+  { id:'e20', year:1936, date:'1936年12月12日', title:'西安事变', icon:'🕊️', unit:'第六单元', mid:'m6', desc:'张学良、杨虎城发动西安事变，中共派周恩来等赴西安调停，主张和平解决。西安事变和平解决，揭开了国共两党由内战到联合抗日的序幕，抗日民族统一战线初步形成。' },
+  { id:'e21', year:1937, date:'1937年7月7日', title:'七七事变', icon:'🌉', unit:'第六单元', mid:'m6', desc:'日军炮轰卢沟桥，制造七七事变（卢沟桥事变），标志着中国全民族抗战的开始。1937年12月13日日军攻陷南京，制造了南京大屠杀。' },
+  { id:'e22', year:1940, date:'1940年下半年', title:'百团大战', icon:'⚡', unit:'第六单元', mid:'m6', desc:'彭德怀指挥八路军发动百团大战，破袭日军交通线、拔除据点，是抗日战争中中国军队主动出击日军的最大规模战役。' },
+  { id:'e23', year:1945, date:'1945年8月15日', title:'抗日战争胜利', icon:'🏆', unit:'第六单元', mid:'m6', desc:'1945年8月15日日本宣布无条件投降，9月2日正式签署投降书；10月25日台湾光复。抗日战争是中国近代以来第一次取得完全胜利的民族解放战争。' },
+  { id:'e24', year:1946, date:'1946年6月', title:'全面内战爆发', icon:'⚔️', unit:'第七单元', mid:'m7', desc:'国民党军队20多万人进攻中原解放区，全面内战爆发。人民解放军在中共中央领导下，粉碎了国民党军队的全面进攻和重点进攻。' },
+  { id:'e25', year:1948, date:'1948年9月', title:'三大战役开始', icon:'🎯', unit:'第七单元', mid:'m7', desc:'辽沈、淮海、平津三大战役从1948年9月进行到1949年1月，共歼灭和改编国民党军队150多万人，国民党军队主力基本被消灭。' },
+  { id:'e26', year:1949, date:'1949年4月23日', title:'渡江战役·南京解放', icon:'🎊', unit:'第七单元', mid:'m7', desc:'1949年4月21日渡江战役开始，百万雄师横渡长江，4月23日解放南京，统治中国22年的国民党政权垮台。' }
+];
+
+/* ---------- 时空排序：4 组事件链 ---------- */
+const HIST_ORDER_ROUNDS = [
+  { title:'列强侵华与近代化探索', tip:'从鸦片战争到八国联军侵华，中国半殖民地化程度一步步加深；洋务运动开启了中国近代化的探索。',
+    events:[
+      { t:'鸦片战争爆发', y:1840, yr:'1840年' },
+      { t:'第二次鸦片战争爆发', y:1856, yr:'1856年' },
+      { t:'洋务运动开始', y:1861, yr:'19世纪60年代' },
+      { t:'甲午中日战争爆发', y:1894, yr:'1894年' },
+      { t:'戊戌变法', y:1898, yr:'1898年' },
+      { t:'八国联军侵华', y:1900, yr:'1900年' }
+    ] },
+  { title:'革命与觉醒', tip:'新文化运动 → 五四运动 → 中共成立 → 国共合作 → 北伐 → 南昌起义，新民主主义革命兴起。',
+    events:[
+      { t:'新文化运动兴起', y:1915, yr:'1915年' },
+      { t:'五四运动', y:1919, yr:'1919年' },
+      { t:'中国共产党成立', y:1921, yr:'1921年' },
+      { t:'国民党一大召开（国共合作）', y:1924, yr:'1924年' },
+      { t:'北伐战争开始', y:1926, yr:'1926年' },
+      { t:'南昌起义', y:1927.6, yr:'1927年8月' }
+    ] },
+  { title:'从局部抗战到全民族抗战', tip:'九一八事变（局部抗战开始）→ 长征 → 遵义会议 → 西安事变 → 七七事变（全民族抗战开始）→ 百团大战。',
+    events:[
+      { t:'九一八事变', y:1931, yr:'1931年' },
+      { t:'红军长征开始', y:1934, yr:'1934年' },
+      { t:'遵义会议', y:1935, yr:'1935年' },
+      { t:'西安事变', y:1936, yr:'1936年' },
+      { t:'七七事变', y:1937, yr:'1937年' },
+      { t:'百团大战', y:1940, yr:'1940年' }
+    ] },
+  { title:'走向新中国', tip:'中共七大 → 重庆谈判 → 全面内战爆发 → 挺进大别山 → 三大战役 → 渡江战役，国民党政权垮台。',
+    events:[
+      { t:'中共七大召开', y:1945.4, yr:'1945年4月' },
+      { t:'重庆谈判', y:1945.8, yr:'1945年8月' },
+      { t:'全面内战爆发', y:1946, yr:'1946年' },
+      { t:'挺进大别山', y:1947, yr:'1947年' },
+      { t:'三大战役开始', y:1948.9, yr:'1948年9月' },
+      { t:'渡江战役开始', y:1949.4, yr:'1949年4月' }
+    ] }
+];
+
+/* ---------- 风云人物连线：4 轮 ---------- */
+const HIST_MATCH_ROUNDS = [
+  { title:'近代前期的探索者', tip:'林则徐、洪秀全、李鸿章、邓世昌、康有为、严复——面对民族危机，不同阶级、不同人物都在寻找救国之路。',
+    pairs:[
+      { p:'林则徐', d:'领导虎门销烟，显示中华民族反抗外来侵略的坚强意志' },
+      { p:'洪秀全', d:'金田起义，领导太平天国运动' },
+      { p:'李鸿章', d:'创办江南机器制造总局，洋务运动地方代表人物' },
+      { p:'邓世昌', d:'黄海海战中率致远舰英勇作战，壮烈殉国' },
+      { p:'康有为', d:'发起公车上书，领导戊戌变法' },
+      { p:'严复', d:'翻译《天演论》，宣传“物竞天择”' }
+    ] },
+  { title:'革命与思想觉醒', tip:'孙中山领导辛亥革命；新文化运动高举民主与科学的旗帜，马克思主义开始在中国传播。',
+    pairs:[
+      { p:'孙中山', d:'创建中国同盟会，领导辛亥革命' },
+      { p:'邹容', d:'撰写《革命军》，宣传民主革命思想' },
+      { p:'陈独秀', d:'创办《青年杂志》，掀起新文化运动' },
+      { p:'李大钊', d:'在中国率先传播马克思主义' },
+      { p:'胡适', d:'发表《文学改良刍议》，主张用白话文代替文言文' },
+      { p:'鲁迅', d:'创作《狂人日记》，揭露封建礼教吃人的本质' }
+    ] },
+  { title:'星火与长征', tip:'毛泽东开辟井冈山道路；红军长征中遵义会议是生死攸关的转折点；西安事变后抗日民族统一战线初步形成。',
+    pairs:[
+      { p:'毛泽东', d:'领导秋收起义，创建井冈山革命根据地' },
+      { p:'周恩来', d:'参与领导南昌起义；西安事变中赴西安调停' },
+      { p:'朱德', d:'与毛泽东井冈山会师，任中国工农红军第四军军长' },
+      { p:'彭德怀', d:'指挥百团大战' },
+      { p:'张学良', d:'与杨虎城发动西安事变' },
+      { p:'杨靖宇', d:'东北抗日联军主要领导人之一' }
+    ] },
+  { title:'建设与决战', tip:'近代科技文化与人民解放战争中的杰出人物：京张铁路、侯氏制碱法、挺进大别山、北平和平解放……',
+    pairs:[
+      { p:'詹天佑', d:'主持修建京张铁路' },
+      { p:'张謇', d:'提出“实业救国”，创办大生纱厂' },
+      { p:'侯德榜', d:'发明“侯氏制碱法”' },
+      { p:'刘伯承、邓小平', d:'率军挺进大别山，揭开战略进攻序幕' },
+      { p:'傅作义', d:'接受和平改编，北平和平解放' },
+      { p:'聂耳', d:'创作《义勇军进行曲》' }
+    ] }
+];
+
+/* ---------- 自定义成就（在基础成就构建前注册） ---------- */
+registerAchievement({ id:'tl_master', icon:'🕰️', name:'时空旅人', desc:'在时空长廊点亮 12 个历史事件', test:function(s){ return (s.timelineSeen || []).length >= 12; } });
+registerAchievement({ id:'order_master', icon:'⏳', name:'时间大师', desc:'完成全部 4 组时空排序', test:function(s){ return (s.orderRounds || []).length >= HIST_ORDER_ROUNDS.length; } });
+registerAchievement({ id:'match_master', icon:'🧩', name:'知人论世', desc:'完成全部 4 轮风云人物连线', test:function(s){ return (s.matchRounds || []).length >= HIST_MATCH_ROUNDS.length; } });
+
+/* =====================================================================
+   首页：时空长卷 SVG 地图 + 自定义模式按钮
+   ===================================================================== */
+const HIST_MAP_NODES = [
+  { id:'m1', x:7, y:62, year:'1840' }, { id:'m2', x:19, y:34, year:'1860s' },
+  { id:'m3', x:31, y:64, year:'1905' }, { id:'m4', x:43, y:32, year:'1915' },
+  { id:'m5', x:55, y:62, year:'1924' }, { id:'m6', x:67, y:34, year:'1931' },
+  { id:'m7', x:79, y:64, year:'1945' }, { id:'m8', x:91, y:30, year:'1949' }
+];
+function histSmoothPath(pts){
+  if(!pts.length) return '';
+  var d = 'M ' + pts[0].x + ' ' + pts[0].y;
+  for(var i = 1; i < pts.length - 1; i++){
+    var mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    d += ' Q ' + pts[i].x + ' ' + pts[i].y + ' ' + mx + ' ' + my;
+  }
+  var last = pts[pts.length - 1];
+  d += ' L ' + last.x + ' ' + last.y;
+  return d;
+}
+function histMapSvg(road){
+  var stars = [[52,48,1.8],[128,76,1.2],[212,40,1.8],[296,88,1.1],[372,52,1.5],[456,84,1.2],[540,38,1.8],[618,80,1.2],[702,44,1.6],[766,92,1.2],[842,42,1.6],[88,112,1.1]].map(function(s){
+    return '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + s[2] + '" fill="#fff"/>';
+  }).join('');
+  return '<svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中国近代史时空长卷地图">' +
+    '<defs>' +
+      '<linearGradient id="hmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset=".55" stop-color="#1c1730"/><stop offset="1" stop-color="#3a2415"/></linearGradient>' +
+      '<radialGradient id="hmSun" cx=".4" cy=".4"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></radialGradient>' +
+      '<linearGradient id="hmRoad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#ef4444"/></linearGradient>' +
+      '<filter id="hmGlow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '</defs>' +
+    '<rect width="1000" height="400" fill="url(#hmSky)"/>' +
+    '<g opacity=".7">' + stars + '</g>' +
+    '<circle cx="905" cy="84" r="42" fill="url(#hmSun)" filter="url(#hmGlow)" opacity=".95"/>' +
+    '<path d="M0 250 L90 170 L170 230 L260 140 L360 236 L470 160 L580 240 L690 150 L800 238 L900 180 L1000 250 L1000 400 L0 400 Z" fill="#17162b" opacity=".82"/>' +
+    '<path d="M0 292 C140 252 240 312 380 282 C520 252 620 322 760 284 C870 252 930 278 1000 264 L1000 400 L0 400 Z" fill="#221e2e" opacity=".94"/>' +
+    '<path d="M0 342 C180 312 320 362 500 332 C680 302 820 358 1000 328 L1000 400 L0 400 Z" fill="#14100e"/>' +
+    '<path d="M20 272 L60 260 L60 252 L74 252 L74 262 L110 250 L110 242 L124 242 L124 252 L170 238 L170 230 L184 230 L184 240 L240 224" fill="none" stroke="#c9a36b" stroke-width="5" opacity=".32" stroke-linejoin="round"/>' +
+    '<path d="' + road + '" fill="none" stroke="url(#hmRoad)" stroke-width="15" stroke-linecap="round" opacity=".22" filter="url(#hmGlow)"/>' +
+    '<path d="' + road + '" fill="none" stroke="url(#hmRoad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="3 12" opacity=".95"/>' +
+    '<g transform="translate(938,266)"><line x1="0" y1="0" x2="0" y2="-58" stroke="#e5c07b" stroke-width="3"/><path d="M0 -56 L38 -46 L0 -34 Z" fill="#e03131"/><circle cx="11" cy="-47" r="4" fill="#fde047"/></g>' +
+    '<text x="24" y="34" fill="#fde68a" font-size="15" font-weight="800" opacity=".9">1840 · 鸦片战争</text>' +
+    '<text x="976" y="34" text-anchor="end" fill="#fca5a5" font-size="15" font-weight="800" opacity=".9">1949 · 新中国曙光</text>' +
+    '</svg>';
+}
+function ensureHistoryMap(){
+  var grid = document.getElementById('missionGrid');
+  if(!grid) return;
+  var map = document.getElementById('histMap');
+  if(!map){
+    map = document.createElement('div');
+    map.id = 'histMap'; map.className = 'hist-map';
+    grid.parentNode.insertBefore(map, grid);
+    var sub = document.createElement('div');
+    sub.className = 'hist-subhead'; sub.id = 'histSub';
+    sub.innerHTML = '📌 关卡列表 <span class="muted small">（也可以点地图上的年份地标）</span>';
+    grid.parentNode.insertBefore(sub, grid);
+  }
+  var pts = [{ x:34, y:330 }].concat(HIST_MAP_NODES.map(function(n){ return { x:n.x * 10, y:n.y * 4 }; }));
+  var road = histSmoothPath(pts);
+  map.innerHTML = '<div class="hist-svg">' + histMapSvg(road) + '</div>' +
+    '<div class="hist-markers" id="histMarkers"></div>' +
+    '<div class="hist-caption">👆 沿着时间线从左到右闯关 · 1949 年迎来新中国的曙光！</div>';
+  var box = document.getElementById('histMarkers');
+  box.innerHTML = HIST_MAP_NODES.map(function(n, i){
+    var m = MISSIONS.find(function(x){ return x.id === n.id; }) || { name:'', icon:'📘', color:'#fbbf24', desc:'' };
+    var locked = (i + 1) > S.unlocked;
+    var b = S.best[m.id];
+    var stars = b ? ('★'.repeat(b.stars) + '<span class="off">' + '★'.repeat(3 - b.stars) + '</span>') : '<span class="off">★★★</span>';
+    var cur = (!locked && !b) ? ' current' : '';
+    return '<button class="h-node' + (locked ? ' locked' : '') + (b ? ' done' : '') + cur + '" data-mid="' + m.id + '" style="left:' + n.x + '%;top:' + n.y + '%;--c:' + (m.color || '#fbbf24') + '" title="' + esc(m.name) + '：' + esc(m.desc || '') + '">' +
+      '<span class="h-year">' + n.year + '</span>' +
+      '<span class="h-dot">' + (locked ? '🔒' : (m.icon || '📘')) + '</span>' +
+      '<span class="h-label">0' + (i + 1) + ' ' + esc(m.name) + '</span>' +
+      '<span class="h-stars">' + stars + '</span></button>';
+  }).join('');
+  box.querySelectorAll('.h-node').forEach(function(el){
+    el.onclick = function(){
+      ac();
+      if(el.classList.contains('locked')){ toast('先完成上一关，才能解锁这个历史地点哦'); return; }
+      sfx('click');
+      startMission(el.getAttribute('data-mid'));
+    };
+  });
+}
+function addCustomModeButtons(){
+  var rail = document.getElementById('modeRail');
+  if(!rail) return;
+  rail.hidden = false;
+  var seen = (S.timelineSeen || []).length;
+  var or = (S.orderRounds || []).length;
+  var mr = (S.matchRounds || []).length;
+  rail.insertAdjacentHTML('beforeend',
+    '<button class="mode-btn" id="btnTimeline" style="--mc:rgba(234,179,8,.28)"><span class="mode-ic">🕰️</span>' +
+      '<span class="mode-tx"><b>时空长廊</b><span>点亮时间轴上的事件，穿越 1840—1949</span></span>' +
+      '<span class="mode-arrow">' + (seen >= HIST_EVENTS.length ? '点亮 ✓' : seen + '/' + HIST_EVENTS.length + ' →') + '</span></button>' +
+    '<button class="mode-btn" id="btnOrder" style="--mc:rgba(249,115,22,.26)"><span class="mode-ic">📜</span>' +
+      '<span class="mode-tx"><b>时空排序</b><span>把打乱的历史事件按时间先后排好队</span></span>' +
+      '<span class="mode-arrow">' + (or >= HIST_ORDER_ROUNDS.length ? '完成 ✓' : or + '/' + HIST_ORDER_ROUNDS.length + ' →') + '</span></button>' +
+    '<button class="mode-btn" id="btnMatch" style="--mc:rgba(239,68,68,.24)"><span class="mode-ic">🧑</span>' +
+      '<span class="mode-tx"><b>风云人物连线</b><span>把历史人物和他们的贡献配成一对</span></span>' +
+      '<span class="mode-arrow">' + (mr >= HIST_MATCH_ROUNDS.length ? '完成 ✓' : mr + '/' + HIST_MATCH_ROUNDS.length + ' →') + '</span></button>'
+  );
+  document.getElementById('btnTimeline').onclick = function(){ ac(); sfx('click'); openTimeline(); };
+  document.getElementById('btnOrder').onclick = function(){ ac(); sfx('click'); openOrder(); };
+  document.getElementById('btnMatch').onclick = function(){ ac(); sfx('click'); openMatch(); };
+}
+/* 包装首页渲染，确保每次首页刷新都重新绘制地图与按钮 */
+var __histBaseRenderHome = renderHome;
+renderHome = function(){
+  __histBaseRenderHome();
+  if(typeof S === 'undefined' || !S) return;
+  addCustomModeButtons();
+  ensureHistoryMap();
+};
+
+/* =====================================================================
+   互动一：时空长廊
+   ===================================================================== */
+var tlSelected = null;
+function tlX(year){ return 52 + (year - 1839) / (1949 - 1839) * 1096; }
+function renderTimeline(){
+  var box = document.getElementById('tlSvg');
+  if(!box) return;
+  var axisY = 142;
+  var seen = S.timelineSeen || [];
+  var laneY = { 0:62, 1:94, 2:188, 3:220 };
+  var laneOrder = [1, 2, 0, 3];
+  var lastX = { 0:-999, 1:-999, 2:-999, 3:-999 };
+  var placed = [];
+  HIST_EVENTS.slice().sort(function(a, b){ return a.year - b.year; }).forEach(function(ev){
+    var x = tlX(ev.year);
+    var lane = laneOrder.find(function(l){ return x - lastX[l] >= 46; });
+    if(lane === undefined) lane = 3;
+    lastX[lane] = x;
+    placed.push({ ev:ev, x:x, y:laneY[lane] });
+  });
+  var xStart = tlX(1839), x1919 = tlX(1919), xEnd = tlX(1949);
+  var svg = '<svg viewBox="0 0 1180 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中国近代史时空长廊">';
+  svg += '<defs><linearGradient id="tlBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a130c"/><stop offset="1" stop-color="#0c0a08"/></linearGradient></defs>';
+  svg += '<rect width="1180" height="268" fill="url(#tlBg)"/>';
+  svg += '<rect x="' + xStart + '" y="40" width="' + (x1919 - xStart) + '" height="196" fill="rgba(251,191,36,.06)"/>';
+  svg += '<rect x="' + x1919 + '" y="40" width="' + (xEnd - x1919) + '" height="196" fill="rgba(239,68,68,.07)"/>';
+  svg += '<text x="' + ((xStart + x1919) / 2) + '" y="28" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">旧民主主义革命时期（1840—1919）</text>';
+  svg += '<text x="' + ((x1919 + xEnd) / 2) + '" y="28" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">新民主主义革命时期（1919—1949）</text>';
+  svg += '<line x1="40" y1="' + axisY + '" x2="1158" y2="' + axisY + '" stroke="#d6b06b" stroke-width="3" stroke-linecap="round"/>';
+  svg += '<path d="M1150 ' + (axisY - 6) + ' L1164 ' + axisY + ' L1150 ' + (axisY + 6) + ' Z" fill="#d6b06b"/>';
+  [1840, 1860, 1880, 1900, 1920, 1940, 1949].forEach(function(yr){
+    var x = tlX(yr);
+    svg += '<line x1="' + x + '" y1="' + (axisY - 5) + '" x2="' + x + '" y2="' + (axisY + 5) + '" stroke="#d6b06b" stroke-width="1.6"/>';
+    svg += '<text x="' + x + '" y="' + (axisY + 21) + '" text-anchor="middle" fill="#b9a98a" font-size="11" font-family="Bahnschrift,Consolas,monospace">' + yr + '</text>';
+  });
+  placed.forEach(function(p){
+    var ev = p.ev, on = seen.indexOf(ev.id) >= 0, sel = tlSelected === ev.id;
+    svg += '<line x1="' + p.x + '" y1="' + axisY + '" x2="' + p.x + '" y2="' + p.y + '" stroke="' + (on ? 'rgba(163,230,53,.5)' : 'rgba(251,191,36,.35)') + '" stroke-width="1.3"/>';
+    svg += '<g class="tl-event" data-id="' + ev.id + '" tabindex="0" role="button" aria-label="' + esc(ev.date + ' ' + ev.title) + '">';
+    svg += '<title>' + esc(ev.date + ' · ' + ev.title) + '</title>';
+    svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="13.5" fill="' + (on ? '#1d3a16' : '#1a130b') + '" stroke="' + (sel ? '#ffffff' : (on ? '#a3e635' : '#fbbf24')) + '" stroke-width="' + (sel ? '2.8' : '2') + '"/>';
+    svg += '<text x="' + p.x + '" y="' + (p.y + 4.5) + '" text-anchor="middle" font-size="13">' + ev.icon + '</text>';
+    svg += '</g>';
+  });
+  svg += '</svg>';
+  box.innerHTML = svg;
+  var cnt = document.getElementById('tlCount');
+  if(cnt) cnt.textContent = seen.length;
+  box.querySelectorAll('.tl-event').forEach(function(g){
+    g.addEventListener('click', function(){ showTimelineEvent(g.getAttribute('data-id')); });
+  });
+}
+function renderTimelineDetail(ev){
+  var box = document.getElementById('tlDetail');
+  if(!box) return;
+  if(!ev){
+    box.innerHTML = '<div class="tl-empty">👆 点一点时间轴上发光的圆点，看看那一年发生了什么。<br>每点亮一个新事件 <b>+2 XP</b>，点亮 12 个事件可解锁成就「时空旅人」。</div>';
+    return;
+  }
+  var era = ev.year >= 1919 ? '新民主主义革命时期' : '旧民主主义革命时期';
+  box.innerHTML = '<div class="tl-d-head"><span class="tl-d-year">' + esc(ev.date) + '</span><h3>' + ev.icon + ' ' + esc(ev.title) + '</h3><span class="pill">' + esc(era) + '</span></div>' +
+    '<p>' + esc(ev.desc) + '</p>' +
+    '<div class="tl-unit">关联单元：' + esc(ev.unit) + '</div>' +
+    '<div class="tl-nav"><button class="btn sm ghost" id="tlRandom">🎲 随机穿越一个事件</button><button class="btn sm" id="tlToUnit">去对应关卡闯关 →</button></div>';
+  document.getElementById('tlRandom').onclick = function(){
+    sfx('click');
+    var pick = HIST_EVENTS[Math.floor(Math.random() * HIST_EVENTS.length)];
+    showTimelineEvent(pick.id);
+  };
+  document.getElementById('tlToUnit').onclick = function(){
+    sfx('click');
+    if(ev.mid) startMission(ev.mid);
+  };
+}
+function showTimelineEvent(id){
+  var ev = HIST_EVENTS.find(function(e){ return e.id === id; });
+  if(!ev) return;
+  tlSelected = id;
+  if(!Array.isArray(S.timelineSeen)) S.timelineSeen = [];
+  if(S.timelineSeen.indexOf(id) < 0){
+    S.timelineSeen.push(id);
+    saveState();
+    awardXp(2);
+    var nw = checkAchievements();
+    saveState();
+    sfx('right');
+    if(nw.length) setTimeout(function(){ toast('🏅 解锁成就：' + nw.map(function(a){ return a.icon + a.name; }).join('、')); }, 350);
+  } else {
+    sfx('click');
+  }
+  renderTimeline();
+  renderTimelineDetail(ev);
+}
+function openTimeline(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  tlSelected = null;
+  showScreen('screen-timeline');
+  renderTimeline();
+  renderTimelineDetail(null);
+}
+
+/* =====================================================================
+   互动二：时空排序
+   ===================================================================== */
+var orderState = { round:0, placed:[], order:[], mistakes:0, hint:'', hintType:'' };
+function orderSortedIdx(r){
+  var evs = HIST_ORDER_ROUNDS[r].events;
+  return evs.map(function(_, i){ return i; }).sort(function(a, b){ return evs[a].y - evs[b].y; });
+}
+function startOrderRound(r){
+  orderState = {
+    round:r, placed:[],
+    order: shuffle(HIST_ORDER_ROUNDS[r].events.map(function(_, i){ return i; })),
+    mistakes:0, hint:'', hintType:''
+  };
+  renderOrder();
+}
+function openOrder(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var done = S.orderRounds || [], start = 0;
+  for(var i = 0; i < HIST_ORDER_ROUNDS.length; i++){
+    if(done.indexOf(i) < 0){ start = i; break; }
+  }
+  showScreen('screen-order');
+  startOrderRound(start);
+}
+function renderOrder(){
+  var box = document.getElementById('orderBody');
+  if(!box) return;
+  var r = orderState.round, rd = HIST_ORDER_ROUNDS[r], evs = rd.events, n = evs.length;
+  var doneRounds = S.orderRounds || [];
+  var complete = orderState.placed.length === n;
+  var html = '<div class="game-head"><span class="pill">第 ' + (r + 1) + ' / ' + HIST_ORDER_ROUNDS.length + ' 组</span><h3>' + esc(rd.title) + '</h3><span class="muted small">按时间先后依次点击下方事件卡片</span></div>';
+  html += '<div class="round-pills">' + HIST_ORDER_ROUNDS.map(function(x, i){
+    return '<button class="round-pill' + (i === r ? ' on' : '') + (doneRounds.indexOf(i) >= 0 ? ' done' : '') + '" data-ri="' + i + '">第 ' + (i + 1) + ' 组' + (doneRounds.indexOf(i) >= 0 ? ' ✓' : '') + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="order-slots">';
+  for(var s = 0; s < n; s++){
+    var idx = orderState.placed[s];
+    if(idx !== undefined){
+      html += '<div class="order-slot filled"><span class="os-n">' + (s + 1) + '</span><div class="os-t"><div class="os-name">' + esc(evs[idx].t) + '</div><div class="os-year">' + esc(evs[idx].yr) + '</div></div></div>';
+    } else {
+      html += '<div class="order-slot"><span class="os-n">' + (s + 1) + '</span><div class="os-t"><div class="os-name" style="color:#7d705d;font-weight:600">第 ' + (s + 1) + ' 个事件</div></div></div>';
+    }
+  }
+  html += '</div>';
+  html += '<div class="order-bank">' + orderState.order.filter(function(i){ return orderState.placed.indexOf(i) < 0; }).map(function(i){
+    return '<button class="order-card-btn" data-ei="' + i + '">' + esc(evs[i].t) + '</button>';
+  }).join('') + '</div>';
+  if(complete){
+    var allDone = doneRounds.length >= HIST_ORDER_ROUNDS.length;
+    html += '<div class="game-done"><div style="font-size:34px">' + (r === HIST_ORDER_ROUNDS.length - 1 ? '🏆' : '🎉') + '</div>' +
+      '<h4>' + (allDone ? '4 组全部排对！你就是时间大师！' : '第 ' + (r + 1) + ' 组全部排对！') + '</h4>' +
+      '<p>' + esc(rd.tip) + '</p><div class="row" style="justify-content:center;flex-wrap:wrap">' +
+      (r < HIST_ORDER_ROUNDS.length - 1 ? '<button class="btn sm gold" id="orderNext">下一组 →</button>' : '') +
+      '<button class="btn sm ghost" id="orderAgain">🔁 再玩一次</button></div></div>';
+  } else {
+    html += '<div class="order-msg ' + (orderState.hintType || '') + '" id="orderMsg">' + (orderState.hint || '💡 提示：按事件发生的先后顺序点击。') + '</div>';
+    html += '<div class="game-actions"><button class="btn sm ghost" id="orderReset">🔄 重新打乱本组</button><button class="btn sm ghost" id="orderBackHome">🏠 返回首页</button></div>';
+  }
+  html += '<div class="order-msg muted small" style="margin-top:6px">已排对 ' + orderState.placed.length + ' / ' + n + '　本组失误 ' + orderState.mistakes + ' 次</div>';
+  box.innerHTML = html;
+  box.querySelectorAll('.round-pill').forEach(function(b){
+    b.onclick = function(){ sfx('click'); startOrderRound(parseInt(b.getAttribute('data-ri'), 10)); };
+  });
+  box.querySelectorAll('.order-card-btn').forEach(function(b){
+    b.onclick = function(){
+      var i = parseInt(b.getAttribute('data-ei'), 10), evs2 = HIST_ORDER_ROUNDS[orderState.round].events;
+      var sorted = orderSortedIdx(orderState.round);
+      var expected = sorted[orderState.placed.length];
+      if(i === expected){
+        sfx('right');
+        orderState.placed.push(i);
+        orderState.hint = ''; orderState.hintType = '';
+        if(orderState.placed.length === evs2.length) markRoundDone('orderRounds', orderState.round, HIST_ORDER_ROUNDS.length);
+        renderOrder();
+      } else {
+        orderState.mistakes++;
+        sfx('wrong');
+        b.classList.add('bad');
+        setTimeout(function(){ b.classList.remove('bad'); }, 380);
+        var y = evs2[expected].y, decade = Math.floor(y / 10) * 10;
+        orderState.hint = '✖ 顺序不对哦。提示：下一个事件发生在 ' + decade + ' 年代，再想一想～';
+        orderState.hintType = 'bad';
+        var msg = document.getElementById('orderMsg');
+        if(msg){ msg.textContent = orderState.hint; msg.className = 'order-msg bad'; }
+      }
+    };
+  });
+  var nx = document.getElementById('orderNext');
+  if(nx) nx.onclick = function(){ sfx('click'); startOrderRound(r + 1); };
+  var ag = document.getElementById('orderAgain');
+  if(ag) ag.onclick = function(){ sfx('click'); startOrderRound(0); };
+  var rs = document.getElementById('orderReset');
+  if(rs) rs.onclick = function(){ sfx('click'); startOrderRound(r); };
+  var bh = document.getElementById('orderBackHome');
+  if(bh) bh.onclick = function(){ sfx('click'); showScreen('home'); renderHome(); };
+}
+
+/* =====================================================================
+   互动三：风云人物连线
+   ===================================================================== */
+var matchState = { round:0, selP:null, matched:[], pOrder:[], dOrder:[], mistakes:0 };
+function startMatchRound(r){
+  var idxs = HIST_MATCH_ROUNDS[r].pairs.map(function(_, i){ return i; });
+  matchState = { round:r, selP:null, matched:[], pOrder:shuffle(idxs), dOrder:shuffle(idxs), mistakes:0 };
+  renderMatch();
+}
+function openMatch(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var done = S.matchRounds || [], start = 0;
+  for(var i = 0; i < HIST_MATCH_ROUNDS.length; i++){
+    if(done.indexOf(i) < 0){ start = i; break; }
+  }
+  showScreen('screen-match');
+  startMatchRound(start);
+}
+function renderMatch(){
+  var box = document.getElementById('matchBody');
+  if(!box) return;
+  var r = matchState.round, rd = HIST_MATCH_ROUNDS[r], pairs = rd.pairs, n = pairs.length;
+  var doneRounds = S.matchRounds || [];
+  var complete = matchState.matched.length === n;
+  var html = '<div class="game-head"><span class="pill">第 ' + (r + 1) + ' / ' + HIST_MATCH_ROUNDS.length + ' 轮</span><h3>' + esc(rd.title) + '</h3><span class="muted small">先点左边人物，再点右边事迹</span></div>';
+  html += '<div class="round-pills">' + HIST_MATCH_ROUNDS.map(function(x, i){
+    return '<button class="round-pill' + (i === r ? ' on' : '') + (doneRounds.indexOf(i) >= 0 ? ' done' : '') + '" data-ri="' + i + '">第 ' + (i + 1) + ' 轮' + (doneRounds.indexOf(i) >= 0 ? ' ✓' : '') + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="match-cols"><div class="match-col"><h4>🧑 历史人物</h4>' + matchState.pOrder.map(function(i){
+    var done = matchState.matched.indexOf(i) >= 0;
+    return '<button class="match-item' + (done ? ' done' : '') + (matchState.selP === i ? ' sel' : '') + '" data-pi="' + i + '"' + (done ? ' disabled' : '') + '>' + esc(pairs[i].p) + '</button>';
+  }).join('') + '</div><div class="match-col"><h4>📜 事迹 / 贡献</h4>' + matchState.dOrder.map(function(i){
+    var done = matchState.matched.indexOf(i) >= 0;
+    return '<button class="match-item' + (done ? ' done' : '') + '" data-di="' + i + '"' + (done ? ' disabled' : '') + '>' + esc(pairs[i].d) + '</button>';
+  }).join('') + '</div></div>';
+  if(complete){
+    var allDone = doneRounds.length >= HIST_MATCH_ROUNDS.length;
+    html += '<div class="game-done"><div style="font-size:34px">' + (r === HIST_MATCH_ROUNDS.length - 1 ? '🏆' : '🎉') + '</div>' +
+      '<h4>' + (allDone ? '4 轮全部完成！知人论世小达人！' : '第 ' + (r + 1) + ' 轮全部配对成功！') + '</h4>' +
+      '<p>' + esc(rd.tip) + '</p><div class="row" style="justify-content:center;flex-wrap:wrap">' +
+      (r < HIST_MATCH_ROUNDS.length - 1 ? '<button class="btn sm gold" id="matchNext">下一轮 →</button>' : '') +
+      '<button class="btn sm ghost" id="matchAgain">🔁 再玩一次</button></div></div>';
+  } else {
+    html += '<div class="order-msg" id="matchMsg">' + (matchState.selP !== null ? '已选中「' + esc(pairs[matchState.selP].p) + '」，请点击他/她的事迹。' : '💡 点一个人物，再点对应的贡献。') + '</div>';
+    html += '<div class="game-actions"><button class="btn sm ghost" id="matchReset">🔄 重新打乱本轮</button><button class="btn sm ghost" id="matchBackHome">🏠 返回首页</button></div>';
+  }
+  html += '<div class="order-msg muted small" style="margin-top:6px">已配对 ' + matchState.matched.length + ' / ' + n + ' 对　本轮失误 ' + matchState.mistakes + ' 次</div>';
+  box.innerHTML = html;
+  box.querySelectorAll('.round-pill').forEach(function(b){
+    b.onclick = function(){ sfx('click'); startMatchRound(parseInt(b.getAttribute('data-ri'), 10)); };
+  });
+  box.querySelectorAll('.match-item[data-pi]').forEach(function(b){
+    b.onclick = function(){
+      if(b.disabled) return;
+      sfx('click');
+      var i = parseInt(b.getAttribute('data-pi'), 10);
+      matchState.selP = (matchState.selP === i ? null : i);
+      renderMatch();
+    };
+  });
+  box.querySelectorAll('.match-item[data-di]').forEach(function(b){
+    b.onclick = function(){
+      if(b.disabled) return;
+      var j = parseInt(b.getAttribute('data-di'), 10);
+      if(matchState.selP === null){ toast('先点左边的人物，再点右边的事迹哦'); return; }
+      if(j === matchState.selP){
+        sfx('right');
+        matchState.matched.push(j);
+        matchState.selP = null;
+        if(matchState.matched.length === n) markRoundDone('matchRounds', r, HIST_MATCH_ROUNDS.length);
+        renderMatch();
+      } else {
+        matchState.mistakes++;
+        sfx('wrong');
+        var pBtn = box.querySelector('.match-item[data-pi="' + matchState.selP + '"]');
+        if(pBtn) pBtn.classList.add('bad');
+        b.classList.add('bad');
+        var msg = document.getElementById('matchMsg');
+        if(msg){ msg.textContent = '✖ 不是一对哦，再想一想～'; msg.className = 'order-msg bad'; }
+        setTimeout(function(){ matchState.selP = null; renderMatch(); }, 430);
+      }
+    };
+  });
+  var nx = document.getElementById('matchNext');
+  if(nx) nx.onclick = function(){ sfx('click'); startMatchRound(r + 1); };
+  var ag = document.getElementById('matchAgain');
+  if(ag) ag.onclick = function(){ sfx('click'); startMatchRound(0); };
+  var rs = document.getElementById('matchReset');
+  if(rs) rs.onclick = function(){ sfx('click'); startMatchRound(r); };
+  var bh = document.getElementById('matchBackHome');
+  if(bh) bh.onclick = function(){ sfx('click'); showScreen('home'); renderHome(); };
+}
+
+/* ---------- 轮次完成记录：+8 XP/组，全部完成额外 +20 XP ---------- */
+function markRoundDone(key, roundIndex, totalRounds){
+  if(!Array.isArray(S[key])) S[key] = [];
+  var isNew = S[key].indexOf(roundIndex) < 0;
+  if(isNew){
+    S[key].push(roundIndex);
+    saveState();
+    awardXp(8);
+    if(S[key].length >= totalRounds && !S[key + 'Bonus']){
+      S[key + 'Bonus'] = true;
+      saveState();
+      awardXp(20);
+      toast('🎉 全部完成！额外 +20 XP');
+    }
+    var nw = checkAchievements();
+    saveState();
+    if(nw.length) setTimeout(function(){ toast('🏅 解锁成就：' + nw.map(function(a){ return a.icon + a.name; }).join('、')); }, 520);
+  }
+  return isNew;
+}
+
+/* ---------- 返回按钮绑定 ---------- */
+(function bindHistoryBack(){
+  function back(id){
+    var el = document.getElementById(id);
+    if(el) el.onclick = function(){ sfx('click'); try{ speechSynthesis.cancel(); }catch(e){} showScreen('home'); renderHome(); };
+  }
+  back('tlBack'); back('orderBack'); back('matchBack');
+})();
+
+initTemplate();
+</script>
+</body>
+</html>

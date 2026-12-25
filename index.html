@@ -39,25 +39,30 @@
   .sub { margin-top: 14px; color: #9aa6c0; font-size: 16px; line-height: 1.8; }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
     width: 100%;
-    max-width: 760px;
+    max-width: 860px;
     margin-top: 48px;
   }
   .card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     text-decoration: none;
     color: inherit;
     background: rgba(255, 255, 255, .04);
     border: 1px solid rgba(255, 255, 255, .08);
     border-radius: 14px;
-    padding: 20px;
+    padding: 22px;
     transition: transform .15s, border-color .15s, background .15s;
   }
   .card:hover { transform: translateY(-3px); border-color: #7ee0c3; background: rgba(126, 224, 195, .07); }
-  .card h2 { font-size: 17px; margin-bottom: 8px; }
-  .card p { font-size: 13px; color: #93a0ba; line-height: 1.7; }
+  .tag { font-size: 12px; letter-spacing: 1px; opacity: .85; margin-bottom: 10px; }
+  .card h2 { font-size: 18px; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: #93a0ba; line-height: 1.7; flex: 1; }
+  .go { margin-top: 16px; font-size: 13px; color: #7ee0c3; }
+  .t1 { color: #ffb36b; } .t2 { color: #7ee0c3; } .t3 { color: #8ab4ff; }
+  .t4 { color: #f78fb3; } .t5 { color: #e0c96b; } .t6 { color: #c39bff; } .t7 { color: #6bd5e0; }
   footer { margin-top: 56px; color: #5b6782; font-size: 12px; }
 </style>
 </head>
@@ -69,14 +74,48 @@
   </div>
 
   <div class="grid">
-    <a class="card" href="https://github.com/lxuooo" target="_blank" rel="noopener">
-      <h2>GitHub 主页</h2>
-      <p>查看我的代码仓库和开源项目。</p>
+    <a class="card" href="history/history_game.html">
+      <span class="tag t1">历史 · 八年级上册</span>
+      <h2>近代风云录</h2>
+      <p>8 大关卡、119 道题，含时空长廊、事件排序与人物连线。</p>
+      <span class="go">开始闯关 →</span>
     </a>
-    <div class="card">
-      <h2>更多内容</h2>
-      <p>往站点仓库里放入 HTML 文件，就能通过网址直接打开。</p>
-    </div>
+    <a class="card" href="unit6/unit6_game.html">
+      <span class="tag t2">英语 · Unit 6</span>
+      <h2>梦想规划局</h2>
+      <p>Unit 6 专属 6 关单词短语闯关游戏。</p>
+      <span class="go">开始闯关 →</span>
+    </a>
+    <a class="card" href="physics/physics_game.html">
+      <span class="tag t3">物理 · 八年级上册</span>
+      <h2>物理王国 · 升级版</h2>
+      <p>闯关答题，带虚拟实验室、成就系统和学习报告。</p>
+      <span class="go">开始闯关 →</span>
+    </a>
+    <a class="card" href="english/index.html">
+      <span class="tag t4">英语 · 八年级上册</span>
+      <h2>英语闯关王</h2>
+      <p>八年级上册单词、短语、句子综合闯关。</p>
+      <span class="go">开始闯关 →</span>
+    </a>
+    <a class="card" href="sandbox/index.html">
+      <span class="tag t5">策略沙盘</span>
+      <h2>沙盘战争 · 景和纪事</h2>
+      <p>中国地图 34 省，城市与乡村地块驻军、调动、进攻。</p>
+      <span class="go">进入沙盘 →</span>
+    </a>
+    <a class="card" href="gun/index.html">
+      <span class="tag t6">枪战游戏</span>
+      <h2>军械库靶场</h2>
+      <p>2D / 3D 枪战，另有 Unit 6 短语特工队与 Unit 7 未来特工。</p>
+      <span class="go">进入靶场 →</span>
+    </a>
+    <a class="card" href="drone/index.html">
+      <span class="tag t7">3D 飞行</span>
+      <h2>云翼山谷牧歌</h2>
+      <p>无人机航拍与穿越机跑酷，7 条赛道、涂装工坊与特技。</p>
+      <span class="go">起飞 →</span>
+    </a>
   </div>
 
   <footer>© 2026 lxuooo · 由 GitHub Pages 托管</footer>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>沙盘战争 · 景和纪事</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="map-canvas"></canvas>
+<div id="vignette"></div>
+<div id="ui-root">
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-flag"><img id="brand-flag-img" alt=""></div>
+      <div class="brand-text">
+        <div class="brand-title">沙盘战争</div>
+        <div class="brand-sub"><span id="date-text">景和元年 1月1日</span><span class="sep">·</span><span id="turn-text">第 1 回合</span><span class="mode-chip" id="mode-chip">实体沙盘</span><span class="leader-text" id="leader-text"></span></div>
+      </div>
+    </div>
+    <div class="stat-strip" id="stat-strip"></div>
+    <div class="top-actions" id="top-actions"></div>
+  </header>
+
+  <aside id="sidebar" class="panel">
+    <div class="sidebar-tabs" id="sidebar-tabs"></div>
+    <div class="sidebar-body" id="sidebar-body"></div>
+  </aside>
+
+  <aside id="inspector" class="panel">
+    <div class="panel-head">
+      <span class="panel-title" id="inspector-title">行省详情</span>
+      <button class="mini-btn" data-action="close-inspector" title="收起详情">收起</button>
+    </div>
+    <div class="inspector-body" id="inspector-body"></div>
+  </aside>
+  <button id="inspector-reopen" class="panel-floating hidden" data-action="open-inspector">详情</button>
+
+  <div id="minimap-wrap" class="panel">
+    <div class="minimap-head">
+      <span>局势图</span>
+      <button class="mini-btn" data-action="toggle-minimap" title="收起小地图">—</button>
+    </div>
+    <canvas id="minimap" width="230" height="195"></canvas>
+    <div class="minimap-hint">点击跳转视角</div>
+  </div>
+
+  <footer id="bottombar">
+    <div class="player-tabs" id="player-tabs"></div>
+    <div class="order-tools" id="order-tools"></div>
+    <div class="turn-controls" id="turn-controls"></div>
+  </footer>
+
+  <div id="tool-hint" class="tool-hint hidden"></div>
+  <div id="toast-layer"></div>
+  <div id="map-tip" class="map-tip hidden"></div>
+  <div id="context-menu" class="ctx hidden"></div>
+  <div id="modal-root"></div>
+</div>
+
+<script src="js/rng.js"></script>
+<script src="js/china_map.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/world.js"></script>
+<script src="js/units.js"></script>
+<script src="js/state.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
