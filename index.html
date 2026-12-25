@@ -203,9 +203,33 @@
   .tile:hover .cta { gap: 11px; filter: brightness(1.05); }
   .cta svg { width: 13px; height: 13px; }
 
+  /* 常用网址 */
+  .links-bar {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    padding: 9px 14px; border-radius: 14px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(255, 255, 255, .08);
+  }
+  .links-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; color: #9aa7c1; letter-spacing: 1px; margin-right: 4px;
+  }
+  .links-label::before { content: ""; width: 4px; height: 12px; border-radius: 2px; background: linear-gradient(180deg, var(--amber), var(--sky)); }
+  .link-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none; font-size: 13px; font-weight: 600; color: #e6ecfa;
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid rgba(255, 255, 255, .1);
+    padding: 6px 13px; border-radius: 999px; white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .link-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--sky)); box-shadow: 0 0 8px var(--c, var(--sky)); }
+  .link-pill:hover { background: rgba(255, 255, 255, .09); border-color: color-mix(in srgb, var(--c, var(--sky)) 55%, transparent); transform: translateY(-1px); }
+  .link-pill svg { width: 11px; height: 11px; opacity: .6; }
+
   footer {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    font-size: 12px; color: #6f7c99; padding: 0 2px;
+    font-size: 12px; color: #6f7c99; padding: 0 110px 0 2px;
   }
 
   @media (max-width: 980px) {
@@ -219,7 +243,7 @@
     .showcase { grid-template-columns: 1fr; min-height: 0; gap: 14px; }
     .tile { min-height: 290px; }
     .tile-body { padding: 18px 20px 18px; }
-    footer { margin-top: 14px; }
+    footer { margin-top: 14px; padding: 0 2px; }
   }
   @media (max-width: 520px) {
     .school-hero { flex-direction: column; align-items: flex-start; }
@@ -313,6 +337,22 @@
         </div>
       </a>
     </section>
+
+    <nav class="links-bar" aria-label="常用网址">
+      <span class="links-label">常用网址</span>
+      <a class="link-pill" style="--c: #ffb84d" href="https://frontwars.io/" target="_blank" rel="noopener">
+        前线战争 frontwars
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="link-pill" style="--c: #6ed6ff" href="https://kbhgames.com/" target="_blank" rel="noopener">
+        KBH Games
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="link-pill" style="--c: #7fe0a8" href="https://piggame.cc/" target="_blank" rel="noopener">
+        小猪秒玩
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </nav>
 
     <footer>
       <span>刘彦希弄的 · 2026</span>
