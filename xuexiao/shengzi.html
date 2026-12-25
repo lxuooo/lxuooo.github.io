@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八上语文生字词识记默写大闯关</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#2b3a55; --sub:#8a94a6;
+    --accent:#4a6cf7; --accent-soft:#edf1ff; --danger:#e5484d; --ok:#18a058;
+    --line:#e6eaf3; --radius:14px; --shadow:0 6px 20px rgba(43,58,85,.08);
+    --word-size:38px;    /* 识记字词字号 */
+    --rt-size:68%;       /* 拼音注音字号（相对词语）*/
+    --q-size:30px;       /* 默写页拼音/答案字号 */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+  /* ===== 顶部：标题 + 页面切换 + 倒计时 ===== */
+  .top-header{background:linear-gradient(120deg,#eef1ff,#f3efff);border-bottom:1px solid var(--line);padding:10px 26px;flex-shrink:0}
+  .hdr-grid{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}
+  .hdr-center{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+  .main-title{font-size:26px;font-weight:800;letter-spacing:2px;background:linear-gradient(120deg,#4a6cf7,#7c4dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+  .page-switch{display:flex;gap:10px}
+  .page-switch button{border:3px solid var(--accent);background:#fff;color:var(--accent);padding:9px 28px;border-radius:999px;font-size:19px;font-weight:800;cursor:pointer;transition:.2s;letter-spacing:2px}
+  .page-switch button.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(74,108,247,.4);transform:scale(1.05)}
+  /* 悬浮倒计时面板（完整组件，可拖动，识记/默写共用）*/
+  .float-timer{position:fixed;top:84px;right:16px;z-index:120;background:linear-gradient(135deg,#4a6cf7,#7c4dff);color:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 8px 24px rgba(43,58,85,.32);cursor:grab;user-select:none;touch-action:none;text-align:center;transition:opacity .35s}
+  .float-timer:active{cursor:grabbing}
+  .float-timer.dim{opacity:.14}
+  .float-timer .ft-label{font-size:10px;opacity:.85;letter-spacing:2px}
+  .float-timer .ft-display{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.15}
+  .float-timer.danger{background:linear-gradient(135deg,#e5484d,#ff8a5c)}
+  .float-timer .ft-ctrl{display:flex;align-items:center;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.35)}
+  .float-timer .ft-ctrl input{width:44px;border:none;border-radius:7px;padding:4px 2px;font-size:15px;text-align:center;font-weight:800;outline:none;color:var(--ink)}
+  .float-timer .ft-ctrl .ft-unit{font-size:12px;opacity:.9}
+  .float-timer .ft-ctrl .tbtn{padding:5px 9px;font-size:12px;border-radius:7px}
+  .float-timer .ft-ctrl .tbtn.ghost{background:rgba(255,255,255,.92);color:var(--accent)}
+  .tbtn{border:none;border-radius:9px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  .tbtn.ghost{background:var(--accent-soft);color:var(--accent)}
+  .tbtn.fs{background:#fff;border:2px solid var(--accent);color:var(--accent);font-weight:800;padding:4px 12px;font-size:15px}
+
+  /* ===== 布局 ===== */
+  .layout{flex:1;display:flex;min-height:0}
+  .sidebar{width:250px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;padding:12px 10px 40px;display:flex;flex-direction:column;transition:width .25s}
+  .main{flex:1;overflow-y:auto;padding:14px 30px 60px;position:relative}
+  /* 目录栏收起/展开切换 */
+  .sb-toggle{position:absolute;left:0;top:12px;z-index:40;border:1px solid var(--line);border-left:none;background:#fff;color:var(--accent);border-radius:0 10px 10px 0;padding:9px 7px;cursor:pointer;font-size:13px;font-weight:700;box-shadow:2px 2px 10px rgba(43,58,85,.12);writing-mode:horizontal-tb;line-height:1}
+  .sb-toggle:hover{background:var(--accent-soft)}
+  .layout.sb-collapsed .sidebar{width:0;padding:0;border:none;overflow:hidden}
+  .content{max-width:1400px;margin:0 auto}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 22px;margin-bottom:16px}
+  .scope-hint{display:none;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
+  .sidebar.dict .scope-hint{display:block}
+
+  /* 目录 */
+  .sb-scroll{flex:1;overflow-y:auto}
+  .sb-item{border-radius:10px;margin-bottom:2px}
+  .unit-head{display:flex;align-items:center;gap:8px;padding:10px 8px;cursor:pointer;font-weight:700;font-size:15px;border-radius:10px}
+  .unit-head:hover{background:var(--accent-soft)}
+  .unit-head .arrow{transition:.25s;color:var(--sub);font-size:12px;flex-shrink:0}
+  .unit-head.open .arrow{transform:rotate(90deg)}
+  .unit-lessons{display:none;padding-left:12px}
+  .unit-lessons.open{display:block}
+  .les{display:flex;align-items:center;gap:7px;padding:8px 6px;border-radius:10px;cursor:pointer;font-size:14px}
+  .les:hover{background:var(--accent-soft)}
+  .les input,.unit-head input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+  .sel-all{display:flex;gap:6px;padding:4px 2px 8px}
+  .sel-all button{flex:1;border:1px solid var(--line);background:#fafbff;color:var(--sub);border-radius:8px;padding:5px 2px;font-size:12px;cursor:pointer}
+  .sel-all button:hover{border-color:var(--accent);color:var(--accent)}
+  .sb-wrong{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+
+  /* 识记：字词流式 */
+  .les-block{margin-bottom:26px}
+  .les-title{font-size:17px;font-weight:800;color:var(--accent);margin-bottom:12px;padding-left:10px;border-left:4px solid var(--accent)}
+  .word-flow{display:flex;flex-wrap:wrap;row-gap:20px;column-gap:6px;align-items:flex-end}
+  .word{display:inline-block;font-size:var(--word-size);line-height:1.2;margin-right:26px;font-weight:700;letter-spacing:2px}
+  .word ruby{ruby-align:center}
+  .word rt{color:#7c4dff;font-size:var(--rt-size);font-family:"Arial","Segoe UI","Microsoft YaHei",sans-serif;font-weight:600;letter-spacing:0;transform:translateY(3px)}
+
+  /* 默写：顶部操作行（数量＋字号＋按钮 同一行）*/
+  .quiz-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px}
+  .quiz-bar .lbl{font-weight:700;font-size:15px}
+  .quiz-bar input[type=number]{width:70px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;outline:none;text-align:center}
+  .quiz-bar input:focus{border-color:var(--accent)}
+  .qbtn{border:none;border-radius:10px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  .qbtn.green{background:var(--ok)}
+  .qbtn.danger{background:var(--danger)}
+  .sep{width:1px;height:26px;background:var(--line)}
+
+  /* 默写：横向排版题区 */
+  .quiz-flow{display:flex;flex-wrap:wrap;gap:22px 40px;padding:8px 6px;align-items:flex-start}
+  .q-item{display:flex;gap:10px;align-items:flex-start;min-width:150px}
+  .q-item .num{width:calc(var(--q-size) + 14px);height:calc(var(--q-size) + 14px);border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--q-size);margin-top:2px}
+  .q-item .q-body{display:flex;flex-direction:column;gap:6px}
+  .q-row{display:flex;align-items:center;gap:10px}
+  .q-py{font-size:var(--q-size);font-weight:700;color:#7c4dff;font-family:"Arial","Segoe UI",sans-serif;letter-spacing:2px;line-height:1.2}
+  .q-hz{font-size:var(--q-size);font-weight:800;letter-spacing:3px;line-height:1.2}
+  .q-hz.hide{display:none}
+  /* 出示答案后：拼音缩小、汉字放大，节省页面空间 */
+  .answers-shown .q-py{font-size:calc(var(--q-size) * 0.6);color:var(--sub);letter-spacing:1px}
+  .answers-shown .q-hz{font-size:calc(var(--q-size) * 1.2)}
+  .q-check{display:none;align-items:center;gap:5px;font-size:13px;color:var(--sub);cursor:pointer;user-select:none}
+  .answers-shown .q-check{display:flex}
+  .q-check input{width:16px;height:16px;accent-color:var(--danger);cursor:pointer}
+
+  /* ===== 「看汉字写拼音」题型（汉字作题干，拼音为答案）===== */
+  .q-py.hide{display:none}
+  .q-item.pyask .q-hz{font-size:calc(var(--q-size) * 1.05);letter-spacing:4px}
+  .q-blank{display:none;height:1.6em;border-bottom:2px dashed #b9c3d6}
+  .q-item.pyask .q-blank{display:inline-block}
+  .answers-shown .q-item.pyask .q-blank{display:none}
+  /* 出示答案：拼音在上、汉字在下；拼音＝大字加黑答案，汉字＝小灰提示（与「看拼音写汉字」的答案/题干上下互换） */
+  .answers-shown .q-item.pyask .q-py{font-size:calc(var(--q-size) * 1.2);font-weight:800;color:inherit;letter-spacing:2px}
+  .answers-shown .q-item.pyask .q-hz{font-size:calc(var(--q-size) * .6);color:var(--sub);letter-spacing:1px}
+
+  /* ===== 默写：题型切换 ===== */
+  .mode-switch{display:flex;gap:4px;background:#f1f4fb;border-radius:12px;padding:4px;flex-wrap:wrap}
+  .mode-switch button{border:none;background:transparent;color:var(--sub);font-size:15px;font-weight:700;padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .mode-switch button.on{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(43,58,85,.15)}
+
+  .empty{color:var(--sub);text-align:center;padding:60px 20px;font-size:15px}
+  .empty .big{font-size:44px;margin-bottom:12px}
+
+  /* ===== 本课自定义字词编辑面板（仅识记页 + 只勾选 1 篇课文时出现）===== */
+  .cw-panel{border-left:5px solid var(--accent);padding:14px 18px}
+  .cw-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .cw-title{font-size:16px;font-weight:800;color:var(--accent);letter-spacing:1px}
+  .cw-lesson{font-size:14px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px}
+  .cw-sub{font-size:12px;color:var(--sub);line-height:1.5}
+  .cw-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cw-input{border:2px solid var(--line);border-radius:9px;padding:8px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;width:200px}
+  .cw-input.w2{width:320px}
+  .cw-input:focus{border-color:var(--accent)}
+  .cw-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .cw-chip{display:inline-flex;align-items:center;gap:7px;background:#fafbff;border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 13px;font-size:15px}
+  .cw-chip b{font-weight:800;letter-spacing:1px}
+  .cw-chip i{font-style:normal;font-size:13px;color:#7c4dff;font-family:"Arial","Segoe UI",sans-serif}
+  .cw-chip button{border:none;background:#fff;color:var(--danger);border-radius:50%;width:22px;height:22px;font-size:13px;font-weight:800;line-height:1;cursor:pointer}
+  .cw-chip button:hover{background:var(--danger);color:#fff}
+  .cw-empty{font-size:13px;color:var(--sub);margin-top:12px}
+  .cw-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .cw-msg{font-size:13px;font-weight:700;line-height:1.5}
+  .cw-msg.ok{color:var(--ok)}
+  .cw-msg.bad{color:var(--danger)}
+  /* 面板内「隐藏内置词」点选区 */
+  .cw-sec{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .cw-sec-t{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .cw-sec-t .n{font-size:12px;font-weight:700;color:var(--sub)}
+  .cw-chip.click{cursor:pointer;transition:.15s}
+  .cw-chip.click:hover{border-color:var(--accent)}
+  .cw-chip.off{opacity:.55;background:#f2f4f8}
+  .cw-chip.off b,.cw-chip.off i{color:#9aa3b2;text-decoration:line-through}
+  /* 工具条上的「自定义增减」按钮（展开时高亮）*/
+  .cw-toggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* 目录最底部：全部自定义数据一键导出/导入 */
+  .side-actions{display:flex;gap:8px;padding:10px 12px 6px}
+  .side-actions button{flex:1;border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:9px;padding:7px 2px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;transition:.15s}
+  .side-actions button:hover{background:var(--accent);color:#fff}
+  .side-sum{font-size:11px;color:var(--sub);text-align:center;padding:0 12px 16px;line-height:1.6}
+
+  /* ===== 移动端 ===== */
+  .hamburger{display:none;position:fixed;top:10px;left:10px;z-index:60;background:#fff;border:2px solid var(--accent);border-radius:10px;color:var(--accent);font-size:18px;width:42px;height:38px;cursor:pointer;line-height:1;box-shadow:var(--shadow)}
+  .mask{display:none}
+  @media (max-width:1000px){
+    .main-title{font-size:19px;white-space:normal;text-align:center}
+  }
+  @media (max-width:860px){
+    body{display:block;overflow:auto;height:auto}
+    .hamburger{display:block}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-105%);transition:.3s;box-shadow:0 0 30px rgba(0,0,0,.25);height:100vh;width:250px}
+    .sidebar.show{transform:translateX(0)}
+    .sb-toggle{display:none}
+    .layout.sb-collapsed .sidebar{width:250px;padding:12px 10px 40px;border-right:1px solid var(--line)}
+    .mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}
+    .main{padding:10px 14px 50px}
+    :root{--word-size:30px;--q-size:24px}
+    .page-switch button{padding:6px 16px;font-size:15px;border-width:2px}
+    .float-timer .ft-display{font-size:24px}
+    /* 自定义字词面板：手机端输入框铺满整行 */
+    .cw-panel{padding:12px 14px}
+    .cw-input,.cw-input.w2{width:100%}
+    .cw-form .qbtn{width:100%}
+    .cw-actions .tbtn{flex:1 1 45%}
+    .side-actions{flex-direction:row}
+    .side-actions button{padding:8px 2px;font-size:12px}
+  }
+  /* 教学一体机大屏 */
+  @media (min-width:1500px){
+    .main-title{font-size:32px}
+    .les-title{font-size:19px}
+  }
+  /* 右下角版权小字（半透明，不遮挡、不可点）*/
+  .copyright-note{position:fixed;right:16px;bottom:12px;z-index:60;font-size:12px;line-height:1.8;text-align:center;color:rgba(100,100,100,.32);pointer-events:none;user-select:none;white-space:nowrap}
+</style>
+<link rel="stylesheet" href="notice.css">
+</head>
+<body>
+
+<!-- ============ 顶部：标题 + 切换按钮 + 倒计时 ============ -->
+<header class="top-header">
+  <div class="hdr-grid">
+    <div class="hdr-center">
+      <h1 class="main-title">八上语文生字词识记默写大闯关</h1>
+      <div class="page-switch">
+        <button id="btn-learn" class="on">📖 识记页面</button>
+        <button id="btn-dict">✍️ 默写页面</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ============ 左侧目录栏 ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="scope-hint">☝ 选择出题范围<br>（可勾选整单元 / 多篇课文）</div>
+    <div class="sb-scroll" id="sb-list"></div>
+  </aside>
+  <div class="mask" id="mask"></div>
+
+  <!-- ============ 右侧主视图 ============ -->
+  <main class="main" id="main">
+    <button class="sb-toggle" id="sb-toggle" title="收起/展开目录栏">◀ 收目录</button>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<button class="hamburger" id="hamburger">☰</button>
+
+<!-- 悬浮倒计时面板（完整组件：设置+开始+重置+显示；可拖动，识记/默写共用）-->
+<div class="float-timer" id="float-timer" title="按住空白处拖动可移动位置">
+  <div class="ft-label">⏱ 倒计时</div>
+  <div class="ft-display" id="ft-display">05:00</div>
+  <div class="ft-ctrl">
+    <input type="number" id="t-min" min="0" max="120" value="5" title="分钟数"
+      oninput="localStorage.setItem('q8szz_tmin',this.value)">
+    <span class="ft-unit">分</span>
+    <button class="tbtn" id="t-start" onclick="timerStart()">▶ 开始</button>
+    <button class="tbtn ghost" onclick="timerReset()" title="重置">↺</button>
+  </div>
+</div>
+<!-- 错题本导入用的隐藏文件选择框 -->
+<input type="file" id="import-file" accept=".txt,.csv" style="display:none" onchange="importWrongbook(event)">
+<!-- 本课自定义字词导入用的隐藏文件选择框 -->
+<input type="file" id="import-custom-file" accept=".txt,.csv" style="display:none" onchange="importLessonCustom(event)">
+<!-- 全部自定义数据（增词+藏词+错题本）导入用的隐藏文件选择框 -->
+<input type="file" id="import-all-file" accept=".txt,.json" style="display:none" onchange="importAllCustom(event)">
+
+<div class="copyright-note">仅限自用，严禁倒卖、非法传播！<br>小红书【葭子老师】版权所有</div>
+
+<script>
+/* =====================================================================
+   ██ 题库预留区 ██ —— 在此粘贴 / 替换生字词数据
+   ---------------------------------------------------------------------
+   每篇课文格式（只收录有“读读写写”的现代文、现代诗歌）：
+   { title:"1.《春》",
+     words:[ // p 为逐字拼音，空格分隔，与汉字一一对应；声调须标在正确元音上
+       { w:"朗润", p:"lǎng rùn", err:false },
+       { w:"酝酿", p:"yùn niàng", err:true }   // err:true = 易错词（红色加粗，取自原稿高亮）
+     ]
+   }
+   ===================================================================== */
+const DATA = [
+{ unit:"第一单元", lessons:[
+  { title:"1.《消息二则》", words:[
+    { w:"溃退", p:"kuì tuì", err:false },
+    { w:"泄气", p:"xiè qì", err:false },
+    { w:"督战", p:"dū zhàn", err:false },
+    { w:"要塞", p:"yào sài", err:false },
+    { w:"业已", p:"yè yǐ", err:false },
+    { w:"摧枯拉朽", p:"cuī kū lā xiǔ", err:false },
+    { w:"锐不可当", p:"ruì bù kě dāng", err:false }
+  ]},
+  { title:"2.《中国人首次进入自己的空间站》", words:[
+    { w:"获悉", p:"huò xī", err:false },
+    { w:"交会", p:"jiāo huì", err:false },
+    { w:"节点", p:"jié diǎn", err:false },
+    { w:"驻留", p:"zhù liú", err:false },
+    { w:"关键", p:"ɡuān jiàn", err:false }
+  ]},
+  { title:"3.《首届诺贝尔奖颁发》", words:[
+    { w:"颁发", p:"bān fā", err:false },
+    { w:"遗嘱", p:"yí zhǔ", err:false },
+    { w:"建树", p:"jiàn shù", err:false },
+    { w:"仲裁", p:"zhòng cái", err:false },
+    { w:"巨额", p:"jù é", err:false }
+  ]},
+  { title:"4.《“飞天”凌空》", words:[
+    { w:"凌空", p:"líng kōng", err:false },
+    { w:"翘首", p:"qiáo shǒu", err:false },
+    { w:"酷似", p:"kù sì", err:false },
+    { w:"潇洒", p:"xiāo sǎ", err:false },
+    { w:"轻盈", p:"qīng yíng", err:false },
+    { w:"由衷", p:"yóu zhōng", err:false },
+    { w:"屏息敛声", p:"bǐng xī liǎn shēng", err:false },
+    { w:"眼花缭乱", p:"yǎn huā liáo luàn", err:false },
+    { w:"如梦初醒", p:"rú mèng chū xǐng", err:false }
+  ]},
+  { title:"5.《一着惊海天》", words:[
+    { w:"娴熟", p:"xián shú", err:false },
+    { w:"咆哮", p:"páo xiào", err:false },
+    { w:"镌刻", p:"juān kè", err:false },
+    { w:"一丝不苟", p:"yī sī bù gǒu", err:false },
+    { w:"白手起家", p:"bái shǒu qǐ jiā", err:false },
+    { w:"殚精竭虑", p:"dān jīng jié lǜ", err:false }
+  ]},
+  { title:"6.《国行公祭，为佑世界和平》", words:[
+    { w:"初衷", p:"chū zhōng", err:false },
+    { w:"杀戮", p:"shā lù", err:false },
+    { w:"篡改", p:"cuàn gǎi", err:false },
+    { w:"抵赖", p:"dǐ lài", err:false },
+    { w:"妄图", p:"wàng tú", err:false },
+    { w:"辱没", p:"rǔ mò", err:false },
+    { w:"呓语", p:"yì yǚ", err:false },
+    { w:"遁形", p:"dùn xíng", err:false },
+    { w:"铭记", p:"míng jì", err:false },
+    { w:"彰显", p:"zhāng xiǎn", err:false },
+    { w:"惨绝人寰", p:"cǎn jué rén huán", err:false },
+    { w:"振聋发聩", p:"zhèn lóng fā kuì", err:false }
+  ]}
+]},
+{ unit:"第二单元", lessons:[
+  { title:"7.《藤野先生》", words:[
+    { w:"挟", p:"xié", err:false },
+    { w:"樱花", p:"yīng huā", err:false },
+    { w:"绯红", p:"fēi hóng", err:false },
+    { w:"宛如", p:"wǎn rú", err:false },
+    { w:"掌故", p:"zhǎng gù", err:false },
+    { w:"落第", p:"luò dì", err:false },
+    { w:"畸形", p:"jī xíng", err:false },
+    { w:"不逊", p:"bú xùn", err:false },
+    { w:"匿名", p:"nì míng", err:false },
+    { w:"诘责", p:"jié zé", err:false },
+    { w:"托辞", p:"tuō cí", err:false },
+    { w:"呜呼", p:"wū hū", err:false },
+    { w:"凄然", p:"qī rán", err:false },
+    { w:"教诲", p:"jiào huì", err:false },
+    { w:"油光可鉴", p:"yóu guāng kě jiàn", err:false },
+    { w:"杳无消息", p:"yǎo wú xiāo xī", err:false },
+    { w:"抑扬顿挫", p:"yì yáng dùn cuò", err:false },
+    { w:"正人君子", p:"zhèng rén jūn zǐ", err:false },
+    { w:"深恶痛疾", p:"shēn wù tòng jí", err:false }
+  ]},
+  { title:"8.《回忆鲁迅先生》", words:[
+    { w:"舀", p:"yǎo", err:false },
+    { w:"揩", p:"kāi", err:false },
+    { w:"碟", p:"dié", err:false },
+    { w:"捆", p:"kǔn", err:false },
+    { w:"咳嗽", p:"ké sou", err:false },
+    { w:"调羹", p:"tiáo gēng", err:false },
+    { w:"绞肉", p:"jiǎo ròu", err:false },
+    { w:"薪金", p:"xīn jīn", err:false },
+    { w:"校对", p:"jiào duì", err:false },
+    { w:"草率", p:"cǎo shuài", err:false },
+    { w:"悠然", p:"yōu rán", err:false },
+    { w:"吩咐", p:"fēn fù", err:false },
+    { w:"抹杀", p:"mǒ shā", err:false },
+    { w:"疙瘩", p:"gē da", err:false },
+    { w:"不以为然", p:"bù yǐ wéi rán", err:false }
+  ]},
+  { title:"9.《天上有颗“南仁东”星》", words:[
+    { w:"潜质", p:"qián zhì", err:false },
+    { w:"尴尬", p:"ɡān ɡà", err:false },
+    { w:"筛选", p:"shāi xuǎn", err:false },
+    { w:"篝火", p:"ɡōu huǒ", err:false },
+    { w:"目睹", p:"mù dǔ", err:false },
+    { w:"严丝合缝", p:"yán sī hé fènɡ", err:false },
+    { w:"瞠目结舌", p:"chēnɡ mù jié shé", err:false },
+    { w:"热泪盈眶", p:"rè lèi yínɡ kuànɡ", err:false },
+    { w:"一览无余", p:"yī lǎn wú yú", err:false },
+    { w:"朝气蓬勃", p:"zhāo qì pénɡ bó", err:false }
+  ]},
+  { title:"10.《美丽的颜色》", words:[
+    { w:"微妙", p:"wēi miào", err:false },
+    { w:"燥热", p:"zào rè", err:false },
+    { w:"沥青", p:"lì qīng", err:false },
+    { w:"骤雨", p:"zhòu yǔ", err:false },
+    { w:"窒息", p:"zhì xī", err:false },
+    { w:"吹嘘", p:"chuī xū", err:false },
+    { w:"荧光", p:"yíng guāng", err:false },
+    { w:"筋疲力尽", p:"jīn pí lì jìn", err:false },
+    { w:"和颜悦色", p:"hé yán yuè sè", err:false }
+  ]}
+]},
+{ unit:"第四单元", lessons:[
+  { title:"15.《背影》", words:[
+    { w:"迂", p:"yū", err:false },
+    { w:"拭", p:"shì", err:false },
+    { w:"搀", p:"chān", err:false },
+    { w:"交卸", p:"jiāo xiè", err:false },
+    { w:"狼藉", p:"láng jí", err:false },
+    { w:"簌簌", p:"sù sù", err:false },
+    { w:"赋闲", p:"fù xián", err:false },
+    { w:"游逛", p:"yóu guàng", err:false },
+    { w:"马褂", p:"mǎ guà", err:false },
+    { w:"颓唐", p:"tuí táng", err:false },
+    { w:"琐屑", p:"suǒ xiè", err:false },
+    { w:"触目伤怀", p:"chù mù shāng huái", err:false }
+  ]},
+  { title:"16.《白杨礼赞》", words:[
+    { w:"开垦", p:"kāi kěn", err:false },
+    { w:"主宰", p:"zhǔ zǎi", err:false },
+    { w:"倦怠", p:"juàn dài", err:false },
+    { w:"丫枝", p:"yā zhī", err:false },
+    { w:"倔强", p:"jué jiàng", err:false },
+    { w:"婆娑", p:"pó suō", err:false },
+    { w:"虬枝", p:"qiú zhī", err:false },
+    { w:"伟岸", p:"wěi àn", err:false },
+    { w:"傲然", p:"ào rán", err:false },
+    { w:"宛然", p:"wǎn rán", err:false },
+    { w:"秀颀", p:"xiù qí", err:false },
+    { w:"鄙视", p:"bǐ shì", err:false },
+    { w:"妙手偶得", p:"miào shǒu ǒu dé", err:false },
+    { w:"坦荡如砥", p:"tǎn dàng rú dǐ", err:false },
+    { w:"潜滋暗长", p:"qián zī àn zhǎng", err:false },
+    { w:"恹恹欲睡", p:"yān yān yù shuì", err:false },
+    { w:"旁逸斜出", p:"páng yì xié chū", err:false },
+    { w:"不折不挠", p:"bù zhé bù náo", err:false }
+  ]},
+  { title:"17.《散文两篇》", words:[
+    { w:"兴味", p:"xìng wèi", err:false },
+    { w:"洗涤", p:"xǐ dí", err:false },
+    { w:"卑微", p:"bēi wēi", err:false },
+    { w:"牛犊", p:"niú dú", err:false },
+    { w:"茸毛", p:"róng máo", err:false },
+    { w:"消逝", p:"xiāo shì", err:false },
+    { w:"繁殖", p:"fán zhí", err:false },
+    { w:"凋谢", p:"diāo xiè", err:false },
+    { w:"遏制", p:"è zhì", err:false },
+    { w:"濒临", p:"bīn lín", err:false },
+    { w:"深渊", p:"shēn yuān", err:false },
+    { w:"星辰", p:"xīng chén", err:false }
+  ]},
+  { title:"18.《昆明的雨》", words:[
+    { w:"乍", p:"zhà", err:false },
+    { w:"辟邪", p:"bì xié", err:false },
+    { w:"鲜腴", p:"xiān yú", err:false },
+    { w:"篱笆", p:"lí ba", err:false },
+    { w:"格调", p:"gé diào", err:false },
+    { w:"暮年", p:"mù nián", err:false },
+    { w:"情味", p:"qíng wèi", err:false },
+    { w:"密匝匝", p:"mì zā zā", err:false },
+    { w:"连绵不断", p:"lián mián bù duàn", err:false }
+  ]}
+]},
+{ unit:"第五单元", lessons:[
+  { title:"19.《中国石拱桥》", words:[
+    { w:"雄跨", p:"xióng kuà", err:false },
+    { w:"记载", p:"jì zǎi", err:false },
+    { w:"残损", p:"cán sǔn", err:false },
+    { w:"古朴", p:"gǔ pǔ", err:false },
+    { w:"桥墩", p:"qiáo dūn", err:false },
+    { w:"推崇", p:"tuī chónɡ", err:false },
+    { w:"侵略", p:"qīn lüè", err:false },
+    { w:"序幕", p:"xù mù", err:false },
+    { w:"巧妙绝伦", p:"qiǎo miào jué lún", err:false },
+    { w:"交头接耳", p:"jiāo tóu jiē ěr", err:false },
+    { w:"惟妙惟肖", p:"wéi miào wéi xiào", err:false },
+    { w:"独一无二", p:"dú yī wú èr", err:false }
+  ]},
+  { title:"20.《苏州园林》", words:[
+    { w:"竿", p:"gān", err:false },
+    { w:"映衬", p:"yìng chèn", err:false },
+    { w:"败笔", p:"bài bǐ", err:false },
+    { w:"丘壑", p:"qiū hè", err:false },
+    { w:"雷同", p:"léi tóng", err:false },
+    { w:"嶙峋", p:"lín xún", err:false },
+    { w:"依傍", p:"yī bàng", err:false },
+    { w:"蔓延", p:"màn yán", err:false },
+    { w:"蔷薇", p:"qiáng wēi", err:false },
+    { w:"芭蕉", p:"bā jiāo", err:false },
+    { w:"斟酌", p:"zhēn zhuó", err:false },
+    { w:"明艳", p:"míng yàn", err:false },
+    { w:"因地制宜", p:"yīn dì zhì yí", err:false },
+    { w:"自出心裁", p:"zì chū xīn cái", err:false },
+    { w:"重峦叠嶂", p:"chóng luán dié zhàng", err:false },
+    { w:"俯仰生姿", p:"fǔ yǎng shēng zī", err:false }
+  ]},
+  { title:"21.《人民英雄永垂不朽》", words:[
+    { w:"瞻仰", p:"zhān yǎng", err:false },
+    { w:"橘黄", p:"jú huáng", err:false },
+    { w:"上溯", p:"shàng sù", err:false },
+    { w:"销毁", p:"[xiāo huǐ", err:false },
+    { w:"挑衅", p:"tiǎo xìn", err:false },
+    { w:"旌旗", p:"jīng qí", err:false },
+    { w:"峻峭", p:"jùn qiào", err:false },
+    { w:"天堑", p:"tiān qiàn", err:false },
+    { w:"永垂不朽", p:"yǒng chuí bù xiǔ", err:false },
+    { w:"顶天立地", p:"dǐng tiān lì dì", err:false },
+    { w:"慷慨激昂", p:"kāng kǎi jī áng", err:false }
+  ]},
+  { title:"22.《梦回繁华》", words:[
+    { w:"绢", p:"juàn", err:false },
+    { w:"檀", p:"tán", err:false },
+    { w:"冗", p:"rǒng", err:false },
+    { w:"翰林", p:"hàn lín", err:false },
+    { w:"题跋", p:"tí bá", err:false },
+    { w:"擅长", p:"shàn cháng", err:false },
+    { w:"城郭", p:"chéng guō", err:false },
+    { w:"考订", p:"kǎo dìng", err:false },
+    { w:"田畴", p:"tián chóu", err:false },
+    { w:"岔道", p:"chà dào", err:false },
+    { w:"簇拥", p:"cù yōng", err:false },
+    { w:"踏青", p:"tà qīng", err:false },
+    { w:"行旅", p:"xíng lǚ", err:false },
+    { w:"宏敞", p:"hóng chǎng", err:false },
+    { w:"摄取", p:"shè qǔ", err:false },
+    { w:"遒劲", p:"qiú jìng", err:false },
+    { w:"春寒料峭", p:"chūn hán liào qiào", err:false },
+    { w:"长途跋涉", p:"cháng tú bá shè", err:false },
+    { w:"摩肩接踵", p:"mó jiān jiē zhǒng", err:false },
+    { w:"络绎不绝", p:"luò yì bù jué", err:false }
+  ]}
+]}
+];
+
+/* =====================================================================
+   ██ 错题本 & 工具 ██
+   ===================================================================== */
+const LS_KEY = "q8szz_wrongbook_v2";
+function loadWrongbook(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){ return []; } }
+function saveWrongbook(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+let wrongbook = loadWrongbook();
+
+
+/* =====================================================================
+   ██ 本课自定义字词（与内置 DATA 完全隔离，内置词库只读）██
+   ---------------------------------------------------------------------
+   存储：localStorage["q8szz_customwords_v1"]
+         = {"u0l0":[{w:"词语",p:"cí yǔ",err:false}, ...], "u0l1":[...]}
+   key 用课文 id（u+单元序号+l+课序号），与 DATA 的位置一一对应。
+   ===================================================================== */
+const CW_KEY = "q8szz_customwords_v1";
+let customBank = (function(){
+  try{
+    const o = JSON.parse(localStorage.getItem(CW_KEY));
+    return (o && typeof o==="object" && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+})();
+function saveCustomBank(){ try{ localStorage.setItem(CW_KEY, JSON.stringify(customBank)); }catch(e){} }
+function getLessonCustom(id){ const a = customBank[id]; return Array.isArray(a) ? a : []; }
+function setLessonCustom(id, arr){
+  if(arr && arr.length) customBank[id] = arr; else delete customBank[id];
+  saveCustomBank();
+}
+/* 是否处于「只勾选了单独 1 篇课文」的状态（识记页专用）；
+   勾选整单元 / 多篇课文 / 错题本时一律返回 null → 编辑面板隐藏 */
+function singleLessonId(){
+  if(state.page!=="learn") return null;
+  if(state.sel.size!==1) return null;
+  const id = [...state.sel][0];
+  if(!/^u\d+l\d+$/.test(id)) return null;      // 整单元(u0)、错题本(__wrong__) 都不符合
+  return findLesson(id) ? id : null;
+}
+function lessonTitleById(id){ const r = findLesson(id); return r ? DATA[r.ui].lessons[r.li].title : ""; }
+function builtinWordsOf(id){ const r = findLesson(id); return r ? DATA[r.ui].lessons[r.li].words : []; }
+
+/* 面板内的即时提示（不重绘页面，避免打断输入）*/
+function showCwMsg(text, ok){
+  const el = $("cw-msg");
+  if(el){ el.textContent = text; el.className = "cw-msg " + (ok ? "ok" : "bad"); }
+}
+let cwFlash = null;   // 重绘后仍要显示的一次性提示
+
+/* =====================================================================
+   ██ 本课隐藏内置词 ██
+   ---------------------------------------------------------------------
+   内置 DATA 一字不动、代码不变——只是把点选的词记进 localStorage，
+   识记展示与默写出题时跳过它们，随时可再点恢复。
+   存储：localStorage["q8szz_hiddenwords_v1"] = {"u0l0":["词1","词2"]}
+   ===================================================================== */
+const HW_KEY = "q8szz_hiddenwords_v1";
+let hiddenBank = (function(){
+  try{
+    const o = JSON.parse(localStorage.getItem(HW_KEY));
+    return (o && typeof o==="object" && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+})();
+function saveHiddenBank(){ try{ localStorage.setItem(HW_KEY, JSON.stringify(hiddenBank)); }catch(e){} }
+function getLessonHidden(id){ const a = hiddenBank[id]; return Array.isArray(a) ? a : []; }
+function setLessonHidden(id, arr){
+  if(arr && arr.length) hiddenBank[id] = arr; else delete hiddenBank[id];
+  saveHiddenBank();
+}
+/* 点击内置词芯片：隐藏 ↔ 恢复 */
+function toggleHideWord(id, w){
+  const arr = getLessonHidden(id);
+  const i = arr.indexOf(w);
+  if(i >= 0){ arr.splice(i,1); cwFlash = { text:"已恢复显示「"+w+"」。", ok:true }; }
+  else{ arr.push(w); cwFlash = { text:"已在本课隐藏「"+w+"」（内置题库未动，默写也不再出它）。", ok:true }; }
+  setLessonHidden(id, arr);
+  renderSidebar();
+  rerenderKeepCw();
+}
+/* 重绘内容区，但保留面板输入框里已打的字 */
+function rerenderKeepCw(){
+  const wi = $("cw-word"), pi = $("cw-py");
+  const wv = wi ? wi.value : "", pv = pi ? pi.value : "";
+  renderContent();
+  const w2 = $("cw-word"), p2 = $("cw-py");
+  if(w2 && wv) w2.value = wv;
+  if(p2 && pv) p2.value = pv;
+}
+/* 识记页工具条按钮：展开 / 收起本课字词编辑面板 */
+function toggleCwPanel(){
+  if(!state.cwOpen && !singleLessonId()){
+    alert("请先在左侧只勾选 1 篇课文，再增减本课字词。");
+    return;
+  }
+  state.cwOpen = !state.cwOpen;
+  renderContent();
+}
+
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* 拼音规范化：把分离的声调符号合并为标准预组字符，确保声调落在正确的元音字母上 */
+const fixPy = s => String(s||"").normalize("NFC");
+
+/* =====================================================================
+   ██ 全局状态 ██
+   ===================================================================== */
+let state = {
+  page:"learn",
+  openUnits:new Set(["第一单元"]),
+  sel:new Set(),          // "u0"=整单元，"u0l1"=单篇，"__wrong__"=错题本
+  cwOpen:false,           // 识记页「自定义增减本课字词」面板是否展开
+  wbOpen:false,           // 错题本「自定义增减错题词」面板是否展开
+};
+const lessonRefs = [];
+DATA.forEach((u,ui)=>u.lessons.forEach((l,li)=>lessonRefs.push({id:"u"+ui+"l"+li, ui, li})));
+function findLesson(id){ return lessonRefs.find(r=>r.id===id); }
+
+/* =====================================================================
+   ██ 左侧目录栏 ██
+   ===================================================================== */
+function renderSidebar(){
+  const sb = $("sidebar");
+  const isDict = state.page==="dict";
+  sb.classList.toggle("dict", isDict);
+  $("btn-learn").classList.toggle("on", !isDict);
+  $("btn-dict").classList.toggle("on", isDict);
+  let h = "";
+  if(isDict){
+    h += `<div class="sel-all">
+      <button onclick="selectAll(true)">全选全册</button>
+      <button onclick="selectAll(false)">清空勾选</button>
+    </div>`;
+  }
+  DATA.forEach((u,ui)=>{
+    const open = state.openUnits.has(u.unit);
+    const uid = "u"+ui;
+    const allIds = u.lessons.map((l,li)=>uid+"l"+li);
+    const unitSel = state.sel.has(uid);
+    const allSel = unitSel || (allIds.length && allIds.every(id=>state.sel.has(id)));
+    h += `<div class="sb-item">
+      <div class="unit-head ${open?"open":""}">
+        <input type="checkbox" ${allSel?"checked":""} onclick="event.stopPropagation();toggleSel('${uid}')" title="勾选整个单元">
+        <span class="arrow" onclick="toggleOpen('${u.unit}')">▶</span>
+        <span style="flex:1" onclick="unitClick(${ui})">${u.unit}</span>
+      </div>
+      <div class="unit-lessons ${open?"open":""}">`;
+    u.lessons.forEach((l,li)=>{
+      const id = uid+"l"+li;
+      const sel = state.sel.has(id) || unitSel;
+      h += `<div class="les" onclick="lesClick('${id}')">
+        <input type="checkbox" ${sel?"checked":""} onclick="event.stopPropagation();toggleSel('${id}')" title="勾选本篇课文">
+        <span style="flex:1">${l.title}</span></div>`;
+    });
+    h += `</div></div>`;
+  });
+  /* 错题本：目录最底部的独立可勾选项 */
+  h += `<div class="sb-item sb-wrong">
+    <div class="unit-head">
+      <input type="checkbox" ${state.sel.has("__wrong__")?"checked":""} onclick="event.stopPropagation();toggleSel('__wrong__')" title="勾选错题本">
+      <span style="flex:1;cursor:pointer" onclick="lesClick('__wrong__')">📕 错题本（${wrongbook.length} 词）</span>
+    </div>
+  </div>`;
+  /* 目录最底部：全部自定义数据一键导出 / 导入（各课增减词 + 隐藏词 + 错题本） */
+  const cwTotal = Object.keys(customBank).reduce((n,k)=>n+getLessonCustom(k).length,0);
+  const hwTotal = Object.keys(hiddenBank).reduce((n,k)=>n+getLessonHidden(k).length,0);
+  h += `<div class="side-actions">
+    <button onclick="exportAllCustom()" title="把所有自定义内容（含错题本）打包成一个 txt">📤 一键导出自定义</button>
+    <button onclick="document.getElementById('import-all-file').click()" title="在新浏览器导入备份，一次恢复全部自定义内容">📥 一键导入自定义</button>
+  </div>
+  <div class="side-sum">已自定义：加词 ${cwTotal} · 藏词 ${hwTotal} · 错题 ${wrongbook.length}</div>`;
+  $("sb-list").innerHTML = h;
+}
+function toggleOpen(name){ state.openUnits.has(name)? state.openUnits.delete(name) : state.openUnits.add(name); renderSidebar(); }
+function toggleSel(id){ state.sel.has(id)? state.sel.delete(id) : state.sel.add(id); renderSidebar(); renderContent(); }
+function selectAll(on){
+  state.sel.clear();
+  if(on){ lessonRefs.forEach(r=>state.sel.add(r.id)); }
+  renderSidebar(); renderContent();
+}
+function unitClick(ui){
+  const uid = "u"+ui;
+  if(state.page==="learn"){ if(state.sel.has(uid)) state.sel.delete(uid); else state.sel.add(uid); renderSidebar(); renderContent(); }
+  else toggleSel(uid);
+  closeSidebar();
+}
+function lesClick(id){
+  if(state.page==="learn"){ if(state.sel.has(id)) state.sel.delete(id); else state.sel.add(id); renderSidebar(); renderContent(); }
+  else toggleSel(id);
+  closeSidebar();
+}
+
+/* =====================================================================
+   ██ 页面切换 & 移动端抽屉 ██
+   ===================================================================== */
+$("btn-learn").onclick = ()=>{ state.page="learn"; renderSidebar(); renderContent(); };
+$("btn-dict").onclick  = ()=>{ state.page="dict"; renderSidebar(); renderContent(); };
+function closeSidebar(){ $("sidebar").classList.remove("show"); $("mask").style.display="none"; }
+$("hamburger").onclick = ()=>{ $("sidebar").classList.add("show"); $("mask").style.display="block"; };
+$("mask").onclick = closeSidebar;
+
+/* ---- 目录栏收起/展开（每次打开默认展开）---- */
+(function(){
+  const tg = $("sb-toggle"), layout = document.querySelector(".layout");
+  function setTxt(){ tg.textContent = layout.classList.contains("sb-collapsed") ? "▶ 展开" : "◀ 收起"; }
+  setTxt();
+  tg.onclick = ()=>{
+    layout.classList.toggle("sb-collapsed");
+    setTxt();
+  };
+})();
+
+/* ---- 恢复上次设置的倒计时分钟数 ---- */
+(function(){ const el=$("t-min"); if(el) el.value = parseInt(localStorage.getItem("q8szz_tmin"))||5; })();
+
+/* =====================================================================
+   ██ 识记页面 ██
+   ===================================================================== */
+function rubyWord(word){
+  const chars = [...word.w], syllables = fixPy(word.p).trim().split(/\s+/);
+  let inner = "";
+  if(chars.length === syllables.length){
+    chars.forEach((c,i)=> inner += `<ruby>${c}<rt>${esc(syllables[i])}</rt></ruby>`);
+  }else{
+    inner = `<ruby>${esc(word.w)}<rt>${esc(fixPy(word.p))}</rt></ruby>`;
+  }
+  return `<span class="word">${inner}</span>`;
+}
+/* ---- 本课自定义字词：编辑面板 ---- */
+function customPanelHTML(id, flash){
+  const list = getLessonCustom(id);
+  const chips = list.length
+    ? list.map((x,i)=>`<span class="cw-chip"><b>${esc(x.w)}</b><i>${esc(x.p)}</i><button onclick="delCustomWord(${i})" title="删除这条自定义字词">✕</button></span>`).join("")
+    : `<div class="cw-empty">本课还没有自定义字词。在上方输入「词语」和「拼音」，点【添加本课字词】即可逐个添加。</div>`;
+  /* 内置词点选隐藏/恢复（题库原文不动，只是本课不再展示与出题）*/
+  const builtin = builtinWordsOf(id);
+  const hidden = new Set(getLessonHidden(id));
+  const bioChips = builtin.map(x=>
+    `<span class="cw-chip click ${hidden.has(x.w)?"off":""}" title="${hidden.has(x.w)?"点击恢复显示":"点击在本课隐藏"}"
+       onclick="toggleHideWord('${id}','${esc(x.w)}')"><b>${esc(x.w)}</b><i>${esc(x.p)}</i></span>`).join("");
+  return `<div class="card cw-panel">
+    <div class="cw-head">
+      <span class="cw-title">✏️ 本课自定义字词</span>
+      <span class="cw-lesson">${esc(lessonTitleById(id))}</span>
+      <span class="cw-sub">上方逐个添加新词；下方点内置词可隐藏/恢复（题库原文不动）；改完自动同步识记与默写</span>
+    </div>
+    <div class="cw-form">
+      <input class="cw-input" id="cw-word" maxlength="24" placeholder="词语，如：酝酿"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomWord();}">
+      <input class="cw-input w2" id="cw-py" maxlength="80" placeholder="拼音（逐字空格分隔），如：yùn niàng"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomWord();}">
+      <button class="qbtn" onclick="addCustomWord()">＋ 添加本课字词</button>
+    </div>
+    <div class="cw-list">${chips}</div>
+    <div class="cw-sec">
+      <div class="cw-sec-t">🙈 隐藏内置词<span class="n">已隐藏 ${hidden.size} / 共 ${builtin.length} 个，点击即可切换</span></div>
+      <div class="cw-list">${bioChips}</div>
+    </div>
+    <div class="cw-actions">
+      <button class="tbtn" onclick="exportLessonCustom()">📤 导出本课自定义字词</button>
+      <button class="tbtn ghost" onclick="document.getElementById('import-custom-file').click()">📥 导入本课自定义字词</button>
+      <span class="cw-msg ${flash ? (flash.ok ? "ok" : "bad") : ""}" id="cw-msg">${flash ? esc(flash.text) : ""}</span>
+    </div>
+  </div>`;
+}
+/* 添加一条（词语 + 拼音），只写进本课的自定义词库 */
+function addCustomWord(){
+  const id = singleLessonId();
+  if(!id){ showCwMsg("只有单独勾选 1 篇课文时才能编辑。", false); return; }
+  const wi = $("cw-word"), pi = $("cw-py");
+  const w = String(wi ? wi.value : "").trim().replace(/\s+/g,"");
+  const p = fixPy(String(pi ? pi.value : "").trim()).replace(/\s+/g," ");
+  if(!w){ showCwMsg("请先输入词语。", false); if(wi) wi.focus(); return; }
+  if(!p){ showCwMsg("请再输入「"+w+"」的拼音（逐字空格分隔）。", false); if(pi) pi.focus(); return; }
+  if(builtinWordsOf(id).some(x=>x.w===w)){ showCwMsg("「"+w+"」是内置词，内置题库不能被修改，无需重复添加。", false); return; }
+  const list = getLessonCustom(id);
+  if(list.some(x=>x.w===w)){ showCwMsg("「"+w+"」已在下面这条列表里了。", false); return; }
+  list.push({ w, p, err:false });
+  setLessonCustom(id, list);
+  const cs = [...w], ss = p.split(/\s+/).filter(Boolean);
+  cwFlash = (cs.length===ss.length)
+    ? { text:"已添加「"+w+"」，已同步到识记展示和默写出题。", ok:true }
+    : { text:"已添加「"+w+"」，但拼音 "+ss.length+" 个音节 ≠ 词语 "+cs.length+" 个字，注音会整词显示，建议检查一下。", ok:false };
+  renderSidebar();
+  renderContent();
+  const el = $("cw-word"); if(el) el.focus();
+}
+/* 删除某一条自定义字词（内置词不在列表里，删不到）*/
+function delCustomWord(idx){
+  const id = singleLessonId();
+  if(!id) return;
+  const list = getLessonCustom(id);
+  if(idx<0 || idx>=list.length) return;
+  const w = list[idx].w;
+  list.splice(idx,1);
+  setLessonCustom(id, list);
+  cwFlash = { text:"已删除「"+w+"」。", ok:true };
+  renderSidebar();
+  rerenderKeepCw();
+}
+/* 导出：词语 + Tab + 拼音，与错题本完全同格式 */
+function exportLessonCustom(){
+  const id = singleLessonId();
+  if(!id) return;
+  const list = getLessonCustom(id);
+  if(!list.length){ alert("本课还没有自定义字词，无需导出。"); return; }
+  const lines = list.map(w=>w.w+"\t"+w.p).join("\r\n");
+  const blob = new Blob(["\uFEFF"+lines], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const book = document.title.replace(/生字词识记默写大闯关/,"").trim() || "语文";
+  const name = lessonTitleById(id).replace(/[\\/:*?"<>|]/g,"").trim();
+  a.download = book + "自定义字词_" + name + "_" + new Date().toISOString().slice(0,10) + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+/* 导入：把 txt 逐行并入「当前这 1 篇课文」的自定义词库，重复的跳过 */
+function importLessonCustom(ev){
+  const f = ev.target.files[0];
+  const id = singleLessonId();
+  if(!f) return;
+  if(!id){ ev.target.value=""; alert("请先在左侧只勾选 1 篇课文，再导入本课自定义字词。"); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const lines = String(reader.result).replace(/\uFEFF/g,"").split(/\r?\n/);
+    const list = getLessonCustom(id);
+    const builtin = builtinWordsOf(id);
+    let cnt = 0, dup = 0, bad = 0;
+    lines.forEach(line=>{
+      if(!line.trim()) return;
+      const parts = line.trim().split(/\t|\s{2,}/);
+      if(parts.length < 2){ bad++; return; }
+      const w = parts[0].trim().replace(/\s+/g,"");
+      const p = fixPy(parts.slice(1).join(" ").trim()).replace(/\s+/g," ");
+      if(!w || !p){ bad++; return; }
+      if(builtin.some(x=>x.w===w) || list.some(x=>x.w===w)){ dup++; return; }
+      list.push({ w, p, err:false }); cnt++;
+    });
+    setLessonCustom(id, list);
+    if(cnt){
+      cwFlash = { text:"导入成功：新增 "+cnt+" 个"+(dup?"，跳过重复 "+dup+" 个":"")+"。", ok:true };
+    }else{
+      cwFlash = { text:"没有新增词语。可能全部重复（"+dup+" 个），或文件格式不符——每行应为「词语<Tab>拼音」。", ok:false };
+    }
+    renderContent();
+  };
+  reader.readAsText(f, "utf-8");
+  ev.target.value = "";
+}
+
+/* =====================================================================
+   ██ 全部自定义数据 · 一键导出 / 导入 ██
+   ---------------------------------------------------------------------
+   把「各课添加的自定义词 + 各课隐藏的内置词 + 错题本」打包成一个
+   JSON 文本文件（.txt），换浏览器 / 换电脑时一次导入全部恢复。
+   ===================================================================== */
+function customBookName(){ return document.title.replace(/生字词识记默写大闯关/,"").trim() || "语文"; }
+function exportAllCustom(){
+  const cwTotal = Object.keys(customBank).reduce((n,k)=>n+getLessonCustom(k).length,0);
+  const hwTotal = Object.keys(hiddenBank).reduce((n,k)=>n+getLessonHidden(k).length,0);
+  if(!cwTotal && !hwTotal && !wrongbook.length){ alert("还没有任何自定义内容（没加过词、没藏过词、错题本也是空的），无需导出。"); return; }
+  const payload = {
+    app: "生字词识记默写大闯关-自定义数据",
+    book: customBookName(),
+    ver: 1,
+    date: new Date().toISOString().slice(0,10),
+    custom: customBank,     // 各课添加的自定义词 {"u0l0":[{w,p,err}]}
+    hidden: hiddenBank,     // 各课隐藏的内置词 {"u0l0":["词"]}
+    wrong: wrongbook        // 错题本 [{w,p,err}]
+  };
+  const blob = new Blob(["\uFEFF"+JSON.stringify(payload, null, 1)], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = customBookName() + "_自定义数据_全部_" + payload.date + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importAllCustom(ev){
+  const f = ev.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    let data = null;
+    try{ data = JSON.parse(String(reader.result).replace(/\uFEFF/g,"").trim()); }
+    catch(e){ alert("这个文件不是本工具导出的「自定义数据」备份（应为导出的 txt 文件，内容是 JSON）。"); ev.target.value=""; return; }
+    if(!data || data.app !== "生字词识记默写大闯关-自定义数据"){
+      alert("这个文件不是本工具导出的「自定义数据」备份。");
+      ev.target.value=""; return;
+    }
+    if(data.book && data.book !== customBookName()){
+      if(!confirm("这份备份来自「"+data.book+"」，当前是「"+customBookName()+"」，词库不同。\n仍然导入吗？（重复内容会自动跳过）")){ ev.target.value=""; return; }
+    }
+    let cwAdd = 0, cwDup = 0, hwAdd = 0, hwDup = 0, wAdd = 0, wDup = 0;
+    /* 1) 各课自定义加词：并进去重，内置词与已隐藏词跳过 */
+    if(data.custom && typeof data.custom === "object"){
+      Object.keys(data.custom).forEach(id=>{
+        if(!findLesson(id)) return;
+        const list = getLessonCustom(id), builtin = builtinWordsOf(id), hidden = new Set(getLessonHidden(id));
+        (Array.isArray(data.custom[id]) ? data.custom[id] : []).forEach(x=>{
+          if(!x || !x.w || !x.p) return;
+          const w = String(x.w).replace(/\s+/g,""), p = fixPy(String(x.p)).replace(/\s+/g," ");
+          if(!w || !p) return;
+          if(builtin.some(b=>b.w===w) || hidden.has(w) || list.some(b=>b.w===w)){ cwDup++; return; }
+          list.push({ w, p, err:false }); cwAdd++;
+        });
+        setLessonCustom(id, list);
+      });
+    }
+    /* 2) 各课隐藏词：只收本课真实存在的内置词 */
+    if(data.hidden && typeof data.hidden === "object"){
+      Object.keys(data.hidden).forEach(id=>{
+        if(!findLesson(id)) return;
+        const arr = getLessonHidden(id), builtin = new Set(builtinWordsOf(id).map(b=>b.w));
+        (Array.isArray(data.hidden[id]) ? data.hidden[id] : []).forEach(w=>{
+          if(typeof w !== "string" || !w || !builtin.has(w)) return;
+          if(arr.indexOf(w) >= 0){ hwDup++; return; }
+          arr.push(w); hwAdd++;
+        });
+        setLessonHidden(id, arr);
+      });
+    }
+    /* 3) 错题本：按词去重并入 */
+    if(Array.isArray(data.wrong)){
+      data.wrong.forEach(x=>{
+        if(!x || !x.w || !x.p) return;
+        const w = String(x.w).replace(/\s+/g,""), p = fixPy(String(x.p)).replace(/\s+/g," ");
+        if(!w || !p) return;
+        if(wrongbook.some(b=>b.w===w)){ wDup++; return; }
+        wrongbook.push({ w, p, err: !!x.err }); wAdd++;
+      });
+      saveWrongbook(wrongbook);
+    }
+    renderSidebar(); renderContent();
+    alert("导入完成！\n· 各课加词：新增 "+cwAdd+" 个"+(cwDup?"，跳过重复/无效 "+cwDup+" 个":"")
+        + "\n· 各课藏词：新增 "+hwAdd+" 个"+(hwDup?"，跳过重复 "+hwDup+" 个":"")
+        + "\n· 错题本：新增 "+wAdd+" 条"+(wDup?"，跳过重复 "+wDup+" 条":"")
+        + ((!cwAdd && !hwAdd && !wAdd) ? "\n（没有新增内容，可能这份备份已经导入过）" : ""));
+    ev.target.value = "";
+  };
+  reader.readAsText(f, "utf-8");
+  ev.target.value = "";
+}
+
+function renderLearn(){
+  const c = $("content");
+  const flash = cwFlash; cwFlash = null;
+  let h = "";
+  /* 工具行：字词字号调节 + 提示语（倒计时完整组件在右上角悬浮面板中）*/
+  h += `<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap">
+    <span style="font-weight:700;font-size:14px">字号调节</span>
+    <button class="tbtn fs" onclick="adjustFont('word',-4)">A－</button>
+    <button class="tbtn fs" onclick="adjustFont('word',4)">A＋</button>
+    <span style="font-weight:800;font-size:17px;color:var(--accent);margin-left:10px;letter-spacing:1px">边读边写边记，手脑口并用</span>
+    <button class="tbtn cw-toggle ${state.cwOpen?"on":""}" onclick="toggleCwPanel()" title="增减本课字词：加新词 / 隐藏不需要的内置词">✏️ 自定义增减本课字词</button>
+  </div>`;
+
+  /* 点工具条按钮展开后，且只勾选 1 篇课文时，展示本课自定义字词编辑面板 */
+  const cwId = singleLessonId();
+  if(state.cwOpen && cwId) h += customPanelHTML(cwId, flash);
+
+  if(!state.sel.size){
+    h += `<div class="card"><div class="empty"><div class="big">👆</div>在左侧目录勾选课文、单元或错题本，<br>右侧即展示对应生字词（可多选）。</div></div>`;
+    c.innerHTML = h; return;
+  }
+  let allWords = [];
+  /* 错题本勾选时，错题词与课文词混合展示 */
+  if(state.sel.has("__wrong__")) allWords.push(...wrongbook);
+  DATA.forEach((u,ui)=>{
+    const uid = "u"+ui;
+    u.lessons.forEach((l,li)=>{
+      if(state.sel.has(uid) || state.sel.has(uid+"l"+li)){
+        const hidden = new Set(getLessonHidden(uid+"l"+li));
+        allWords.push(...l.words.filter(x=>!hidden.has(x.w)));   // 内置词（本课被点选隐藏的跳过，题库原文不动）
+        allWords.push(...getLessonCustom(uid+"l"+li));           // 本课用户自定义词（混合展示）
+      }
+    });
+  });
+  /* 全部生字词混合连续排列，不分组 */
+  h += `<div class="word-flow">${allWords.map(rubyWord).join("")}</div>`;
+  /* 勾选错题本时显示管理按钮 */
+  if(state.sel.has("__wrong__")){
+    h += `<div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="tbtn cw-toggle ${state.wbOpen?"on":""}" onclick="toggleWbPanel()">✏️ 自定义增减错题词</button>
+      <button class="tbtn" onclick="exportWrongbook()">📤 导出错题本</button>
+      <button class="tbtn" onclick="document.getElementById('import-file').click()">📥 导入错题文件</button>
+      <button class="tbtn ghost" style="border:1px solid var(--danger);color:var(--danger);background:#fff" onclick="if(confirm('确定清空错题本吗？')){wrongbook=[];saveWrongbook(wrongbook);renderSidebar();renderContent();}">🗑 清空错题本</button>
+    </div>`;
+    if(state.wbOpen) h += wrongPanelHTML(flash);
+    h += `<p class="hint" style="margin-top:10px">💡 换电脑/换浏览器时：先【导出】保存为 txt 文件，把它和本网页放在同一台新设备上，再点【导入】即可恢复错题；也可用左侧目录底部的【一键导出/导入自定义】连同各课增减的字词一起迁移。</p>`;
+  }
+  c.innerHTML = h;
+}
+
+/* ---- 错题本编辑面板：手动添加词条 + 逐条删除 ---- */
+function wrongPanelHTML(flash){
+  const chips = wrongbook.length
+    ? wrongbook.map((x,i)=>`<span class="cw-chip"><b>${esc(x.w)}</b><i>${esc(x.p)}</i><button onclick="delWrongWord(${i})" title="从错题本删除这条">✕</button></span>`).join("")
+    : `<div class="cw-empty">错题本现在是空的。可以由默写页勾选收错题，也可以在上方手动添加。</div>`;
+  return `<div class="card cw-panel">
+    <div class="cw-head">
+      <span class="cw-title">✏️ 自定义增减错题词</span>
+      <span class="cw-sub">手动添加想重点听写的词，或点 ✕ 删掉不再需要的错题</span>
+    </div>
+    <div class="cw-form">
+      <input class="cw-input" id="cw-word" maxlength="24" placeholder="词语，如：潜移默化"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addWrongWord();}">
+      <input class="cw-input w2" id="cw-py" maxlength="80" placeholder="拼音（逐字空格分隔），如：qián yí mò huà"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addWrongWord();}">
+      <button class="qbtn" onclick="addWrongWord()">＋ 添加错题词</button>
+    </div>
+    <div class="cw-list">${chips}</div>
+    <div class="cw-actions">
+      <span class="cw-msg ${flash ? (flash.ok ? "ok" : "bad") : ""}" id="cw-msg">${flash ? esc(flash.text) : ""}</span>
+    </div>
+  </div>`;
+}
+function toggleWbPanel(){ state.wbOpen = !state.wbOpen; renderContent(); }
+function addWrongWord(){
+  const wi = $("cw-word"), pi = $("cw-py");
+  const w = String(wi ? wi.value : "").trim().replace(/\s+/g,"");
+  const p = fixPy(String(pi ? pi.value : "").trim()).replace(/\s+/g," ");
+  if(!w){ showCwMsg("请先输入词语。", false); if(wi) wi.focus(); return; }
+  if(!p){ showCwMsg("请再输入「"+w+"」的拼音（逐字空格分隔）。", false); if(pi) pi.focus(); return; }
+  if(wrongbook.some(x=>x.w===w)){ showCwMsg("「"+w+"」已经在错题本里了。", false); return; }
+  wrongbook.push({ w, p, err:false });
+  saveWrongbook(wrongbook);
+  const cs = [...w], ss = p.split(/\s+/).filter(Boolean);
+  cwFlash = (cs.length===ss.length)
+    ? { text:"已添加「"+w+"」到错题本。", ok:true }
+    : { text:"已添加「"+w+"」，但拼音 "+ss.length+" 个音节 ≠ 词语 "+cs.length+" 个字，注音会整词显示，建议检查一下。", ok:false };
+  renderSidebar(); renderContent();
+  const el = $("cw-word"); if(el) el.focus();
+}
+function delWrongWord(idx){
+  if(idx<0 || idx>=wrongbook.length) return;
+  const w = wrongbook[idx].w;
+  wrongbook.splice(idx,1);
+  saveWrongbook(wrongbook);
+  cwFlash = { text:"已从错题本删除「"+w+"」。", ok:true };
+  renderSidebar(); rerenderKeepCw();
+}
+
+/* ---- 字号调节（word / quiz 两类，均持久化；释义随 word 同步缩放）---- */
+function adjustFont(kind, d){
+  const map = { word:["--word-size",20,72,4], quiz:["--q-size",16,64,2] };
+  const [v,min,max,step] = map[kind];
+  const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || parseFloat(step===4?38:30);
+  let next = Math.min(max, Math.max(min, (cur||38) + d));
+  document.documentElement.style.setProperty(v, next+"px");
+  localStorage.setItem("q8szz_fs_"+kind, next);
+}
+(function initFonts(){
+  [["word","--word-size",38],["quiz","--q-size",30]].forEach(([k,v,dflt])=>{
+    const saved = parseFloat(localStorage.getItem("q8szz_fs_"+k));
+    if(saved) document.documentElement.style.setProperty(v, saved+"px");
+  });
+})();
+
+/* ---- 倒计时（悬浮面板 + 工具行控件，识记/默写共用）---- */
+let tTimer = null, tLeft = 0;
+function setDisplays(txt, danger){
+  const ft = $("ft-display"), td = $("t-display"), f = $("float-timer");
+  if(ft) ft.textContent = txt;
+  if(td){ td.textContent = txt; td.classList.toggle("danger", danger); }
+  if(f) f.classList.toggle("danger", danger);
+}
+function timerStart(){
+  const btn = $("t-start");
+  if(tTimer){ clearInterval(tTimer); tTimer=null; if(btn) btn.textContent="▶ 继续"; return; }
+  if(tLeft<=0){
+    const el = $("t-min");
+    const mi = el? (parseInt(el.value)||5) : (parseInt(localStorage.getItem("q8szz_tmin"))||5);
+    tLeft = Math.max(mi*60, 1);
+  }
+  if(btn) btn.textContent="⏸ 暂停";
+  tTimer = setInterval(()=>{
+    tLeft--; timerRender();
+    if(tLeft<=0){ clearInterval(tTimer); tTimer=null; if(btn) btn.textContent="▶ 开始"; playBell(); }
+  },1000);
+  timerRender();
+}
+function timerReset(){
+  clearInterval(tTimer); tTimer=null; tLeft=0;
+  setDisplays("05:00", false);
+  const b=$("t-start"); if(b) b.textContent="▶ 开始";
+}
+function timerRender(){
+  const mm = String(Math.floor(tLeft/60)).padStart(2,"0"), ss = String(tLeft%60).padStart(2,"0");
+  setDisplays(mm+":"+ss, tLeft<=10);
+}
+function playBell(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    for(let r=0;r<3;r++){
+      [880,1108.7,1318.5].forEach((f,i)=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type="sine"; o.frequency.value=f;
+        o.connect(g); g.connect(ctx.destination);
+        const t=ctx.currentTime + r*1.4 + i*0.28;
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.exponentialRampToValueAtTime(0.4,t+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+1.0);
+        o.start(t); o.stop(t+1.1);
+      });
+    }
+  }catch(e){}
+}
+
+/* ---- 悬浮倒计时面板拖动 ---- */
+(function(){
+  const ft = $("float-timer");
+  const saved = JSON.parse(localStorage.getItem("q8szz_ftpos")||"null");
+  if(saved && typeof saved.x==="number"){
+    ft.style.right="auto"; ft.style.left=saved.x+"px"; ft.style.top=saved.y+"px";
+  }
+  let drag=false, sx=0, sy=0, ox=0, oy=0;
+  ft.addEventListener("pointerdown", e=>{
+    if(e.target.closest("input,button")) return;  // 控件区不触发拖动
+    drag=true; ft.setPointerCapture(e.pointerId);
+    const r=ft.getBoundingClientRect();
+    sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top;
+    ft.style.right="auto"; ft.style.left=r.left+"px"; ft.style.top=r.top+"px";
+  });
+  ft.addEventListener("pointermove", e=>{
+    if(!drag) return;
+    const x = Math.min(Math.max(0, ox + e.clientX - sx), window.innerWidth  - ft.offsetWidth);
+    const y = Math.min(Math.max(0, oy + e.clientY - sy), window.innerHeight - ft.offsetHeight);
+    ft.style.left = x+"px"; ft.style.top = y+"px";
+  });
+  ft.addEventListener("pointerup", ()=>{
+    if(!drag) return; drag=false;
+    const r = ft.getBoundingClientRect();
+    localStorage.setItem("q8szz_ftpos", JSON.stringify({x:r.left, y:r.top}));
+  });
+  /* 页面滚动时自动变透明，停止滚动后恢复，避免遮挡生字词 */
+  let dimTid = null;
+  function dimTimer(){
+    ft.classList.add("dim");
+    clearTimeout(dimTid);
+    dimTid = setTimeout(()=>ft.classList.remove("dim"), 800);
+  }
+  $("main").addEventListener("scroll", dimTimer, {passive:true});
+  window.addEventListener("scroll", dimTimer, {passive:true});
+})();
+
+/* ---- 错题本导入 / 导出 ---- */
+function exportWrongbook(){
+  if(!wrongbook.length){ alert("错题本是空的，无需导出。"); return; }
+  const lines = wrongbook.map(w=>w.w+"\t"+w.p).join("\r\n");
+  const blob = new Blob(["\uFEFF"+lines], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = customBookName()+"错题本_"+new Date().toISOString().slice(0,10)+".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importWrongbook(ev){
+  const f = ev.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const lines = String(reader.result).replace(/\uFEFF/g,"").split(/\r?\n/);
+    let cnt = 0;
+    lines.forEach(line=>{
+      if(!line.trim()) return;
+      const parts = line.trim().split(/\t|\s{2,}/);
+      if(parts.length>=2){
+        const w = parts[0].trim(), p = parts.slice(1).join(" ").trim();
+        if(w && p && !wrongbook.some(x=>x.w===w && x.p===p)){
+          wrongbook.push({w, p, err:true}); cnt++;
+        }
+      }
+    });
+    saveWrongbook(wrongbook);
+    alert(cnt ? ("成功导入 "+cnt+" 个词语到错题本！") : "未导入新词语（可能已全部存在，或文件格式不符：每行应为“词语<Tab>拼音”）。");
+    renderSidebar(); renderContent();
+  };
+  reader.readAsText(f, "utf-8");
+  ev.target.value = "";
+}
+
+/* =====================================================================
+   ██ 出题类型 & 公共工具 ██
+   ---------------------------------------------------------------------
+   write = 看拼音写汉字   pinyin = 看汉字写拼音   mix = 综合（两种混合）
+   ===================================================================== */
+/* 出题类型持久化：非法值一律回落到 write */
+const QTYPE_LIST = ["write","pinyin","mix"];
+let qType = (function(){
+  try{ const v = localStorage.getItem("q8szz_qtype"); return QTYPE_LIST.indexOf(v)>=0 ? v : "write"; }catch(e){ return "write"; }
+})();
+let quizCount = parseInt(localStorage.getItem("q8szz_quizcount")) || 10;
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+/* =====================================================================
+   ██ 默写页面（横向排版 · 课堂口头答题）██
+   ===================================================================== */
+let quiz = [], answersShown = false;
+function renderDict(){
+  const c = $("content");
+  const has = quiz.length;
+  const shown = answersShown;
+  let bar = `<div class="card quiz-bar">
+    <span class="lbl">题型：</span>
+    <div class="mode-switch">
+      <button class="${qType==="write"?"on":""}" onclick="setQType('write')">📝 看拼音写汉字</button>
+      <button class="${qType==="pinyin"?"on":""}" onclick="setQType('pinyin')">🖊 看汉字写拼音</button>
+      <button class="${qType==="mix"?"on":""}" onclick="setQType('mix')">🔀 综合（两种混合）</button>
+    </div>
+    <span class="sep"></span>
+    <span class="lbl">出题数量：</span>
+    <input type="number" id="quiz-count" min="1" max="60" value="${quizCount}" onchange="setQuizCount(this.value)"> <span style="color:var(--sub)">题</span>
+    <span class="sep"></span>
+    <span class="lbl" style="font-size:14px">字号</span>
+    <button class="tbtn fs" onclick="adjustFont('quiz',-2)">A－</button>
+    <button class="tbtn fs" onclick="adjustFont('quiz',2)">A＋</button>`;
+  bar += `<span class="sep"></span>
+    <button class="qbtn" onclick="startWriteQuiz()">🚀 开始出题</button>
+    <button class="qbtn green" onclick="showAnswers()" ${has?"":"disabled"}>👁 出示全部答案</button>
+    ${shown? `<button class="qbtn danger" onclick="addCheckedWrong()">📥 收录勾选词语到错题本</button>
+    <button class="qbtn" style="background:var(--accent-soft);color:var(--accent)" onclick="startWriteQuiz()">🔄 再来一组</button>`:""}
+    <span style="color:var(--sub);font-size:13px">已选范围：${describeScope()}</span>
+  </div>`;
+  c.innerHTML = bar + writeBodyHTML();
+}
+/* 笔答三题型：看拼音写汉字 / 看汉字写拼音 / 综合（两种混排） */
+function writeBodyHTML(){
+  if(!quiz.length){
+    return `<div class="card"><div class="empty"><div class="big">🏁</div>在左侧勾选出题范围（单元 / 课文，可多选）→ 选好题型（看拼音写汉字 / 看汉字写拼音 / 综合）→ 设置数量 → 点击【开始出题】。<br>学生口头作答后，点击【出示全部答案】，再勾选做错的词语收录进错题本。</div></div>`;
+  }
+  /* 综合题型：两种方向的题混排出题，题面不作任何标注（节约版面）*/
+  let h = `<div class="card ${answersShown?"answers-shown":""}"><div class="quiz-flow">`;
+  quiz.forEach((q,i)=>{
+    const askPy = q.mode==="pinyin";                       // true=看汉字写拼音
+    const blankW = Math.max(84, [...String(q.w||"")].length * 46 + 30);
+    h += `<div class="q-item${askPy?" pyask":""}">
+      <div class="num">${i+1}</div>
+      <div class="q-body">
+        ${askPy
+          ? `<div class="q-py pyans ${answersShown?"":"hide"}">${esc(fixPy(q.p))}</div>
+        <div class="q-hz">${esc(q.w)}</div>
+        <div class="q-row">
+          <span class="q-blank" style="width:${blankW}px"></span>
+          <label class="q-check"><input type="checkbox" class="wrong-ck" data-i="${i}"> 答错</label>
+        </div>`
+          : `<div class="q-py">${esc(fixPy(q.p))}</div>
+        <div class="q-row">
+          <div class="q-hz ${answersShown?"":"hide"}">${esc(q.w)}</div>
+          <label class="q-check"><input type="checkbox" class="wrong-ck" data-i="${i}"> 答错</label>
+        </div>`}
+      </div>
+    </div>`;
+  });
+  h += `</div></div>`;
+  return h;
+}
+function describeScope(){
+  const parts = [];
+  if(state.sel.has("__wrong__")) parts.push("错题本");
+  DATA.forEach((u,ui)=>{
+    if(state.sel.has("u"+ui)){ parts.push(u.unit); return; }
+    const names = u.lessons.filter((l,li)=>state.sel.has("u"+ui+"l"+li)).map(l=>l.title.replace(/《|》/g,""));
+    if(names.length) parts.push(u.unit.replace("第","").replace("单元","")+":"+names.join("、"));
+  });
+  return parts.join("；") || "全册课文";
+}
+/* ---- 出题范围 → 词库（三种题型共用）---- */
+function collectPool(){
+  let pool = [], ids = [];
+  DATA.forEach((u,ui)=>{
+    if(state.sel.has("u"+ui)){ u.lessons.forEach((l,li)=>ids.push("u"+ui+"l"+li)); return; }
+    u.lessons.forEach((l,li)=>{ if(state.sel.has("u"+ui+"l"+li)) ids.push("u"+ui+"l"+li); });
+  });
+  if(!ids.length) ids = lessonRefs.map(r=>r.id);
+  ids.forEach(id=>{
+    const r = findLesson(id); if(!r) return;
+    const hidden = new Set(getLessonHidden(id));
+    DATA[r.ui].lessons[r.li].words.forEach(w=>{
+      if(!hidden.has(w.w)) pool.push(w);              // 本课被隐藏的内置词不进默写池
+    });
+    getLessonCustom(id).forEach(w=>pool.push(w));     // 本课自定义字词一并进池，与内置词混合随机出题
+  });
+  /* 错题本勾选时，错题词参与混合出题 */
+  if(state.sel.has("__wrong__")) pool.push(...wrongbook);
+  return pool;
+}
+function setQuizCount(v){ quizCount = Math.max(1, Math.min(60, parseInt(v)||10)); localStorage.setItem("q8szz_quizcount", quizCount); }
+function syncCount(){ const el = $("quiz-count"); if(el){ const v = parseInt(el.value); if(v) setQuizCount(v); } }
+function setQType(t){
+  if(qType===t) return;
+  qType = t;
+  try{ localStorage.setItem("q8szz_qtype", t); }catch(e){}
+  /* 三种笔答题型之间切换时，保留已出的词语，只调整出题方向（综合＝两种混排）*/
+  if(quiz.length){ applyQuizModes(quiz); answersShown = false; }
+  renderDict();
+}
+/* ---- 给一组词语分配出题方式 ----
+   write=看拼音写汉字  pinyin=看汉字写拼音  mix=两者各占一半并打散 */
+function assignModes(words){
+  const base = words.map(w=>({ w:w.w, p:w.p, err:w.err }));
+  if(qType==="pinyin") return base.map(q=>(q.mode="pinyin", q));
+  if(qType!=="mix")    return base.map(q=>(q.mode="write", q));
+  const n = base.length, k = n>=2 ? Math.max(1, Math.round(n/2)) : 0;
+  const idx = shuffleArr(base.map((w,i)=>i));
+  const pySet = new Set(idx.slice(0, k));
+  base.forEach((q,i)=>{ q.mode = pySet.has(i) ? "pinyin" : "write"; });
+  return base;
+}
+function applyQuizModes(list){
+  const m = assignModes(list);
+  if(qType==="mix" && m.length>1) shuffleArr(m);     // 综合：两种题型交错出现
+  quiz = m;
+}
+function startWriteQuiz(){
+  syncCount();
+  const pool = collectPool();
+  if(!pool.length){ alert("所选范围内没有词语，请重新勾选。"); return; }
+  shuffleArr(pool);
+  const n = Math.min(quizCount, pool.length);
+  quiz = pool.slice(0,n);
+  applyQuizModes(quiz);
+  answersShown = false;
+  renderDict();
+  $("main").scrollTo({top:0,behavior:"smooth"});
+}
+function showAnswers(){ if(!quiz.length) return; answersShown = true; renderDict(); }
+function addCheckedWrong(){
+  const cks = document.querySelectorAll(".wrong-ck:checked");
+  if(!cks.length){ alert("请先勾选做错的词语。"); return; }
+  let cnt = 0;
+  cks.forEach(ck=>{
+    const q = quiz[parseInt(ck.dataset.i)];
+    if(q && !wrongbook.some(x=>x.w===q.w && x.p===q.p)){
+      wrongbook.push({w:q.w, p:q.p, err:true}); cnt++;
+    }
+  });
+  saveWrongbook(wrongbook);
+  renderSidebar();
+  alert(cnt? ("已收录 "+cnt+" 个词语到错题本！") : "勾选的词语都已在错题本中。");
+}
+
+/* =====================================================================
+   ██ 总渲染 ██
+   ===================================================================== */
+function renderContent(){ state.page==="learn"? renderLearn() : renderDict(); }
+renderSidebar(); renderContent();
+</script>
+<script src="notice.js"></script>
+</body>
+</html>

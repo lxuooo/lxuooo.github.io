@@ -7,8 +7,8 @@
   mask.innerHTML =
     '<div class="notice-box">' +
       '<span class="notice-tag">公告</span>' +
-      "<h2>这不是我们班的资料</h2>" +
-      "<p>这个文件夹里的内容并不是我们班的，只是放在网站上方便查看。请知悉。</p>" +
+      "<h2>关于这个文件夹的来由</h2>" +
+      "<p>这些资料是从我们班的屏幕上下载的，不是我们班的资料，只是放在网站上方便查看。请知悉。</p>" +
       '<button id="notice-btn" disabled></button>' +
     "</div>";
   document.body.appendChild(mask);

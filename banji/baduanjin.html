@@ -4,29 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>八段锦全套跟练 · 刘彦希的</title>
+<link rel="stylesheet" href="notice.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { min-height: 100vh; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: radial-gradient(circle at 20% 10%, #1b2a4a 0%, #0d1220 45%, #070a12 100%); color: #e6e9f2; padding: 24px 16px 40px; }
-  .wrap { max-width: 960px; margin: 0 auto; }
-  .bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  .bar a { color: #7ee0c3; text-decoration: none; font-size: 14px; }
+  body { background: #eef1f5; color: #1d1d1d; font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 14px; background: #f7f9fc; border-bottom: 1px solid #d9e0e8; font-size: 13px; }
+  .bar a { color: #2563eb; text-decoration: none; }
   .bar a:hover { text-decoration: underline; }
-  .bar .title { flex: 1; font-size: 18px; font-weight: 600; }
-  .btn { background: rgba(126,224,195,.12); border: 1px solid #2b5b52; border-radius: 8px; padding: 6px 12px; font-size: 13px; }
-  video { width: 100%; border-radius: 14px; background: #000; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
-  .note { margin-top: 12px; color: #8f9bb5; font-size: 13px; line-height: 1.7; }
+  .bar .title { flex: 1; font-weight: 600; min-width: 120px; }
+  .bar .btn { border: 1px solid #cfd8e3; background: #fff; border-radius: 6px; padding: 5px 11px; color: #1d1d1d; font-size: 12.5px; }
 </style>
-<link rel="stylesheet" href="notice.css">
+<style>
+  .wrap { max-width: 960px; margin: 0 auto; padding: 22px 16px 40px; }
+  video { width: 100%; border-radius: 8px; background: #000; display: block; box-shadow: 0 8px 28px rgba(20, 35, 60, .18); }
+  .note { margin-top: 10px; color: #5b6775; font-size: 12.5px; line-height: 1.7; }
+</style>
 </head>
 <body>
+  <div class="bar">
+    <a href="index.html">← 班级</a>
+    <span class="title">八段锦全套跟练（镜像呼吸版）</span>
+    <a class="btn" href="baduanjin.mp4" download="八段锦全套跟练（镜像呼吸版）-国家体育总局推行版-刘晓蕾.mp4">下载原文件</a>
+  </div>
   <div class="wrap">
-    <div class="bar">
-      <a href="index.html">← 班级资料</a>
-      <span class="title">八段锦全套跟练（镜像呼吸版）</span>
-      <a class="btn" href="baduanjin.mp4" download="八段锦全套跟练（镜像呼吸版）-国家体育总局推行版-刘晓蕾.mp4">下载视频</a>
-    </div>
     <video controls preload="metadata" src="baduanjin.mp4"></video>
-    <p class="note">国家体育总局推行版 · 刘晓蕾示范 · 镜像呼吸版。若视频无法播放，请点击右上角下载后用本地播放器打开。</p>
+    <p class="note">国家体育总局推行版 · 刘晓蕾示范 · 镜像呼吸版。若视频无法播放，请点击右上角“下载原文件”。</p>
   </div>
 <script src="notice.js"></script>
 </body>

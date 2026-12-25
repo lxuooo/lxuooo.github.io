@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学校 · 刘彦希的</title>
+<link rel="stylesheet" href="notice.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #dfe6ee;
+    color: #1d1d1d;
+    display: flex; align-items: stretch; justify-content: center;
+    padding: 18px;
+  }
+  .win {
+    width: 100%; max-width: 1080px;
+    background: #f7f8fa;
+    border: 1px solid #c9d1da;
+    border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(15, 30, 50, .22);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: #eef2f7;
+    border-bottom: 1px solid #d9e0e8;
+    font-size: 13px;
+  }
+  .titlebar .t-icon { width: 18px; height: 18px; border-radius: 4px; background: #f6c445; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .titlebar .t-name { flex: 1; }
+  .win-btns { display: flex; gap: 22px; color: #5b6775; font-size: 13px; padding: 0 6px; }
+  .navbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f3f6fa; border-bottom: 1px solid #e1e7ee; }
+  .nav-btn { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 6px; color: #465362; font-size: 15px; cursor: default; }
+  .crumbs {
+    flex: 1; min-width: 0;
+    display: flex; align-items: center; gap: 2px;
+    height: 32px; padding: 0 10px;
+    background: #fff; border: 1px solid #d2dae3; border-radius: 6px;
+    font-size: 13px; color: #333; white-space: nowrap; overflow: hidden;
+  }
+  .crumbs span.sep { color: #9aa5b1; padding: 0 5px; }
+  .crumbs span.cur { font-weight: 600; }
+  .search { width: 180px; height: 32px; border: 1px solid #d2dae3; border-radius: 6px; background: #fff; padding: 0 10px; font-size: 12.5px; color: #8a95a3; display: flex; align-items: center; }
+  .toolbar { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #f7f9fc; border-bottom: 1px solid #e1e7ee; font-size: 13px; color: #3d4a59; }
+  .toolbar .item { display: inline-flex; align-items: center; gap: 5px; }
+  .toolbar .divider { width: 1px; height: 18px; background: #d9e0e8; }
+  .toolbar .home-link { margin-left: auto; color: #2563eb; text-decoration: none; font-size: 12.5px; }
+  .toolbar .home-link:hover { text-decoration: underline; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  .side { width: 190px; flex: none; padding: 10px 8px; background: #f4f7fa; border-right: 1px solid #e1e7ee; font-size: 13px; color: #34404e; overflow: auto; }
+  .side .sec { font-size: 11px; color: #8a95a3; padding: 8px 8px 4px; letter-spacing: 1px; }
+  .side .navi { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side .navi.active { background: #dbeafe; color: #12386b; font-weight: 600; }
+  .side .dot { width: 15px; height: 15px; border-radius: 4px; flex: none; background: #c8d2dd; }
+  .side .dot.y { background: #f6c445; } .side .dot.b { background: #6fa8ff; } .side .dot.g { background: #7ecf8f; }
+  .files { flex: 1; min-width: 0; background: #fff; overflow: auto; }
+  .head-row, .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px 130px 84px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .head-row { height: 34px; font-size: 12px; color: #5b6775; border-bottom: 1px solid #e6ebf1; position: sticky; top: 0; background: #fbfcfd; z-index: 1; }
+  .head-row .col { border-right: 1px solid #edf1f5; padding-left: 2px; }
+  .head-row .col:last-child { border-right: 0; }
+  a.row { height: 46px; text-decoration: none; color: #1d1d1d; font-size: 13.5px; border-bottom: 1px solid #f1f4f7; }
+  a.row:hover { background: #e8f2ff; }
+  a.row:active { background: #d6e8ff; }
+  .fname { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .fname .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ficon {
+    width: 26px; height: 26px; flex: none; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: .3px;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,.12);
+  }
+  .pdf { background: #e5484d; } .ppt { background: #e0712e; } .doc { background: #2b6cd4; }
+  .xls { background: #2e9e5b; } .mp4 { background: #7b5ce0; } .html { background: #4a6cf7; }
+  .ficon.folder { width: 28px; height: 22px; border-radius: 3px 5px 5px 5px; background: linear-gradient(#ffd45e, #f0b429); box-shadow: none; position: relative; }
+  .ficon.folder::before { content: ""; position: absolute; left: 0; top: -4px; width: 12px; height: 6px; background: #f0b429; border-radius: 3px 3px 0 0; }
+  .meta { color: #5b6775; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .statusbar { display: flex; align-items: center; justify-content: space-between; padding: 7px 16px; background: #f3f6fa; border-top: 1px solid #e1e7ee; font-size: 12px; color: #5b6775; }
+  @media (max-width: 760px) {
+    body { padding: 0; }
+    .win { border-radius: 0; border: 0; }
+    .side { display: none; }
+    .search { display: none; }
+    .head-row, .row { grid-template-columns: minmax(0, 1fr) 84px; }
+    .head-row .col:nth-child(2), .head-row .col:nth-child(3),
+    .row .meta.m-date, .row .meta.m-type { display: none; }
+    .toolbar .item.opt { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="win">
+    <div class="titlebar">
+      <span class="t-icon"></span>
+      <span class="t-name">学校</span>
+      <span class="win-btns"><span>—</span><span>□</span><span>×</span></span>
+    </div>
+
+    <div class="navbar">
+      <button class="nav-btn" type="button" title="后退">←</button>
+      <button class="nav-btn" type="button" title="前进">→</button>
+      <button class="nav-btn" type="button" title="向上">↑</button>
+      <div class="crumbs">
+        <span>此电脑</span><span class="sep">&gt;</span>
+        <span>U盘 (F:)</span><span class="sep">&gt;</span>
+        <span class="cur">学校</span>
+      </div>
+      <div class="search">搜索 学校</div>
+    </div>
+
+    <div class="toolbar">
+      <span class="item">＋ 新建</span>
+      <span class="divider"></span>
+      <span class="item opt">⇅ 排序</span>
+      <span class="item opt">▦ 查看</span>
+      <span class="item opt">⋯</span>
+      <a class="home-link" href="../index.html">返回首页</a>
+    </div>
+
+    <div class="main">
+      <aside class="side">
+        <div class="sec">快速访问</div>
+        <div class="navi"><span class="dot b"></span>桌面</div>
+        <div class="navi"><span class="dot"></span>下载</div>
+        <div class="navi"><span class="dot"></span>文档</div>
+        <div class="sec">此电脑</div>
+        <div class="navi"><span class="dot"></span>本地磁盘 (C:)</div>
+        <div class="navi"><span class="dot y"></span>U盘 (F:)</div>
+        <div class="navi active" style="padding-left:24px"><span class="dot g"></span>学校</div>
+      </aside>
+
+      <div class="files">
+        <div class="head-row">
+          <span class="col">名称</span>
+          <span class="col">修改日期</span>
+          <span class="col">类型</span>
+          <span class="col">大小</span>
+        </div>
+
+        <a class="row" href="../banji/index.html">
+          <span class="fname"><span class="ficon folder"></span><span class="name">班级</span></span>
+          <span class="meta m-date">2024/11/8 10:07</span>
+          <span class="meta m-type">文件夹</span>
+          <span class="meta">—</span>
+        </a>
+        <a class="row" href="shengzi.html">
+          <span class="fname"><span class="ficon html">HTML</span><span class="name">八上生字词识记默写大闯关 - 副本.html</span></span>
+          <span class="meta m-date">2026/11/11 17:28</span>
+          <span class="meta m-type">HTML 文档</span>
+          <span class="meta">70 KB</span>
+        </a>
+        <a class="row" href="lixue.html">
+          <span class="fname"><span class="ficon ppt">PPT</span><span class="name">力学总复习.pptx</span></span>
+          <span class="meta m-date">2026/12/21 1:05</span>
+          <span class="meta m-type">PPT 演示文稿</span>
+          <span class="meta">1.09 MB</span>
+        </a>
+        <a class="row" href="kjt.html">
+          <span class="fname"><span class="ficon mp4">MP4</span><span class="name">2025室内课间操(1).mp4</span></span>
+          <span class="meta m-date">2025/9/8 18:33</span>
+          <span class="meta m-type">MP4 视频</span>
+          <span class="meta" id="kjt-size">30 MB</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span>4 个项目</span>
+      <span>U盘 (F:) › 学校</span>
+    </div>
+  </div>
+
+<script src="notice.js"></script>
+</body>
+</html>
