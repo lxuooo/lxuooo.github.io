@@ -6,115 +6,364 @@
 <title>刘彦希的</title>
 <link rel="stylesheet" href="chat/chat.css">
 <style>
+  :root {
+    --desk: #e7edf7;
+    --paper: #fcfdff;
+    --ink: #17233c;
+    --ink-soft: #56657f;
+    --pen: #2b59ff;
+    --marker: #ffd84d;
+    --red: #e0483e;
+    --folder: #ffe7a3;
+    --folder-line: #e2b64c;
+    --mint: #1fa98c;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     min-height: 100vh;
-    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-    background: radial-gradient(circle at 20% 10%, #1b2a4a 0%, #0d1220 45%, #070a12 100%);
-    color: #e6e9f2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 64px 20px 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--desk);
+    background-image:
+      linear-gradient(rgba(43, 89, 255, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 89, 255, .07) 1px, transparent 1px);
+    background-size: 26px 26px;
+    display: flex; justify-content: center;
+    padding: 46px 18px 36px;
+    line-height: 1.7;
   }
-  .hero { text-align: center; max-width: 640px; }
-  .badge {
-    display: inline-block;
-    font-size: 13px;
-    color: #7ee0c3;
-    border: 1px solid #24504a;
-    background: rgba(126, 224, 195, .08);
-    border-radius: 999px;
-    padding: 5px 14px;
-    margin-bottom: 20px;
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--pen);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
+
+  .page {
+    position: relative;
+    width: 100%; max-width: 940px;
+    background: var(--paper);
+    border: 1px solid rgba(23, 35, 60, .1);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 60px rgba(23, 35, 60, .16);
+    padding: 52px 54px 34px 78px;
+  }
+  /* 作业本的红色页边线 */
+  .page::before {
+    content: "";
+    position: absolute; top: 0; bottom: 0; left: 52px;
+    width: 1px; background: rgba(224, 72, 62, .38);
+  }
+  /* 页面左侧装订孔 */
+  .page::after {
+    content: "";
+    position: absolute; top: 40px; bottom: 40px; left: 20px;
+    width: 13px;
+    background:
+      radial-gradient(circle at center, var(--desk) 0 4.5px, rgba(23,35,60,.25) 5px 5.8px, transparent 6.5px)
+      0 0 / 13px 56px repeat-y;
+  }
+
+  .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+  .hello { font-size: 14px; color: var(--ink-soft); letter-spacing: 2px; }
+  .title-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 4px; }
   h1 {
-    font-size: clamp(34px, 7vw, 54px);
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+    font-size: clamp(46px, 9vw, 76px);
     font-weight: 700;
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, #8ab4ff, #7ee0c3);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    line-height: 1.1;
+    letter-spacing: 3px;
+    color: var(--ink);
+    position: relative;
+    display: inline-block;
+    padding: 0 6px;
   }
-  .sub { margin-top: 14px; color: #9aa6c0; font-size: 16px; line-height: 1.8; }
-  section { width: 100%; max-width: 860px; margin-top: 44px; }
-  .sec-title { font-size: 15px; letter-spacing: 3px; color: #93a0ba; margin-bottom: 16px; padding-left: 4px; }
-  .banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 18px;
-    text-decoration: none; color: inherit;
-    background: linear-gradient(120deg, rgba(126,224,195,.14), rgba(138,180,255,.10));
-    border: 1px solid rgba(126,224,195,.35);
-    border-radius: 16px; padding: 24px 26px;
-    transition: transform .15s, border-color .15s;
+  h1::after {
+    content: "";
+    position: absolute; left: 2px; right: -4px; bottom: 6px;
+    height: 20px;
+    background: var(--marker);
+    opacity: .62;
+    z-index: -1;
+    border-radius: 4px 12px 6px 10px;
+    transform: rotate(-1.4deg);
   }
-  .banner:hover { transform: translateY(-3px); border-color: #7ee0c3; }
-  .banner h2 { font-size: 21px; margin-bottom: 8px; }
-  .banner p { font-size: 13.5px; color: #a9b4ca; line-height: 1.7; }
-  .banner .arrow { font-size: 26px; color: #7ee0c3; flex: none; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
+  .stamp {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+    font-size: 19px; font-weight: 700; letter-spacing: 2px;
+    color: var(--red);
+    border: 2px solid var(--red);
+    border-radius: 9px;
+    padding: 6px 10px 6px 12px;
+    line-height: 1.25;
+    transform: rotate(-8deg);
+    box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px rgba(224, 72, 62, .55);
+    opacity: .88;
+    user-select: none;
   }
-  .card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    background: rgba(255, 255, 255, .04);
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 14px;
-    padding: 22px;
-    transition: transform .15s, border-color .15s, background .15s;
+  .lede { margin-top: 14px; max-width: 52ch; font-size: 15.5px; color: var(--ink-soft); }
+
+  .block { margin-top: 44px; }
+  .block-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .block-head h2 {
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+    font-size: 27px; letter-spacing: 2px; font-weight: 700;
+    position: relative; padding: 0 8px 0 2px;
   }
-  .card:hover { transform: translateY(-3px); border-color: #7ee0c3; background: rgba(126, 224, 195, .07); }
-  .tag { font-size: 12px; letter-spacing: 1px; opacity: .85; margin-bottom: 10px; }
-  .card h2 { font-size: 18px; margin-bottom: 8px; }
-  .card p { font-size: 13px; color: #93a0ba; line-height: 1.7; flex: 1; }
-  .go { margin-top: 16px; font-size: 13px; color: #7ee0c3; }
-  .t1 { color: #ffb36b; } .t2 { color: #7ee0c3; } .t3 { color: #8ab4ff; }
-  .t4 { color: #f78fb3; } .t5 { color: #e0c96b; } .t6 { color: #c39bff; } .t7 { color: #6bd5e0; }
-  footer { margin-top: 56px; color: #5b6782; font-size: 12px; }
+  .block-head h2::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 10px;
+    background: var(--marker); opacity: .55; z-index: -1; border-radius: 4px;
+    transform: rotate(-.8deg);
+  }
+  .hint { font-size: 13px; color: var(--ink-soft); }
+
+  /* 学校文件夹 */
+  .folder { display: block; text-decoration: none; }
+  .folder-tab {
+    display: inline-block; margin-left: 26px;
+    background: var(--folder);
+    border: 1px solid var(--folder-line); border-bottom: 0;
+    border-radius: 12px 14px 0 0;
+    padding: 6px 18px;
+    font-size: 13.5px; font-weight: 700; color: #6b4d08;
+    position: relative; top: 1px;
+  }
+  .folder-body {
+    display: flex; align-items: center; gap: 22px;
+    background: linear-gradient(180deg, #fff3cb, var(--folder));
+    border: 1px solid var(--folder-line);
+    border-radius: 0 16px 16px 16px;
+    padding: 22px 26px;
+    box-shadow: 0 10px 24px rgba(164, 122, 22, .16);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .folder:hover .folder-body { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(164, 122, 22, .22); }
+  .folder-icon { flex: none; width: 72px; height: 58px; }
+  .folder-text { flex: 1; min-width: 0; }
+  .folder-text h3 { font-size: 19px; margin-bottom: 4px; color: #3b2b05; }
+  .folder-desc { font-size: 13.5px; color: #6b5415; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .chips li {
+    font-size: 12px; color: #5d470d;
+    background: rgba(255, 255, 255, .62);
+    border: 1px solid rgba(132, 96, 14, .22);
+    border-radius: 999px; padding: 2px 9px;
+  }
+  .folder-go {
+    flex: none; display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13.5px; font-weight: 700; color: #3b2b05;
+    background: #fff; border: 1px solid #c99f3d; border-radius: 999px;
+    padding: 8px 15px; white-space: nowrap;
+    transition: background .15s;
+  }
+  .folder:hover .folder-go { background: #fffdf5; }
+  .folder-go svg { width: 14px; height: 14px; }
+
+  /* 作品卡片 */
+  .works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .game {
+    display: flex; flex-direction: column;
+    text-decoration: none; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(23, 35, 60, .12);
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 8px 20px rgba(23, 35, 60, .1);
+  }
+  .game:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(23, 35, 60, .2); }
+  .game-art { height: 132px; position: relative; overflow: hidden; }
+  .game-art svg { width: 100%; height: 100%; display: block; }
+  .game-info { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .game-kicker {
+    align-self: flex-start;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    border-radius: 999px; padding: 3px 10px; margin-bottom: 10px;
+  }
+  .game-info h3 { font-size: 20px; margin-bottom: 6px; line-height: 1.4; }
+  .game-info p { font-size: 13.5px; line-height: 1.75; flex: 1; }
+  .game-cta {
+    align-self: flex-start; margin-top: 16px;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13.5px; font-weight: 700;
+    border-radius: 999px; padding: 8px 16px;
+    transition: transform .15s, filter .15s;
+  }
+  .game:hover .game-cta { transform: translateX(2px); filter: brightness(1.04); }
+  .game-cta svg { width: 14px; height: 14px; }
+
+  .game-sandbox { background: #1b2740; color: #eef2fa; }
+  .game-sandbox .game-kicker { background: rgba(255, 216, 77, .16); color: #ffd84d; }
+  .game-sandbox .game-info p { color: #b9c4d9; }
+  .game-sandbox .game-cta { background: #ffd84d; color: #1b2740; }
+
+  .game-drone { background: #eaf6ff; color: var(--ink); }
+  .game-drone .game-kicker { background: rgba(43, 89, 255, .1); color: #1b48d8; }
+  .game-drone .game-info p { color: #4f617e; }
+  .game-drone .game-cta { background: #2b59ff; color: #fff; }
+
+  footer {
+    margin-top: 46px; padding-top: 16px;
+    border-top: 1px dashed rgba(23, 35, 60, .18);
+    font-size: 12px; color: #7b879d;
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  footer .hand { font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; font-size: 14px; color: #6a7893; }
+
+  @media (max-width: 760px) {
+    body { padding: 20px 10px 24px; }
+    .page { padding: 34px 20px 26px 34px; }
+    .page::before { left: 20px; }
+    .page::after { display: none; }
+    .title-row { gap: 12px; }
+    h1 { letter-spacing: 1px; }
+    .stamp { font-size: 14px; padding: 4px 7px; letter-spacing: 1px; transform: rotate(-6deg); }
+    .folder-body { flex-wrap: wrap; padding: 18px 16px; gap: 14px; }
+    .folder-icon { display: none; }
+    .chips li { font-size: 11.5px; padding: 2px 8px; }
+    .folder-go { width: 100%; justify-content: center; }
+    .works { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
-  <div class="hero">
-    <span class="badge">个人网站 · 公网可访问</span>
-    <h1>刘彦希的</h1>
-    <p class="sub">我的班级资料和作品都在这里。<br>任何电脑、手机只要联网都能打开。</p>
-  </div>
-
-  <section>
-    <div class="sec-title">班 级 资 料</div>
-    <a class="banner" href="xuexiao/index.html">
+  <main class="page">
+    <header class="hero">
       <div>
-        <h2>学校文件夹</h2>
-        <p>班级资料 · 生字词识记闯关 · 力学总复习 · 2025室内课间操（从我们班屏幕上下载，非本班资料）</p>
+        <p class="hello">你好，欢迎来到</p>
+        <div class="title-row">
+          <h1>刘彦希的</h1>
+          <span class="stamp" aria-hidden="true">个人<br>小站</span>
+        </div>
+        <p class="lede">我的资料、小作品，还有和同学聊天的地方，都收在这一页里。</p>
       </div>
-      <span class="arrow">→</span>
-    </a>
-  </section>
+    </header>
 
-  <section>
-    <div class="sec-title">我 的 作 品</div>
-    <div class="grid">
-      <a class="card" href="sandbox/index.html">
-        <span class="tag t5">策略沙盘</span>
-        <h2>沙盘战争 · 景和纪事</h2>
-        <p>中国地图 34 省，城市与乡村地块驻军、调动、进攻。</p>
-        <span class="go">进入沙盘 →</span>
+    <section class="block" aria-labelledby="school-title">
+      <div class="block-head">
+        <h2 id="school-title">学校</h2>
+        <span class="hint">从教室屏幕存下来的文件</span>
+      </div>
+      <a class="folder" href="xuexiao/index.html">
+        <span class="folder-tab">学校文件夹</span>
+        <div class="folder-body">
+          <svg class="folder-icon" viewBox="0 0 72 58" aria-hidden="true">
+            <path d="M4 12a6 6 0 0 1 6-6h16l7 8h29a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fff8df" stroke="#a97f22" stroke-width="2"/>
+            <path d="M4 21h64v25a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#ffd25e" stroke="#a97f22" stroke-width="2"/>
+            <path d="M16 30h24M16 37h16" stroke="#8a6515" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+          </svg>
+          <div class="folder-text">
+            <h3>学校文件夹</h3>
+            <p class="folder-desc">班级资料、生字词闯关、力学总复习和室内课间操，都按电脑里的样子摆好了。</p>
+            <ul class="chips">
+              <li>班级资料</li>
+              <li>生字词闯关</li>
+              <li>力学总复习</li>
+              <li>2025 室内课间操</li>
+            </ul>
+          </div>
+          <span class="folder-go">
+            打开文件夹
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
       </a>
-      <a class="card" href="drone/index.html">
-        <span class="tag t7">3D 飞行</span>
-        <h2>云翼山谷牧歌</h2>
-        <p>无人机航拍与穿越机跑酷，7 条赛道、涂装工坊与特技。</p>
-        <span class="go">起飞 →</span>
-      </a>
-    </div>
-  </section>
+    </section>
 
-  <footer>刘彦希的 · 由 GitHub Pages 托管</footer>
+    <section class="block" aria-labelledby="works-title">
+      <div class="block-head">
+        <h2 id="works-title">我的作品</h2>
+        <span class="hint">两个可以玩的</span>
+      </div>
+      <div class="works">
+        <a class="game game-sandbox" href="sandbox/index.html">
+          <div class="game-art">
+            <svg viewBox="0 0 360 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="360" height="132" fill="#1b2740"/>
+              <g stroke="#2b3a5c" stroke-width="1">
+                <path d="M0 22h360M0 44h360M0 66h360M0 88h360M0 110h360M30 0v132M60 0v132M90 0v132M120 0v132M150 0v132M180 0v132M210 0v132M240 0v132M270 0v132M300 0v132M330 0v132"/>
+              </g>
+              <g opacity=".92">
+                <path d="M52 30l44-10 18 18-16 22-42-2-12-16z" fill="#3d5a8a"/>
+                <path d="M108 22l50 8 8 26-26 18-34-12-10-22z" fill="#c98a3a"/>
+                <path d="M180 28l46-8 20 22-14 24-42 4-18-22z" fill="#3f7f6c"/>
+                <path d="M244 26l48 10 10 24-24 18-40-6-8-24z" fill="#5c4a8f"/>
+                <path d="M64 78l38-8 16 20-18 22-38-4-10-18z" fill="#4a7a7a"/>
+                <path d="M124 78l40 4 10 22-22 16-30-8-8-20z" fill="#8c5b4f"/>
+                <path d="M184 78l44-8 14 22-18 22-36-2-12-20z" fill="#4c6e9c"/>
+                <path d="M250 84l42 6 8 20-22 14-32-8-6-18z" fill="#b48a3d"/>
+              </g>
+              <g fill="#ffd84d">
+                <circle cx="132" cy="52" r="4"/><circle cx="222" cy="56" r="4"/><circle cx="292" cy="64" r="4"/>
+              </g>
+              <g fill="#ff7a59">
+                <circle cx="86" cy="86" r="4"/><circle cx="166" cy="94" r="4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="game-info">
+            <span class="game-kicker">策略沙盘</span>
+            <h3>沙盘战争 · 景和纪事</h3>
+            <p>中国地图 34 省，城市与乡村地块驻军、调动、进攻。</p>
+            <span class="game-cta">
+              进入沙盘
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="game game-drone" href="drone/index.html">
+          <div class="game-art">
+            <svg viewBox="0 0 360 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7cc4f7"/>
+                  <stop offset="1" stop-color="#f4fbff"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="132" fill="url(#sky)"/>
+              <g fill="#ffffff" opacity=".85">
+                <ellipse cx="62" cy="38" rx="34" ry="13"/>
+                <ellipse cx="86" cy="32" rx="22" ry="12"/>
+                <ellipse cx="278" cy="30" rx="38" ry="13"/>
+                <ellipse cx="250" cy="36" rx="24" ry="11"/>
+              </g>
+              <path d="M0 118c48-26 92-22 136-2 40-22 94-30 146-6 30 14 56 12 78 2v20H0z" fill="#9bd6b4"/>
+              <path d="M0 128c60-16 118-10 176 2 62 12 124 6 184-6v8H0z" fill="#6fb995"/>
+              <g transform="translate(214 58) rotate(-8)">
+                <g stroke="#17233c" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M-26 0h-16M26 0h16M0 -10v-6"/>
+                </g>
+                <g fill="none" stroke="#17233c" stroke-width="2.4">
+                  <ellipse cx="-42" cy="-1" rx="13" ry="4"/><ellipse cx="42" cy="-1" rx="13" ry="4"/>
+                </g>
+                <rect x="-16" y="-7" width="32" height="12" rx="6" fill="#2b59ff" stroke="#17233c" stroke-width="2"/>
+                <circle cx="0" cy="6" r="5" fill="#ffd84d" stroke="#17233c" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="game-info">
+            <span class="game-kicker">3D 飞行</span>
+            <h3>云翼山谷牧歌</h3>
+            <p>无人机航拍与穿越机跑酷，7 条赛道、涂装工坊与特技。</p>
+            <span class="game-cta">
+              起飞
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span class="hand">刘彦希的 · 2026</span>
+      <span>由 GitHub Pages 托管</span>
+    </footer>
+  </main>
+
 <script src="chat/mqtt.min.js"></script>
 <script src="chat/chat.js"></script>
 </body>
