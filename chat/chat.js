@@ -4,7 +4,7 @@
 
   var BROKER = "wss://broker.emqx.io:8084/mqtt";
   var PREFIX = "liu54088/chat/v1";
-  var T_USERS = PREFIX + "/users";
+  var REGISTRY_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a2ad4503847135";
   var SESSION_KEY = "l54088.session";
   var CACHE_KEY = "l54088.users.cache";
 
@@ -13,7 +13,10 @@
   var client = null;
   var connected = false;
   var users = {};
+  var registry = { users: {}, friends: {}, groups: {} };
   var registryReady = false;
+  var registryError = null;
+  var registryPromise = null;
   var registryWaiters = [];
   var state = { panelOpen: false, tab: "chats", activeConv: null, unread: {}, authMode: "login" };
 
@@ -93,10 +96,72 @@
     try { localStorage.setItem(dataKey(session.u), JSON.stringify(data)); } catch (e) {}
   }
   function loadCache() {
-    try { users = JSON.parse(localStorage.getItem(CACHE_KEY)) || {}; } catch (e) { users = {}; }
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (c && (c.users || c.friends || c.groups)) {
+        registry = { users: c.users || {}, friends: c.friends || {}, groups: c.groups || {} };
+      } else if (c && typeof c === "object") {
+        registry = { users: c, friends: {}, groups: {} };
+      }
+    } catch (e) {}
+    users = registry.users;
   }
   function saveCache() {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(users)); } catch (e) {}
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(registry)); } catch (e) {}
+  }
+  function normRegistry(d) {
+    if (!d || typeof d !== "object") return { users: {}, friends: {}, groups: {} };
+    if (d.users || d.friends || d.groups) return { users: d.users || {}, friends: d.friends || {}, groups: d.groups || {} };
+    return { users: d, friends: {}, groups: {} };
+  }
+  function setRegistry(d) {
+    registry = normRegistry(d);
+    users = registry.users;
+    registryReady = true; registryError = null;
+    saveCache();
+    markRegistryReady();
+    if (session && data) mergeRegistryIntoData();
+    updateBadges();
+    if (state.panelOpen) renderBody();
+  }
+  function loadRegistry() {
+    return fetch(REGISTRY_URL, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (obj) {
+      setRegistry(obj && obj.data);
+      return registry;
+    });
+  }
+  function refreshRegistry() {
+    return loadRegistry().then(function (reg) {
+      registryPromise = Promise.resolve(reg);
+      return reg;
+    });
+  }
+  function saveRegistry() {
+    return fetch(REGISTRY_URL, {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "liu54088-users", data: registry })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      saveCache();
+      return r.json();
+    });
+  }
+  function mergeRegistryIntoData() {
+    if (!session || !data) return;
+    var f = registry.friends[session.u];
+    if (Object.prototype.toString.call(f) === "[object Array]") {
+      f.forEach(function (u) { if (data.friends.indexOf(u) < 0) data.friends.push(u); });
+    }
+    Object.keys(registry.groups || {}).forEach(function (gid) {
+      var g = registry.groups[gid];
+      if (g && Object.prototype.toString.call(g.members) === "[object Array]" && g.members.indexOf(session.u) >= 0) {
+        data.groups[gid] = { name: g.name, owner: g.owner, members: g.members };
+      }
+    });
+    saveData();
   }
 
   /* ---------- MQTT ---------- */
@@ -113,9 +178,8 @@
     el.className = "lc-status " + (connected ? "on" : "off");
   }
   function subscribeTopics() {
-    if (!client || !connected) return;
-    var topics = [T_USERS];
-    if (session) topics.push(dmTopicIn(), groupMetaTopic(), groupMsgTopic());
+    if (!client || !connected || !session) return;
+    var topics = [dmTopicIn(), groupMetaTopic(), groupMsgTopic()];
     client.subscribe(topics, { qos: 0 }, function () {});
   }
   function connectMqtt() {
@@ -145,12 +209,12 @@
   }
   function ensureRegistry() {
     if (registryReady) return Promise.resolve();
-    return new Promise(function (resolve) {
-      var done = false;
-      var fin = function () { if (!done) { done = true; resolve(); } };
-      registryWaiters.push(fin);
-      setTimeout(fin, 2200);
-    });
+    if (!registryPromise) {
+      registryPromise = loadRegistry().catch(function (e) {
+        registryError = e; registryReady = true; markRegistryReady();
+      });
+    }
+    return registryPromise;
   }
   function markRegistryReady() {
     registryReady = true;
@@ -177,7 +241,7 @@
           '<div id="lc-auth-msg" class="lc-auth-msg"></div>' +
           '<button type="submit" id="lc-auth-submit">登录</button>' +
         "</form>" +
-        '<div class="lc-auth-note">注册只需填账号名、密码和真名。聊天记录保存在本机浏览器里，账号与群信息通过公共网络通道同步，请勿放敏感隐私。</div>' +
+        '<div class="lc-auth-note">注册只需填账号名、密码和真名。账号、好友和群会在不同电脑间同步，换一台电脑用同一账号密码登录即可；聊天记录保存在本机浏览器里，请勿放敏感隐私。</div>' +
       "</div>";
     document.body.appendChild(wrap);
 
@@ -216,19 +280,28 @@
       if (mode === "register") {
         if (!r) { throw new Error("请填写真名"); }
         if (r.length > 20) { throw new Error("真名太长"); }
-        if (!connected) throw new Error("还没连上服务器，请等几秒再试");
-        if (users[u]) throw new Error("这个账号名已经被注册了，换一个吧");
-        var salt = randSalt();
-        return hashPw(p, salt).then(function (hash) {
-          users[u] = { r: r, salt: salt, hash: hash, ts: now() };
-          saveCache();
-          var ok = pub(T_USERS, users, { retain: true, qos: 1 });
-          if (!ok) throw new Error("注册失败，请稍后再试");
-          return { u: u, r: r };
+        return refreshRegistry().catch(function () {
+          throw new Error("连不上账号服务器，请检查网络后再试");
+        }).then(function () {
+          if (registry.users[u]) throw new Error("这个账号名已经被注册了，换一个吧");
+          var salt = randSalt();
+          return hashPw(p, salt).then(function (hash) {
+            registry.users[u] = { r: r, salt: salt, hash: hash, ts: now() };
+            registry.friends[u] = registry.friends[u] || [];
+            users = registry.users;
+            return saveRegistry().then(function () {
+              return { u: u, r: r };
+            }).catch(function () {
+              delete registry.users[u]; delete registry.friends[u]; users = registry.users;
+              throw new Error("注册失败，请检查网络后再试");
+            });
+          });
         });
       } else {
         var rec = users[u];
-        if (!rec) throw new Error("没有找到这个账号，请先注册");
+        if (!rec) {
+          throw new Error(registryError ? "连不上账号服务器，请检查网络后再试" : "没有找到这个账号，请先注册");
+        }
         return hashPw(p, rec.salt).then(function (hash) {
           if (hash !== rec.hash) throw new Error("密码不正确");
           return { u: u, r: rec.r };
@@ -248,6 +321,7 @@
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
     data = loadData(u);
     state.unread = {};
+    mergeRegistryIntoData();
     var auth = $("lc-auth");
     if (auth) auth.remove();
     buildUserUi();
@@ -320,6 +394,7 @@
     if (state.panelOpen) renderBody();
   }
   function updateBadges() {
+    if (!data) return;
     var total = 0;
     Object.keys(state.unread).forEach(function (k) { total += state.unread[k] || 0; });
     var badge = $("lc-badge");
@@ -520,7 +595,10 @@
     if (data.friends.indexOf(u) >= 0) { toast("已经是好友了"); return; }
     if (data.sent.some(function (s) { return s.u === u; })) { toast("已经发过请求了，等对方接受"); return; }
     ensureRegistry().then(function () {
-      if (!users[u]) { toast("没有找到账号：" + u); return; }
+      if (!users[u]) {
+        toast(registryError ? "连不上账号服务器，请检查网络后再试" : "没有找到账号：" + u);
+        return;
+      }
       if (pub(PREFIX + "/dm/" + u + "/" + session.u, {
         type: "friend_request", from: { u: session.u, r: session.r }, ts: now()
       })) {
@@ -538,6 +616,13 @@
     pub(PREFIX + "/dm/" + u + "/" + session.u, {
       type: "friend_accept", from: { u: session.u, r: session.r }, ts: now()
     });
+    refreshRegistry().then(function () {
+      if (!registry.friends[session.u]) registry.friends[session.u] = [];
+      if (registry.friends[session.u].indexOf(u) < 0) registry.friends[session.u].push(u);
+      if (!registry.friends[u]) registry.friends[u] = [];
+      if (registry.friends[u].indexOf(session.u) < 0) registry.friends[u].push(session.u);
+      return saveRegistry();
+    }).catch(function () {});
     toast("已接受好友请求");
     renderAll();
   }
@@ -552,6 +637,10 @@
     var meta = { gid: gid, name: name, owner: session.u, members: members, created: now() };
     data.groups[gid] = { name: name, owner: session.u, members: members };
     saveData();
+    refreshRegistry().then(function () {
+      registry.groups[gid] = { name: name, owner: session.u, members: members, created: meta.created };
+      return saveRegistry();
+    }).catch(function () {});
     pub(groupMetaPub(gid), meta, { retain: true, qos: 1 });
     selected.forEach(function (u) {
       pub(PREFIX + "/dm/" + u + "/" + session.u, {
@@ -607,18 +696,6 @@
 
   /* ---------- 接收消息 ---------- */
   function handleIncoming(topic, msg) {
-    if (topic === T_USERS) {
-      if (msg && typeof msg === "object") {
-        users = msg; saveCache();
-      }
-      markRegistryReady();
-      if (session) {
-        updateBadges();
-        if (state.panelOpen && (state.tab === "friends" || state.tab === "groups")) renderBody();
-        if (state.panelOpen && state.tab === "chats" && !state.activeConv) renderBody();
-      }
-      return;
-    }
     if (!session || !msg || typeof msg !== "object") return;
 
     if (topic.indexOf(PREFIX + "/dm/" + session.u + "/") === 0) {
@@ -704,11 +781,12 @@
     loadCache();
     try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { session = null; }
     if (session && (!session.u || !session.r)) session = null;
-    if (!window.mqtt) { console.error("mqtt library not loaded"); return; }
     connectMqtt();
+    ensureRegistry();
     if (session) {
       data = loadData(session.u);
       state.unread = {};
+      mergeRegistryIntoData();
       buildUserUi();
     } else {
       buildAuth();
