@@ -13,11 +13,14 @@
   var client = null;
   var connected = false;
   var users = {};
-  var registry = { users: {}, friends: {}, groups: {} };
+  var registry = { users: {}, friends: {}, groups: {}, chats: {} };
   var registryReady = false;
   var registryError = null;
   var registryPromise = null;
   var registryWaiters = [];
+  var chatSyncTimer = null;
+  var chatSyncBusy = false;
+  var chatSyncQueued = false;
   var state = { panelOpen: false, tab: "chats", activeConv: null, unread: {}, authMode: "login" };
 
   function esc(s) {
@@ -99,9 +102,9 @@
     try {
       var c = JSON.parse(localStorage.getItem(CACHE_KEY));
       if (c && (c.users || c.friends || c.groups)) {
-        registry = { users: c.users || {}, friends: c.friends || {}, groups: c.groups || {} };
+        registry = { users: c.users || {}, friends: c.friends || {}, groups: c.groups || {}, chats: c.chats || {} };
       } else if (c && typeof c === "object") {
-        registry = { users: c, friends: {}, groups: {} };
+        registry = { users: c, friends: {}, groups: {}, chats: {} };
       }
     } catch (e) {}
     users = registry.users;
@@ -110,9 +113,11 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(registry)); } catch (e) {}
   }
   function normRegistry(d) {
-    if (!d || typeof d !== "object") return { users: {}, friends: {}, groups: {} };
-    if (d.users || d.friends || d.groups) return { users: d.users || {}, friends: d.friends || {}, groups: d.groups || {} };
-    return { users: d, friends: {}, groups: {} };
+    if (!d || typeof d !== "object") return { users: {}, friends: {}, groups: {}, chats: {} };
+    if (d.users || d.friends || d.groups || d.chats) {
+      return { users: d.users || {}, friends: d.friends || {}, groups: d.groups || {}, chats: d.chats || {} };
+    }
+    return { users: d, friends: {}, groups: {}, chats: {} };
   }
   function setRegistry(d) {
     registry = normRegistry(d);
@@ -161,7 +166,94 @@
         data.groups[gid] = { name: g.name, owner: g.owner, members: g.members };
       }
     });
+    mergeChatsFromRegistry();
     saveData();
+  }
+  function toSyncKey(localKey) {
+    if (localKey.indexOf("group:") === 0) return localKey;
+    var other = localKey.slice(3);
+    var pair = [session.u, other].sort();
+    return "dm:" + pair[0] + "|" + pair[1];
+  }
+  function mergeChatsFromRegistry() {
+    if (!session || !data) return;
+    var chats = registry.chats || {};
+    Object.keys(chats).forEach(function (skey) {
+      var localKey = null;
+      if (skey.indexOf("group:") === 0) {
+        var gid = skey.slice(6);
+        if (data.groups[gid]) localKey = skey;
+      } else if (skey.indexOf("dm:") === 0) {
+        var pair = skey.slice(3).split("|");
+        if (pair.indexOf(session.u) >= 0) {
+          localKey = "dm:" + (pair[0] === session.u ? pair[1] : pair[0]);
+        }
+      }
+      if (!localKey) return;
+      var arr = chats[skey];
+      if (Object.prototype.toString.call(arr) !== "[object Array]") return;
+      var cur = data.chats[localKey] || [];
+      var seen = {};
+      cur.forEach(function (m) { if (m.id) seen[m.id] = 1; });
+      arr.forEach(function (m) {
+        if (!m || typeof m.text !== "string" || !m.text) return;
+        var id = m.id || "";
+        if (!id) { id = "s" + (m.ts || 0) + "_" + m.from + "_" + m.text.length; m.id = id; }
+        if (seen[id]) return;
+        cur.push({ id: id, from: m.from || "", r: m.r || m.from || "", text: m.text, ts: m.ts || 0 });
+        seen[id] = 1;
+      });
+      cur.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+      if (cur.length > 200) cur = cur.slice(-200);
+      data.chats[localKey] = cur;
+    });
+    saveData();
+  }
+  function scheduleChatSync(delay) {
+    if (!session) return;
+    clearTimeout(chatSyncTimer);
+    chatSyncTimer = setTimeout(function () { syncChats(); }, delay == null ? 5000 : delay);
+  }
+  function syncChats() {
+    if (!session || !data) return;
+    if (chatSyncBusy) { chatSyncQueued = true; return; }
+    chatSyncBusy = true;
+    var myU = session.u;
+    fetch(REGISTRY_URL, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (obj) {
+      var fresh = normRegistry(obj && obj.data);
+      fresh.chats = fresh.chats || {};
+      registry = fresh;
+      users = registry.users;
+      saveCache();
+      mergeChatsFromRegistry();
+      Object.keys(data.chats).forEach(function (localKey) {
+        if (localKey.indexOf("dm:") === 0 && localKey.slice(3) === myU) return;
+        var skey = toSyncKey(localKey);
+        var arr = registry.chats[skey] || [];
+        var seen = {};
+        arr.forEach(function (m) { if (m.id) seen[m.id] = 1; });
+        data.chats[localKey].forEach(function (m) {
+          if (!m.id) m.id = uid();
+          if (!seen[m.id]) {
+            arr.push({ id: m.id, from: m.from, r: m.r, text: m.text, ts: m.ts });
+            seen[m.id] = 1;
+          }
+        });
+        arr.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+        if (arr.length > 60) arr = arr.slice(-60);
+        registry.chats[skey] = arr;
+      });
+      return saveRegistry();
+    }).then(function () {
+      chatSyncBusy = false;
+      if (state.panelOpen) renderBody();
+      if (chatSyncQueued) { chatSyncQueued = false; scheduleChatSync(1500); }
+    }).catch(function () {
+      chatSyncBusy = false;
+    });
   }
 
   /* ---------- MQTT ---------- */
@@ -241,7 +333,7 @@
           '<div id="lc-auth-msg" class="lc-auth-msg"></div>' +
           '<button type="submit" id="lc-auth-submit">登录</button>' +
         "</form>" +
-        '<div class="lc-auth-note">注册只需填账号名、密码和真名。账号、好友和群会在不同电脑间同步，换一台电脑用同一账号密码登录即可；聊天记录保存在本机浏览器里，请勿放敏感隐私。</div>' +
+        '<div class="lc-auth-note">注册只需填账号名、密码和真名。账号、好友、群和最近聊天记录会在不同电脑间同步，换一台电脑用同一账号密码登录即可；请勿放敏感隐私。</div>' +
       "</div>";
     document.body.appendChild(wrap);
 
@@ -658,27 +750,31 @@
     if (!text || !state.activeConv) return;
     var key = state.activeConv;
     var ts = now();
+    var mid = uid();
     inp.value = "";
     if (key.indexOf("group:") === 0) {
       var gid = key.slice(6);
       if (pub(groupMsgPub(gid), {
-        type: "group_msg", gid: gid, id: uid(), from: { u: session.u, r: session.r }, text: text, ts: ts
+        type: "group_msg", gid: gid, id: mid, from: { u: session.u, r: session.r }, text: text, ts: ts
       })) {
-        pushChat(key, { from: session.u, r: session.r, text: text, ts: ts });
+        pushChat(key, { id: mid, from: session.u, r: session.r, text: text, ts: ts });
       }
     } else {
       var to = key.slice(3);
       if (pub(PREFIX + "/dm/" + to + "/" + session.u, {
-        type: "dm", id: uid(), from: { u: session.u, r: session.r }, to: to, text: text, ts: ts
+        type: "dm", id: mid, from: { u: session.u, r: session.r }, to: to, text: text, ts: ts
       })) {
-        pushChat(key, { from: session.u, r: session.r, text: text, ts: ts });
+        pushChat(key, { id: mid, from: session.u, r: session.r, text: text, ts: ts });
       }
     }
     var newInp = $("lc-text");
     if (newInp) { newInp.value = ""; newInp.focus(); }
+    scheduleChatSync();
   }
   function pushChat(key, m) {
+    if (!m.id) m.id = uid();
     data.chats[key] = data.chats[key] || [];
+    if (data.chats[key].some(function (x) { return x.id === m.id; })) return;
     data.chats[key].push(m);
     if (data.chats[key].length > 200) data.chats[key] = data.chats[key].slice(-200);
     saveData();
@@ -704,7 +800,7 @@
       if (!fromU) return;
       if (msg.type === "dm") {
         var key = "dm:" + fromU;
-        pushChat(key, { from: fromU, r: from.r || displayName(fromU), text: String(msg.text || ""), ts: msg.ts || now() });
+        pushChat(key, { id: msg.id || uid(), from: fromU, r: from.r || displayName(fromU), text: String(msg.text || ""), ts: msg.ts || now() });
         bumpUnread(key);
         if (!(state.panelOpen && state.tab === "chats" && state.activeConv === key)) {
           toast((from.r || fromU) + "：" + String(msg.text || "").slice(0, 24));
@@ -765,7 +861,7 @@
         var gf = msg.from || {};
         if (gf.u === session.u) return;
         var gkey = "group:" + g;
-        pushChat(gkey, { from: gf.u || "", r: gf.r || displayName(gf.u), text: String(msg.text || ""), ts: msg.ts || now() });
+        pushChat(gkey, { id: msg.id || uid(), from: gf.u || "", r: gf.r || displayName(gf.u), text: String(msg.text || ""), ts: msg.ts || now() });
         bumpUnread(gkey);
         if (!(state.panelOpen && state.tab === "chats" && state.activeConv === gkey)) {
           toast("群 " + (data.groups[g].name || "") + " · " + (gf.r || gf.u) + "：" + String(msg.text || "").slice(0, 18));
@@ -794,4 +890,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && session) syncChats();
+  });
 })();
