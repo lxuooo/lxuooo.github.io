@@ -434,20 +434,24 @@
     document.body.appendChild(bar);
     $("lc-logout").addEventListener("click", logout);
 
-    var btn = document.createElement("button");
-    btn.id = "lc-launcher";
-    btn.type = "button";
-    btn.innerHTML = "聊天" + '<span id="lc-badge" class="lc-badge" style="display:none">0</span>';
-    document.body.appendChild(btn);
-    btn.addEventListener("click", function () {
-      state.panelOpen = !state.panelOpen;
-      $("lc-panel").classList.toggle("lc-hidden", !state.panelOpen);
-      if (state.panelOpen) { renderBody(); }
-    });
+    var dock = document.body.getAttribute("data-chat-dock") === "1";
+    if (!dock) {
+      var btn = document.createElement("button");
+      btn.id = "lc-launcher";
+      btn.type = "button";
+      btn.innerHTML = "聊天" + '<span id="lc-badge" class="lc-badge" style="display:none">0</span>';
+      document.body.appendChild(btn);
+      btn.addEventListener("click", function () {
+        state.panelOpen = !state.panelOpen;
+        $("lc-panel").classList.toggle("lc-hidden", !state.panelOpen);
+        if (state.panelOpen) { renderBody(); }
+      });
+    }
 
     var panel = document.createElement("div");
     panel.id = "lc-panel";
-    panel.className = "lc-panel lc-hidden";
+    panel.className = dock ? "lc-panel lc-docked" : "lc-panel lc-hidden";
+    if (dock) state.panelOpen = true;
     panel.innerHTML =
       '<div class="lc-head"><span class="lc-title">聊天</span><span id="lc-status" class="lc-status off">连接中…</span>' +
       '<button type="button" id="lc-close" title="关闭">×</button></div>' +
@@ -884,6 +888,7 @@
       state.unread = {};
       mergeRegistryIntoData();
       buildUserUi();
+      renderAll();
     } else {
       buildAuth();
     }

@@ -90,6 +90,14 @@
   font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
 }
 .lc-panel.lc-hidden { display: none; }
+.lc-panel.lc-docked {
+  top: 0; right: 0; bottom: 0;
+  width: 384px; height: 100vh; max-height: 100vh;
+  border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0;
+  z-index: 400;
+}
+.lc-panel.lc-docked #lc-close { display: none; }
+body[data-chat-dock="1"] .lc-userbar { top: auto; bottom: 16px; left: 16px; right: auto; }
 .lc-head {
   display: flex; align-items: center; gap: 10px; padding: 11px 14px;
   background: linear-gradient(180deg, rgba(110, 214, 255, .09), rgba(255, 255, 255, 0)), #0e1629;
