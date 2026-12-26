@@ -29,15 +29,14 @@
   a { color: inherit; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
 
-  /* 顶栏 */
   .topbar {
     position: fixed; top: 0; left: 0; right: 384px; height: 58px; z-index: 500;
     display: flex; align-items: center; gap: 12px; padding: 0 16px;
     background: rgba(11, 17, 32, .9); backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, .1);
   }
-  .topbar .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: 1.5px; white-space: nowrap; }
-  .topbar .brand::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--sky), var(--amber)); box-shadow: 0 0 14px rgba(110, 214, 255, .5); }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: 1.5px; white-space: nowrap; }
+  .brand::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--sky), var(--amber)); box-shadow: 0 0 14px rgba(110, 214, 255, .5); }
   .back {
     display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     font-size: 12.5px; color: #b7c2d9; padding: 6px 12px; border-radius: 999px;
@@ -46,69 +45,47 @@
   }
   .back:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 
-  .tabs { display: flex; align-items: center; gap: 6px; flex: none; min-width: 0; overflow-x: auto; }
-  .tab {
-    display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .045); color: #c3cee4; font-size: 13px; font-weight: 600;
-    padding: 8px 15px; border-radius: 999px; cursor: pointer; font-family: inherit; white-space: nowrap;
-    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  .main { position: fixed; top: 58px; left: 0; right: 384px; bottom: 0; display: flex; align-items: center; justify-content: center; padding: 30px; overflow: auto; }
+  .go-panel { width: 100%; max-width: 620px; text-align: center; }
+  .go-panel h1 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; letter-spacing: 1.5px; }
+  .go-panel .sub { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .gobar { display: flex; gap: 8px; margin-top: 28px; }
+  .gobar input {
+    flex: 1; min-width: 0; height: 52px; border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06);
+    color: #f4f7ff; padding: 0 18px; font-size: 15px; font-family: inherit; outline: none;
   }
-  .tab::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--sky)); box-shadow: 0 0 8px var(--c, var(--sky)); }
-  .tab:hover { background: rgba(255, 255, 255, .09); }
-  .tab.on { color: #fff; border-color: var(--c, var(--sky)); background: color-mix(in srgb, var(--c, var(--sky)) 18%, transparent); }
-
-  .openout {
-    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
-    font-size: 12.5px; color: #1b1405; font-weight: 800; padding: 8px 14px; border-radius: 999px;
-    background: var(--amber); white-space: nowrap; transition: filter .15s ease;
-  }
-  .openout:hover { filter: brightness(1.06); }
-  .addrbar { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 6px; }
-  .addrbar input {
-    flex: 1; min-width: 0; height: 34px; border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05);
-    color: #f4f7ff; padding: 0 14px; font-size: 13px; font-family: inherit; outline: none;
-  }
-  .addrbar input::placeholder { color: #7f8ca8; }
-  .addrbar input:focus { border-color: #6ed6ff; box-shadow: 0 0 0 3px rgba(110, 214, 255, .12); }
-  .addrbar button {
-    width: 36px; height: 34px; flex: none; border-radius: 999px; border: 0;
+  .gobar input::placeholder { color: #7f8ca8; }
+  .gobar input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(110, 214, 255, .14); }
+  .gobar button {
+    height: 52px; flex: none; padding: 0 26px; border-radius: 14px; border: 0;
     background: var(--amber); color: #1b1405; font-size: 16px; font-weight: 800;
-    cursor: pointer; font-family: inherit; line-height: 1;
+    cursor: pointer; font-family: inherit; transition: filter .15s ease;
   }
-  .addrbar button:hover { filter: brightness(1.06); }
+  .gobar button:hover { filter: brightness(1.06); }
 
-  /* 主区域：iframe */
-  .main { position: fixed; top: 58px; left: 0; right: 384px; bottom: 0; }
-  .frame-wrap { position: absolute; inset: 0; background: #0a1120; }
-  .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .gosites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+  .gosite {
+    --c: var(--sky);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 20px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, transparent), rgba(255, 255, 255, .02) 62%), var(--panel);
+    cursor: pointer; font-family: inherit; color: var(--ink);
+    transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .gosite:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 0, 0, .32); }
+  .gosite .ico { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
+  .gosite .nm { font-size: 15px; font-weight: 800; }
+  .gosite .ds { font-size: 12px; color: var(--muted); }
 
-  .hintbar {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-    display: flex; align-items: center; gap: 10px; padding: 9px 14px;
-    background: rgba(11, 17, 32, .82); backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255, 255, 255, .08); font-size: 12px; color: #9aa7c1;
-    transition: opacity .2s ease, transform .2s ease;
-  }
-  .hintbar .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; flex: none; }
-  .hintbar .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c7d1e6; }
-
-  .blocked {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 30px;
-  }
-  .blocked-card {
-    max-width: 460px; text-align: center; padding: 36px 34px; border-radius: 20px;
-    background: var(--panel); border: 1px solid var(--line);
-  }
-  .blocked-card .emoji { font-size: 40px; margin-bottom: 14px; }
-  .blocked-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
-  .blocked-card p { font-size: 13.5px; color: var(--muted); line-height: 1.8; margin-bottom: 20px; }
-  .blocked-card .openout { font-size: 14px; padding: 10px 20px; }
+  .tip { margin-top: 24px; font-size: 12.5px; color: #7f8ca8; line-height: 1.7; }
+  .tip b { color: #b9c5de; }
 
   @media (max-width: 860px) {
     .topbar { right: 0; }
     .main { right: 0; }
     .lc-panel.lc-docked { width: min(384px, 92vw); }
+    .gosites { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -116,121 +93,53 @@
   <header class="topbar">
     <span class="brand">刘彦希弄的</span>
     <a class="back" href="../index.html">← 返回首页</a>
-    <nav class="tabs" aria-label="常用网址"></nav>
-    <form class="addrbar" id="addrbar" autocomplete="off">
-      <input id="addr" placeholder="输入网址打开，如 kbhgames.com" spellcheck="false" autocomplete="off">
-      <button type="submit" title="打开">↗</button>
-    </form>
-    <a class="openout" id="openout" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
   </header>
 
   <main class="main">
-    <div class="hintbar" id="hintbar">
-      <span class="dot"></span>
-      <span>正在打开</span>
-      <span class="url" id="hinturl"></span>
-    </div>
-    <div class="frame-wrap" id="framewrap">
-      <iframe id="frame" title="游戏" referrerpolicy="no-referrer" allow="autoplay; fullscreen; gamepad"></iframe>
-    </div>
-    <div class="blocked" id="blocked" style="display:none">
-      <div class="blocked-card">
-        <div class="emoji">🚫</div>
-        <h2>这个网站不让在页面里直接打开</h2>
-        <p>它拒绝了内嵌显示，这是对方网站自己的安全限制，不是我们网址的问题。点下面的按钮，会单独开一个新窗口来玩。</p>
-        <a class="openout" id="blocked-open" href="#" target="_blank" rel="noopener">在新窗口打开 ↗</a>
+    <div class="go-panel">
+      <h1>打开一个网址</h1>
+      <p class="sub">输入网址回车，或点下面的按钮，会直接离开本站、前往那个网站。</p>
+      <form class="gobar" id="gobar" autocomplete="off">
+        <input id="addr" placeholder="输入网址，如 kbhgames.com" spellcheck="false" autocomplete="off">
+        <button type="submit">前往 →</button>
+      </form>
+      <div class="gosites">
+        <button type="button" class="gosite" data-url="https://frontwars.io/" style="--c:#ffb84d">
+          <span class="ico">🔫</span><span class="nm">前线战争</span><span class="ds">frontwars.io</span>
+        </button>
+        <button type="button" class="gosite" data-url="https://kbhgames.com/" style="--c:#6ed6ff">
+          <span class="ico">🎮</span><span class="nm">KBH Games</span><span class="ds">kbhgames.com</span>
+        </button>
+        <button type="button" class="gosite" data-url="https://piggame.cc/" style="--c:#7fe0a8">
+          <span class="ico">🐷</span><span class="nm">小猪秒玩</span><span class="ds">piggame.cc</span>
+        </button>
       </div>
+      <p class="tip">点网址或按钮会<b>直接离开本站</b>，右侧聊天就停在这里了。</p>
     </div>
   </main>
 
-<script>
-  (function () {
-    var SITES = [
-      { key: "frontwars", label: "前线战争 frontwars", color: "#ffb84d", url: "https://frontwars.io/", frameable: true },
-      { key: "kbh", label: "KBH Games", color: "#6ed6ff", url: "https://kbhgames.com/", frameable: false },
-      { key: "pig", label: "小猪秒玩", color: "#7fe0a8", url: "https://piggame.cc/", frameable: true }
-    ];
-    var q = new URLSearchParams(location.search).get("site");
-    var idx = 0;
-    for (var i = 0; i < SITES.length; i++) if (SITES[i].key === q) idx = i;
-
-    var tabsEl = document.querySelector(".tabs");
-    var frame = document.getElementById("frame");
-    var framewrap = document.getElementById("framewrap");
-    var blocked = document.getElementById("blocked");
-    var hintbar = document.getElementById("hintbar");
-    var hinturl = document.getElementById("hinturl");
-    var openout = document.getElementById("openout");
-    var blockedOpen = document.getElementById("blocked-open");
-    var addrbar = document.getElementById("addrbar");
-    var addr = document.getElementById("addr");
-
-    function renderTabs() {
-      tabsEl.innerHTML = SITES.map(function (s, i) {
-        return '<button type="button" class="tab' + (i === idx ? " on" : "") + '" style="--c:' + s.color + '" data-i="' + i + '">' + s.label + "</button>";
-      }).join("");
-    }
-    function load() {
-      var s = SITES[idx];
-      renderTabs();
-      openout.href = s.url;
-      blockedOpen.href = s.url;
-      hinturl.textContent = s.url;
-      addr.value = s.url;
-      if (s.frameable) {
-        blocked.style.display = "none";
-        framewrap.style.display = "";
-        hintbar.style.opacity = "1";
-        frame.src = s.url;
-      } else {
-        framewrap.style.display = "none";
-        blocked.style.display = "flex";
-        hintbar.style.opacity = "0";
-        frame.removeAttribute("src");
+  <script>
+    (function () {
+      function normalizeUrl(raw) {
+        raw = String(raw || "").trim();
+        if (!raw) return null;
+        if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+        return /^https?:\/\//i.test(raw) ? raw : null;
       }
-      document.title = s.label + " · 刘彦希弄的";
-    }
-    tabsEl.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-i]");
-      if (!t) return;
-      idx = parseInt(t.getAttribute("data-i"), 10);
-      load();
-    });
+      function go(url) { location.href = url; }
+      document.getElementById("gobar").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var u = normalizeUrl(document.getElementById("addr").value);
+        if (!u) { document.getElementById("addr").focus(); return; }
+        go(u);
+      });
+      document.querySelectorAll(".gosite").forEach(function (b) {
+        b.addEventListener("click", function () { go(b.getAttribute("data-url")); });
+      });
+    })();
+  </script>
 
-    function normalizeUrl(raw) {
-      raw = String(raw || "").trim();
-      if (!raw) return null;
-      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
-      return /^https?:\/\//i.test(raw) ? raw : null;
-    }
-    function openCustom(u) {
-      idx = -1;
-      renderTabs();
-      openout.href = u;
-      blockedOpen.href = u;
-      hinturl.textContent = u;
-      addr.value = u;
-      blocked.style.display = "none";
-      framewrap.style.display = "";
-      hintbar.style.opacity = "1";
-      frame.src = u;
-      document.title = u + " · 刘彦希弄的";
-    }
-    addrbar.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var u = normalizeUrl(addr.value);
-      if (!u) { addr.focus(); return; }
-      openCustom(u);
-    });
-
-    // 某些站即使响应头放行，也会用脚本把自己跳出 iframe；检测到就提示新窗口
-    var jumped = false;
-    window.addEventListener("blur", function () { jumped = true; });
-    load();
-  })();
-</script>
-
-<script src="../chat/mqtt.min.js"></script>
-<script src="../chat/chat.js"></script>
+  <script src="../chat/mqtt.min.js"></script>
+  <script src="../chat/chat.js"></script>
 </body>
 </html>
