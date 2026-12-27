@@ -22,19 +22,57 @@
     font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
     color: var(--ink);
     background:
-      radial-gradient(900px 520px at 8% -12%, rgba(110, 214, 255, .2), transparent 62%),
-      radial-gradient(900px 560px at 96% 112%, rgba(255, 184, 77, .16), transparent 62%),
-      radial-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px) 0 0 / 26px 26px,
-      var(--bg);
+      radial-gradient(1100px 620px at 12% -8%, rgba(110, 214, 255, .22), transparent 60%),
+      radial-gradient(1000px 700px at 88% -4%, rgba(129, 140, 248, .20), transparent 58%),
+      radial-gradient(1300px 820px at 50% 120%, rgba(255, 184, 77, .15), transparent 62%),
+      radial-gradient(760px 460px at 26% 42%, rgba(110, 214, 255, .07), transparent 66%),
+      radial-gradient(rgba(255, 255, 255, .08) 1px, transparent 1.5px) 0 0 / 26px 26px,
+      radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1.5px) 13px 13px / 38px 38px,
+      linear-gradient(180deg, #0b1126 0%, var(--bg) 46%, #05070f 100%);
     background-attachment: fixed;
+    position: relative;
     display: flex; justify-content: center;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+  }
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .5;
+    will-change: transform;
+  }
+  body::before {
+    width: 46vw; height: 46vw;
+    left: -12vw; top: -14vw;
+    background: radial-gradient(circle, rgba(110, 214, 255, .30), transparent 68%);
+    animation: lc-drift-a 26s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 52vw; height: 52vw;
+    right: -16vw; bottom: -18vw;
+    background: radial-gradient(circle, rgba(129, 140, 248, .28), transparent 68%);
+    animation: lc-drift-b 34s ease-in-out infinite alternate;
+  }
+  @keyframes lc-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(9vw, 7vh, 0) scale(1.14); }
+  }
+  @keyframes lc-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-10vw, -8vh, 0) scale(1.18); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, body::after { animation: none; }
   }
   a { color: inherit; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 8px; }
 
   .stage {
+    position: relative; z-index: 1;
     width: min(1360px, 100%);
     min-height: 100vh;
     padding: 24px 30px 14px;
@@ -255,51 +293,6 @@
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 
-  /* 首次打开引导 */
-  .intro {
-    position: fixed; inset: 0; z-index: 20000;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px;
-    background: rgba(5, 8, 16, .86);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  .intro[hidden] { display: none; }
-  .intro-card {
-    width: min(460px, 100%);
-    background: linear-gradient(160deg, #111a2e, #0a101f);
-    border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 22px;
-    padding: 30px 26px 26px;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, .55);
-    text-align: center;
-  }
-  .intro-brand {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 12.5px; font-weight: 700; letter-spacing: 1px;
-    color: var(--amber);
-  }
-  .intro-brand::before { content: ""; width: 7px; height: 7px; border-radius: 3px; background: linear-gradient(135deg, var(--sky), var(--amber)); }
-  .intro-card h2 {
-    margin: 10px 0 18px;
-    font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--ink);
-  }
-  .intro-opt {
-    display: block; width: 100%;
-    margin: 0 0 11px; padding: 14px 18px;
-    border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .04);
-    color: #e6ecf8; font-size: 15.5px; font-weight: 700; letter-spacing: .5px;
-    font-family: inherit; cursor: pointer; text-align: left;
-    transition: border-color .18s ease, background .18s ease, transform .18s ease;
-  }
-  .intro-opt:hover {
-    border-color: var(--amber);
-    background: rgba(255, 184, 77, .1);
-    transform: translateY(-1px);
-  }
-  .intro-opt:last-child { margin-bottom: 0; }
-  .intro-hint { margin-top: 16px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -425,43 +418,7 @@
     </footer>
   </main>
 
-  <div id="lc-intro" class="intro" hidden>
-    <div class="intro-card">
-      <span class="intro-brand">刘彦希弄的</span>
-      <h2>你想干什么？</h2>
-      <button type="button" class="intro-opt" data-go="school">1. 我们班大屏幕上的东西</button>
-      <button type="button" class="intro-opt" data-go="game">2. 5点玩马海谦</button>
-      <button type="button" class="intro-opt" data-go="chat">3. 信息课远程玩游戏聊天</button>
-      <div class="intro-hint">选第三个会进聊天，需要填一下名字。</div>
-    </div>
-  </div>
-
 <script src="chat/mqtt.min.js"></script>
 <script src="chat/chat.js"></script>
-<script>
-(function () {
-  var KEY = "l54088.intro";
-  var seen;
-  try { seen = localStorage.getItem(KEY); } catch (e) { seen = "1"; }
-  if (seen) return;
-  var intro = document.getElementById("lc-intro");
-  if (!intro) return;
-  intro.hidden = false;
-  function done(go) {
-    try { localStorage.setItem(KEY, "1"); } catch (e) {}
-    intro.hidden = true;
-    if (go === "school") {
-      location.href = "xuexiao/index.html";
-    } else if (go === "chat") {
-      var btn = document.getElementById("lc-launcher");
-      if (btn) btn.click();
-    }
-  }
-  intro.addEventListener("click", function (e) {
-    var b = e.target.closest(".intro-opt");
-    if (b) done(b.getAttribute("data-go"));
-  });
-})();
-</script>
 </body>
 </html>
