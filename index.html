@@ -72,7 +72,7 @@
   a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 8px; }
 
   .stage {
-    position: relative; z-index: 1;
+    position: relative; z-index: 2;
     width: min(1360px, 100%);
     min-height: 100vh;
     padding: 24px 30px 14px;
@@ -96,6 +96,61 @@
     flex: none;
   }
   .tagline { font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+
+  .set-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px; font-size: 13.5px; font-weight: 600;
+    color: #e6f0fb; background: rgba(255,255,255,.06);
+    border: 1px solid var(--line); border-radius: 999px;
+    cursor: pointer; line-height: 1;
+    transition: background .16s, border-color .16s, transform .16s;
+  }
+  .set-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(56,189,248,.5); transform: translateY(-1px); }
+  .set-btn svg { width: 15px; height: 15px; }
+
+  .bg-photo {
+    position: fixed; inset: 0; z-index: 1;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity .5s ease;
+    pointer-events: none;
+  }
+  .bg-photo.on { opacity: 1; }
+  .bg-photo::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(5,9,18,.28), rgba(5,9,18,.55));
+  }
+
+  .set-panel { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .set-panel[hidden] { display: none; }
+  .set-backdrop { position: absolute; inset: 0; background: rgba(3,6,14,.72); backdrop-filter: blur(3px); }
+  .set-box {
+    position: relative; width: min(560px, 100%);
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 20px; max-height: 82vh; overflow: auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  }
+  .set-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .set-head span { font-size: 16px; font-weight: 700; }
+  .set-close {
+    width: 32px; height: 32px; border: none; border-radius: 50%;
+    background: rgba(255,255,255,.08); color: #cbd4e8;
+    font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .set-close:hover { background: rgba(255,255,255,.16); color: #fff; }
+  .set-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .set-item {
+    cursor: pointer; border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; background: #0a0e1a;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .set-item:hover { border-color: rgba(56,189,248,.5); }
+  .set-item.on { border-color: var(--sky); box-shadow: 0 0 0 2px rgba(56,189,248,.35); }
+  .set-item .thumb { height: 84px; background-size: cover; background-position: center; }
+  .set-item .thumb.default {
+    background: radial-gradient(300px 180px at 30% 20%, rgba(110,214,255,.25), transparent 60%),
+                radial-gradient(300px 200px at 75% 85%, rgba(255,184,77,.16), transparent 60%), #080c18;
+  }
+  .set-item .lb { padding: 8px 10px; font-size: 12.5px; color: #cbd4e8; text-align: center; }
 
   /* 最显眼：学校文件夹 */
   .school-hero {
@@ -296,12 +351,17 @@
 </style>
 </head>
 <body>
+  <div class="bg-photo" id="bgPhoto" aria-hidden="true"></div>
   <main class="stage">
     <header class="top">
       <div class="brand">
         <h1>刘彦希弄的</h1>
         <span class="tagline">资料、作品，还有和同学聊天的地方</span>
       </div>
+      <button class="set-btn" id="setBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        设置
+      </button>
     </header>
 
     <a class="school-hero" href="xuexiao/index.html">
@@ -417,6 +477,81 @@
       <span>由 GitHub Pages 托管</span>
     </footer>
   </main>
+
+  <div class="set-panel" id="setPanel" hidden>
+    <div class="set-backdrop" id="setBackdrop"></div>
+    <div class="set-box" role="dialog" aria-modal="true" aria-label="更换背景">
+      <div class="set-head">
+        <span>更换背景</span>
+        <button class="set-close" id="setClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="set-grid" id="setGrid"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var KEY = "l54088.bg";
+  var BGS = [
+    { name: "默认星云", src: "" },
+    { name: "蓝绿风景", src: "bg/bg1.jpg" },
+    { name: "绿野森林", src: "bg/bg2.jpg" },
+    { name: "幻想森林", src: "bg/bg3.jpg" },
+    { name: "远行风景", src: "bg/bg4.jpg" },
+    { name: "日式小屋", src: "bg/bg5.jpg" },
+    { name: "夏日田野", src: "bg/bg6.jpg" },
+    { name: "卡通街道", src: "bg/bg7.jpg" }
+  ];
+  var photo = document.getElementById("bgPhoto");
+  var grid = document.getElementById("setGrid");
+  var panel = document.getElementById("setPanel");
+  var saved = "";
+  try { saved = localStorage.getItem(KEY) || ""; } catch (e) {}
+
+  function apply(src) {
+    if (src) {
+      photo.style.backgroundImage = "url(" + src + ")";
+      photo.classList.add("on");
+    } else {
+      photo.classList.remove("on");
+      photo.style.backgroundImage = "";
+    }
+    try { localStorage.setItem(KEY, src); } catch (e) {}
+  }
+
+  function renderGrid() {
+    grid.innerHTML = "";
+    BGS.forEach(function (b) {
+      var item = document.createElement("div");
+      item.className = "set-item" + (b.src === saved ? " on" : "");
+      var thumb = document.createElement("div");
+      thumb.className = "thumb" + (b.src ? "" : " default");
+      if (b.src) thumb.style.backgroundImage = "url(" + b.src + ")";
+      var lb = document.createElement("div");
+      lb.className = "lb";
+      lb.textContent = b.name;
+      item.appendChild(thumb);
+      item.appendChild(lb);
+      item.addEventListener("click", function () {
+        saved = b.src;
+        apply(b.src);
+        renderGrid();
+      });
+      grid.appendChild(item);
+    });
+  }
+
+  document.getElementById("setBtn").addEventListener("click", function () {
+    panel.hidden = false;
+    renderGrid();
+  });
+  document.getElementById("setClose").addEventListener("click", function () { panel.hidden = true; });
+  document.getElementById("setBackdrop").addEventListener("click", function () { panel.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) panel.hidden = true; });
+
+  apply(saved);
+})();
+</script>
 
 <script src="chat/mqtt.min.js"></script>
 <script src="chat/chat.js"></script>
