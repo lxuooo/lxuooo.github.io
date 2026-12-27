@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var BROKER = "wss://broker.emqx.io:8084/mqtt";
+  var BROKER = "wss://test.mosquitto.org:8081";
   var PREFIX = "liu54088/chat/v1";
   var SESSION_KEY = "l54088.session";
   var CACHE_KEY = "l54088.users.cache";
@@ -254,6 +254,8 @@
   function groupMsgTopic() { return PREFIX + "/group/+/msg"; }
   function groupMetaPub(gid) { return PREFIX + "/group/" + gid + "/meta"; }
   function groupMsgPub(gid) { return PREFIX + "/group/" + gid + "/msg"; }
+  function rosterTopic() { return PREFIX + "/roster/+"; }
+  function friendTopic() { return PREFIX + "/friend/+"; }
 
   function setStatus() {
     var el = $("lc-status");
@@ -263,8 +265,16 @@
   }
   function subscribeTopics() {
     if (!client || !connected || !session) return;
-    var topics = [dmTopicIn(), groupMetaTopic(), groupMsgTopic()];
+    var topics = [dmTopicIn(), groupMetaTopic(), groupMsgTopic(), rosterTopic(), friendTopic()];
     client.subscribe(topics, { qos: 0 }, function () {});
+  }
+  function publishProfile() {
+    if (!session) return;
+    pub(PREFIX + "/roster/" + session.u, { u: session.u, r: session.r, ts: now() }, { retain: true, qos: 1 });
+  }
+  function publishFriends() {
+    if (!session || !data) return;
+    pub(PREFIX + "/friend/" + session.u, { u: session.u, friends: data.friends, ts: now() }, { retain: true, qos: 1 });
   }
   function connectMqtt() {
     if (!window.mqtt) { toast("聊天组件加载失败"); return; }
@@ -275,6 +285,7 @@
     });
     client.on("connect", function () {
       connected = true; setStatus(); subscribeTopics();
+      publishProfile();
     });
     client.on("reconnect", function () { connected = false; setStatus(); });
     client.on("close", function () { connected = false; setStatus(); });
@@ -321,7 +332,7 @@
           '<div id="lc-auth-msg" class="lc-auth-msg"></div>' +
           '<button type="submit" id="lc-auth-submit">进入</button>' +
         "</form>" +
-        '<div class="lc-auth-note">填了姓名就能和同学聊天、加好友。名字留在本机，换电脑要重新填。</div>' +
+        '<div class="lc-auth-note">填了姓名就能和同学聊天、加好友，换电脑也能看到名单和好友。</div>' +
       "</div>";
     $("lc-auth-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -370,6 +381,7 @@
     if (tabs) tabs.style.display = "";
     buildUserbar();
     subscribeTopics();
+    if (connected) publishProfile();
     renderAll();
   }
   function logout() {
@@ -650,6 +662,7 @@
     data.friends.push(u);
     data.sent = data.sent.filter(function (s) { return s.u !== u; });
     saveData();
+    publishFriends();
     pub(PREFIX + "/dm/" + u + "/" + session.u, {
       type: "friend_request", from: { u: session.u, r: session.r }, ts: now()
     });
@@ -660,6 +673,7 @@
     if (data.friends.indexOf(u) < 0) data.friends.push(u);
     data.incoming = data.incoming.filter(function (it) { return it.u !== u; });
     saveData();
+    publishFriends();
     pub(PREFIX + "/dm/" + u + "/" + session.u, {
       type: "friend_accept", from: { u: session.u, r: session.r }, ts: now()
     });
@@ -824,6 +838,32 @@
         updateBadges();
         if (state.panelOpen && state.tab === "chats" && !state.activeConv) renderBody();
       }
+    }
+
+    var ru = topic.slice(PREFIX.length + 1);
+    if (ru.indexOf("roster/") === 0) {
+      var rname = ru.slice(7);
+      if (rname && rname !== session.u) {
+        users[rname] = { r: msg.r || rname, ts: msg.ts || now() };
+        saveCache();
+        updateBadges();
+        if (state.panelOpen && state.tab === "friends") renderBody();
+      }
+      return;
+    }
+    if (ru.indexOf("friend/") === 0) {
+      var fname = ru.slice(7);
+      var farr = msg.friends;
+      if (fname === session.u && Object.prototype.toString.call(farr) === "[object Array]") {
+        farr.forEach(function (x) { if (x && x !== session.u && data.friends.indexOf(x) < 0) data.friends.push(x); });
+        saveData();
+      } else if (fname && fname !== session.u && farr && farr.indexOf(session.u) >= 0) {
+        if (data.friends.indexOf(fname) < 0) data.friends.push(fname);
+        saveData();
+      }
+      updateBadges();
+      if (state.panelOpen && (state.tab === "friends" || state.tab === "groups")) renderBody();
+      return;
     }
   }
 
