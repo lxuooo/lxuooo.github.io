@@ -505,8 +505,12 @@
   var photo = document.getElementById("bgPhoto");
   var grid = document.getElementById("setGrid");
   var panel = document.getElementById("setPanel");
-  var saved = "";
-  try { saved = localStorage.getItem(KEY) || ""; } catch (e) {}
+  var DEFAULT_BG = "bg/bg4.jpg";
+  var saved = DEFAULT_BG;
+  try {
+    var v = localStorage.getItem(KEY);
+    saved = (v === null) ? DEFAULT_BG : v;
+  } catch (e) {}
 
   function apply(src) {
     if (src) {
