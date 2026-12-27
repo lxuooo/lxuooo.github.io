@@ -37,6 +37,16 @@
     var sameDay = new Date().toDateString() === d.toDateString();
     return sameDay ? p(d.getHours()) + ":" + p(d.getMinutes()) : (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+  function avatarHue(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return h;
+  }
+  function avatarStyle(name) {
+    if (name === "群") return "background:linear-gradient(135deg,#34d399,#059669);color:#eafff6";
+    var h = avatarHue(name);
+    return "background:linear-gradient(135deg,hsl(" + h + ",72%,58%),hsl(" + ((h + 42) % 360) + ",72%,44%));color:#fff";
+  }
   function toast(text) {
     var t = $("lc-toast");
     if (!t) {
@@ -523,7 +533,7 @@
       var preview = last ? ((last.from === session.u ? "我：" : (isGroup ? (last.r || "") + "：" : "")) + last.text) : "还没有消息，打个招呼吧";
       var un = state.unread[key] || 0;
       return '<div class="lc-row" data-action="open-conv" data-conv="' + esc(key) + '">' +
-        '<span class="lc-avatar' + (isGroup ? " grp" : "") + '">' + esc(avatar) + "</span>" +
+        '<span class="lc-avatar' + (isGroup ? " grp" : "") + '" style="' + avatarStyle(isGroup ? "群" : name) + '">' + esc(avatar) + "</span>" +
         '<span class="lc-main"><div class="lc-name">' + esc(name) + '</div><div class="lc-preview">' + esc(preview) + "</div></span>" +
         '<span class="lc-right">' + (last ? fmtTime(last.ts) : "") +
           (un ? '<br><span class="lc-unread">' + (un > 99 ? "99+" : un) + "</span>" : "") + "</span>" +
@@ -572,7 +582,7 @@
   function renderFriends(body) {
     var incoming = data.incoming.map(function (it) {
       return '<div class="lc-row" style="cursor:default">' +
-        '<span class="lc-avatar">' + esc((users[it.u] && users[it.u].r || it.r || "?").charAt(0)) + "</span>" +
+        '<span class="lc-avatar" style="' + avatarStyle(displayName(it.u, it.r)) + '">' + esc((users[it.u] && users[it.u].r || it.r || "?").charAt(0)) + "</span>" +
         '<span class="lc-main"><div class="lc-name">' + esc(displayName(it.u, it.r)) + ' <span style="font-weight:400;color:#8a95a3">@' + esc(it.u) + "</span></div>" +
         '<div class="lc-preview">请求加你为好友</div></span>' +
         '<button type="button" class="lc-btn small" data-action="accept-friend" data-u="' + esc(it.u) + '">接受</button></div>';
@@ -580,7 +590,7 @@
     var friends = data.friends.map(function (u) {
       var nm = displayName(u, u);
       return '<div class="lc-row" style="cursor:default">' +
-        '<span class="lc-avatar">' + esc(nm.charAt(0)) + "</span>" +
+        '<span class="lc-avatar" style="' + avatarStyle(u) + '">' + esc(nm.charAt(0)) + "</span>" +
         '<span class="lc-main"><div class="lc-name">' + esc(nm) + ' <span style="font-weight:400;color:#8a95a3">@' + esc(u) + "</span></div></span>" +
         '<button type="button" class="lc-btn small ghost" data-action="open-conv" data-conv="dm:' + esc(u) + '">发消息</button></div>';
     }).join("");
@@ -588,7 +598,7 @@
     var roster = others.map(function (u) {
       var nm = displayName(u, u);
       return '<div class="lc-row" style="cursor:default">' +
-        '<span class="lc-avatar">' + esc(nm.charAt(0)) + "</span>" +
+        '<span class="lc-avatar" style="' + avatarStyle(u) + '">' + esc(nm.charAt(0)) + "</span>" +
         '<span class="lc-main"><div class="lc-name">' + esc(nm) + ' <span style="font-weight:400;color:#8a95a3">@' + esc(u) + "</span></div></span>" +
         '<button type="button" class="lc-btn small" data-action="add-friend-roster" data-u="' + esc(u) + '">加好友</button></div>';
     }).join("");
@@ -608,7 +618,7 @@
       var g = data.groups[gid];
       var names = (g.members || []).map(function (u) { return u === session.u ? session.r : displayName(u, u); }).join("、");
       return '<div class="lc-row" style="cursor:default">' +
-        '<span class="lc-avatar grp">群</span>' +
+        '<span class="lc-avatar grp" style="' + avatarStyle("群") + '">群</span>' +
         '<span class="lc-main"><div class="lc-name">' + esc(g.name || "群聊") + "</div>" +
         '<div class="lc-preview">' + esc(names || "") + "</div></span>" +
         '<button type="button" class="lc-btn small ghost" data-action="open-conv" data-conv="group:' + esc(gid) + '">进入</button></div>';
