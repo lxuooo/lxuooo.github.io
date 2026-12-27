@@ -1,35 +1,9 @@
-/* 刘彦希弄的 · 登录与聊天 */
-#lc-auth {
-  position: fixed; inset: 0; z-index: 10000;
-  background-color: #080c18;
-  background-image:
-    radial-gradient(900px 520px at 8% -12%, rgba(110, 214, 255, .2), transparent 62%),
-    radial-gradient(900px 560px at 96% 112%, rgba(255, 184, 77, .16), transparent 62%);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
-  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-}
-.lc-auth-card {
-  position: relative;
-  width: 100%; max-width: 400px; background: #111a2e;
-  border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px;
-  padding: 30px 28px 22px; color: #f4f7ff;
-  box-shadow: 0 26px 70px rgba(0, 0, 0, .55);
-  overflow: hidden;
-}
-.lc-auth-card::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
-  background: linear-gradient(90deg, #6ed6ff, #ffb84d);
-}
+/* 刘彦希弄的 · 登录与聊天（登录在聊天面板内） */
+.lc-auth-inline { padding: 8px 4px 4px; color: #f4f7ff; }
 .lc-auth-brand {
-  font-size: 15px; color: #6ed6ff; letter-spacing: 2px; margin-bottom: 6px; font-weight: 700;
+  font-size: 13px; color: #6ed6ff; letter-spacing: 2px; margin-bottom: 4px; font-weight: 700;
 }
-.lc-auth-card h2 { font-size: 24px; margin-bottom: 18px; color: #f4f7ff; }
-.lc-auth-tabs { display: flex; background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
-.lc-auth-tabs button {
-  flex: 1; padding: 9px 0; border: 0; border-radius: 8px; background: transparent;
-  color: #9aa7c1; font-size: 14px; cursor: pointer; font-family: inherit;
-}
-.lc-auth-tabs button.on { background: rgba(110, 214, 255, .16); color: #6ed6ff; font-weight: 700; }
+.lc-auth-inline h2 { font-size: 20px; margin-bottom: 14px; color: #f4f7ff; }
 #lc-auth-form label { display: block; font-size: 12.5px; color: #9aa7c1; margin-bottom: 12px; }
 #lc-auth-form input {
   width: 100%; margin-top: 6px; height: 40px; border-radius: 9px;

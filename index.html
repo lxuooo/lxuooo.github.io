@@ -254,6 +254,52 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
+
+  /* 首次打开引导 */
+  .intro {
+    position: fixed; inset: 0; z-index: 20000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(5, 8, 16, .86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .intro[hidden] { display: none; }
+  .intro-card {
+    width: min(460px, 100%);
+    background: linear-gradient(160deg, #111a2e, #0a101f);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 22px;
+    padding: 30px 26px 26px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .55);
+    text-align: center;
+  }
+  .intro-brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 1px;
+    color: var(--amber);
+  }
+  .intro-brand::before { content: ""; width: 7px; height: 7px; border-radius: 3px; background: linear-gradient(135deg, var(--sky), var(--amber)); }
+  .intro-card h2 {
+    margin: 10px 0 18px;
+    font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--ink);
+  }
+  .intro-opt {
+    display: block; width: 100%;
+    margin: 0 0 11px; padding: 14px 18px;
+    border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .04);
+    color: #e6ecf8; font-size: 15.5px; font-weight: 700; letter-spacing: .5px;
+    font-family: inherit; cursor: pointer; text-align: left;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .intro-opt:hover {
+    border-color: var(--amber);
+    background: rgba(255, 184, 77, .1);
+    transform: translateY(-1px);
+  }
+  .intro-opt:last-child { margin-bottom: 0; }
+  .intro-hint { margin-top: 16px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -379,7 +425,43 @@
     </footer>
   </main>
 
+  <div id="lc-intro" class="intro" hidden>
+    <div class="intro-card">
+      <span class="intro-brand">刘彦希弄的</span>
+      <h2>你想干什么？</h2>
+      <button type="button" class="intro-opt" data-go="school">1. 我们班大屏幕上的东西</button>
+      <button type="button" class="intro-opt" data-go="game">2. 5点玩马海谦</button>
+      <button type="button" class="intro-opt" data-go="chat">3. 信息课远程玩游戏聊天</button>
+      <div class="intro-hint">选第三个会进聊天，需要填一下名字。</div>
+    </div>
+  </div>
+
 <script src="chat/mqtt.min.js"></script>
 <script src="chat/chat.js"></script>
+<script>
+(function () {
+  var KEY = "l54088.intro";
+  var seen;
+  try { seen = localStorage.getItem(KEY); } catch (e) { seen = "1"; }
+  if (seen) return;
+  var intro = document.getElementById("lc-intro");
+  if (!intro) return;
+  intro.hidden = false;
+  function done(go) {
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    intro.hidden = true;
+    if (go === "school") {
+      location.href = "xuexiao/index.html";
+    } else if (go === "chat") {
+      var btn = document.getElementById("lc-launcher");
+      if (btn) btn.click();
+    }
+  }
+  intro.addEventListener("click", function (e) {
+    var b = e.target.closest(".intro-opt");
+    if (b) done(b.getAttribute("data-go"));
+  });
+})();
+</script>
 </body>
 </html>

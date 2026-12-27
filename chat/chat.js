@@ -4,7 +4,6 @@
 
   var BROKER = "wss://broker.emqx.io:8084/mqtt";
   var PREFIX = "liu54088/chat/v1";
-  var REGISTRY_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a2ad4503847135";
   var SESSION_KEY = "l54088.session";
   var CACHE_KEY = "l54088.users.cache";
 
@@ -130,11 +129,8 @@
     if (state.panelOpen) renderBody();
   }
   function loadRegistry() {
-    return fetch(REGISTRY_URL, { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function (obj) {
-      setRegistry(obj && obj.data);
+    return Promise.resolve().then(function () {
+      setRegistry(registry);
       return registry;
     });
   }
@@ -145,13 +141,9 @@
     });
   }
   function saveRegistry() {
-    return fetch(REGISTRY_URL, {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "liu54088-users", data: registry })
-    }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
+    return Promise.resolve().then(function () {
       saveCache();
-      return r.json();
+      return registry;
     });
   }
   function mergeRegistryIntoData() {
@@ -315,37 +307,22 @@
   }
 
   /* ---------- 登录 / 注册 ---------- */
-  function buildAuth() {
-    var wrap = document.createElement("div");
-    wrap.id = "lc-auth";
-    wrap.innerHTML =
-      '<div class="lc-auth-card">' +
+  function renderAuthBody(body) {
+    if (!body) body = $("lc-body");
+    if (!body) return;
+    var tabs = $("lc-tabs");
+    if (tabs) tabs.style.display = "none";
+    body.innerHTML =
+      '<div class="lc-auth-inline">' +
         '<div class="lc-auth-brand">刘彦希弄的</div>' +
-        "<h2>登录 / 注册</h2>" +
-        '<div class="lc-auth-tabs">' +
-          '<button type="button" data-authtab="login" class="on">登录</button>' +
-          '<button type="button" data-authtab="register">注册</button>' +
-        "</div>" +
+        "<h2>输入你的姓名</h2>" +
         '<form id="lc-auth-form" autocomplete="off">' +
-          '<label>账号名（登录用）<input id="lc-u" maxlength="16" placeholder="2-16 位字母/数字/下划线/中文"></label>' +
-          '<label id="lc-r-wrap" style="display:none">真名<input id="lc-r" maxlength="20" placeholder="填写你的真名"></label>' +
-          '<label>密码<input id="lc-p" type="password" maxlength="40" placeholder="至少 4 位"></label>' +
+          '<label>姓名<input id="lc-u" maxlength="16" placeholder="填你的名字，如：刘彦希"></label>' +
           '<div id="lc-auth-msg" class="lc-auth-msg"></div>' +
-          '<button type="submit" id="lc-auth-submit">登录</button>' +
+          '<button type="submit" id="lc-auth-submit">进入</button>' +
         "</form>" +
-        '<div class="lc-auth-note">注册只需填账号名、密码和真名。账号、好友、群和最近聊天记录会在不同电脑间同步，换一台电脑用同一账号密码登录即可；请勿放敏感隐私。</div>' +
+        '<div class="lc-auth-note">填了姓名就能和同学聊天、加好友。名字留在本机，换电脑要重新填。</div>' +
       "</div>";
-    document.body.appendChild(wrap);
-
-    wrap.querySelectorAll("[data-authtab]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        state.authMode = b.getAttribute("data-authtab");
-        wrap.querySelectorAll("[data-authtab]").forEach(function (x) { x.classList.toggle("on", x === b); });
-        $("lc-r-wrap").style.display = state.authMode === "register" ? "block" : "none";
-        $("lc-auth-submit").textContent = state.authMode === "register" ? "注册并登录" : "登录";
-        authMsg("");
-      });
-    });
     $("lc-auth-form").addEventListener("submit", function (e) {
       e.preventDefault();
       submitAuth();
@@ -358,47 +335,22 @@
     m.className = "lc-auth-msg" + (ok ? " ok" : "");
   }
   function submitAuth() {
-    var mode = state.authMode;
-    var u = ($("lc-u").value || "").trim();
-    var p = $("lc-p").value || "";
-    var r = (($("lc-r").value || "").trim());
+    var name = ($("lc-u").value || "").trim();
     var btn = $("lc-auth-submit");
-    if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,16}$/.test(u)) { authMsg("账号名要 2-16 位，只能用字母、数字、下划线或中文"); return; }
-    if (p.length < 4) { authMsg("密码至少 4 位"); return; }
+    if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{1,16}$/.test(name)) {
+      authMsg("姓名要用中文、字母或数字，最多 16 个字");
+      return;
+    }
     btn.disabled = true;
     authMsg("");
-
     ensureRegistry().then(function () {
-      if (mode === "register") {
-        if (!r) { throw new Error("请填写真名"); }
-        if (r.length > 20) { throw new Error("真名太长"); }
-        return refreshRegistry().catch(function () {
-          throw new Error("连不上账号服务器，请检查网络后再试");
-        }).then(function () {
-          if (registry.users[u]) throw new Error("这个账号名已经被注册了，换一个吧");
-          var salt = randSalt();
-          return hashPw(p, salt).then(function (hash) {
-            registry.users[u] = { r: r, salt: salt, hash: hash, ts: now() };
-            registry.friends[u] = registry.friends[u] || [];
-            users = registry.users;
-            return saveRegistry().then(function () {
-              return { u: u, r: r };
-            }).catch(function () {
-              delete registry.users[u]; delete registry.friends[u]; users = registry.users;
-              throw new Error("注册失败，请检查网络后再试");
-            });
-          });
-        });
-      } else {
-        var rec = users[u];
-        if (!rec) {
-          throw new Error(registryError ? "连不上账号服务器，请检查网络后再试" : "没有找到这个账号，请先注册");
-        }
-        return hashPw(p, rec.salt).then(function (hash) {
-          if (hash !== rec.hash) throw new Error("密码不正确");
-          return { u: u, r: rec.r };
-        });
+      if (!users[name]) {
+        users[name] = { r: name, ts: now() };
+        registry.users = users;
+        if (!registry.friends[name]) registry.friends[name] = [];
+        return saveRegistry().then(function () { return { u: name, r: name }; });
       }
+      return { u: name, r: users[name].r || name };
     }).then(function (s) {
       startSession(s.u, s.r);
     }).catch(function (err) {
@@ -414,9 +366,9 @@
     data = loadData(u);
     state.unread = {};
     mergeRegistryIntoData();
-    var auth = $("lc-auth");
-    if (auth) auth.remove();
-    buildUserUi();
+    var tabs = $("lc-tabs");
+    if (tabs) tabs.style.display = "";
+    buildUserbar();
     subscribeTopics();
     renderAll();
   }
@@ -424,8 +376,8 @@
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     location.reload();
   }
-  function buildUserUi() {
-    if ($("lc-userbar")) return;
+  function buildUserbar() {
+    if ($("lc-userbar") || !session) return;
     var bar = document.createElement("div");
     bar.id = "lc-userbar";
     bar.className = "lc-userbar";
@@ -433,7 +385,9 @@
       '<button type="button" id="lc-logout">退出</button>';
     document.body.appendChild(bar);
     $("lc-logout").addEventListener("click", logout);
-
+  }
+  function buildUserUi() {
+    if ($("lc-panel")) return;
     var dock = document.body.getAttribute("data-chat-dock") === "1";
     if (!dock) {
       var btn = document.createElement("button");
@@ -444,7 +398,7 @@
       btn.addEventListener("click", function () {
         state.panelOpen = !state.panelOpen;
         $("lc-panel").classList.toggle("lc-hidden", !state.panelOpen);
-        if (state.panelOpen) { renderBody(); }
+        if (state.panelOpen) { if (session) renderBody(); else renderAuthBody($("lc-body")); }
       });
     }
 
@@ -455,7 +409,7 @@
     panel.innerHTML =
       '<div class="lc-head"><span class="lc-title">聊天</span><span id="lc-status" class="lc-status off">连接中…</span>' +
       '<button type="button" id="lc-close" title="关闭">×</button></div>' +
-      '<div class="lc-tabs">' +
+      '<div class="lc-tabs" id="lc-tabs">' +
         '<button type="button" data-tab="chats" class="on">消息</button>' +
         '<button type="button" data-tab="friends">好友<span id="lc-freq-badge" class="lc-dot" style="display:none">0</span></button>' +
         '<button type="button" data-tab="groups">群聊</button>' +
@@ -468,6 +422,7 @@
     });
     panel.querySelectorAll("[data-tab]").forEach(function (b) {
       b.addEventListener("click", function () {
+        if (!session) return;
         state.tab = b.getAttribute("data-tab");
         state.activeConv = null;
         panel.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("on", x === b); });
@@ -617,15 +572,20 @@
         '<span class="lc-main"><div class="lc-name">' + esc(nm) + ' <span style="font-weight:400;color:#8a95a3">@' + esc(u) + "</span></div></span>" +
         '<button type="button" class="lc-btn small ghost" data-action="open-conv" data-conv="dm:' + esc(u) + '">发消息</button></div>';
     }).join("");
-    var sent = data.sent.map(function (s) { return "@" + esc(s.u); }).join("、");
+    var others = Object.keys(users).filter(function (u) { return u !== session.u && data.friends.indexOf(u) < 0; });
+    var roster = others.map(function (u) {
+      var nm = displayName(u, u);
+      return '<div class="lc-row" style="cursor:default">' +
+        '<span class="lc-avatar">' + esc(nm.charAt(0)) + "</span>" +
+        '<span class="lc-main"><div class="lc-name">' + esc(nm) + ' <span style="font-weight:400;color:#8a95a3">@' + esc(u) + "</span></div></span>" +
+        '<button type="button" class="lc-btn small" data-action="add-friend-roster" data-u="' + esc(u) + '">加好友</button></div>';
+    }).join("");
     body.innerHTML =
-      '<div class="lc-sec">添加好友</div>' +
-      '<div class="lc-formline"><input id="lc-friend-name" maxlength="16" placeholder="输入对方的账号名">' +
-      '<button type="button" class="lc-btn" data-action="add-friend">添加</button></div>' +
-      (sent ? '<div class="lc-empty" style="padding:4px 4px 10px;text-align:left">已发送请求，等待对方接受：' + sent + "</div>" : "") +
+      '<div class="lc-sec">已注册（' + Object.keys(users).length + ' 人）</div>' +
+      (roster || '<div class="lc-empty">暂时没有其他同学。同学在别的电脑上填了名字后，这里就会出现，点“加好友”即可。</div>') +
       (incoming ? '<div class="lc-sec">好友请求</div>' + incoming : "") +
       '<div class="lc-sec">我的好友（' + data.friends.length + '）</div>' +
-      (friends || '<div class="lc-empty">还没有好友，输入上面的账号名加一个吧。</div>');
+      (friends || '<div class="lc-empty">还没有好友，在名单上点“加好友”吧。</div>');
   }
   function renderGroups(body) {
     var checks = data.friends.map(function (u) {
@@ -662,8 +622,8 @@
       state.activeConv = null; renderBody();
     } else if (a === "send") {
       sendFromInput();
-    } else if (a === "add-friend") {
-      addFriend();
+    } else if (a === "add-friend-roster") {
+      addFriendByName(t.getAttribute("data-u"));
     } else if (a === "accept-friend") {
       acceptFriend(t.getAttribute("data-u"));
     } else if (a === "create-group") {
@@ -683,27 +643,18 @@
     updateBadges();
     renderBody();
   }
-  function addFriend() {
-    var inp = $("lc-friend-name");
-    var u = (inp && inp.value || "").trim();
-    if (!u) { toast("请输入账号名"); return; }
-    if (u === session.u) { toast("不能添加自己"); return; }
+  function addFriendByName(u) {
+    if (!u) return;
+    if (u === session.u) { toast("不能加自己"); return; }
     if (data.friends.indexOf(u) >= 0) { toast("已经是好友了"); return; }
-    if (data.sent.some(function (s) { return s.u === u; })) { toast("已经发过请求了，等对方接受"); return; }
-    ensureRegistry().then(function () {
-      if (!users[u]) {
-        toast(registryError ? "连不上账号服务器，请检查网络后再试" : "没有找到账号：" + u);
-        return;
-      }
-      if (pub(PREFIX + "/dm/" + u + "/" + session.u, {
-        type: "friend_request", from: { u: session.u, r: session.r }, ts: now()
-      })) {
-        data.sent.push({ u: u, ts: now() });
-        saveData();
-        toast("好友请求已发送");
-        renderBody();
-      }
+    data.friends.push(u);
+    data.sent = data.sent.filter(function (s) { return s.u !== u; });
+    saveData();
+    pub(PREFIX + "/dm/" + u + "/" + session.u, {
+      type: "friend_request", from: { u: session.u, r: session.r }, ts: now()
     });
+    toast("已添加 " + displayName(u, u) + " 为好友");
+    renderAll();
   }
   function acceptFriend(u) {
     if (data.friends.indexOf(u) < 0) data.friends.push(u);
@@ -883,14 +834,15 @@
     if (session && (!session.u || !session.r)) session = null;
     connectMqtt();
     ensureRegistry();
+    buildUserUi();
     if (session) {
       data = loadData(session.u);
       state.unread = {};
       mergeRegistryIntoData();
-      buildUserUi();
+      buildUserbar();
       renderAll();
     } else {
-      buildAuth();
+      renderAuthBody($("lc-body"));
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
