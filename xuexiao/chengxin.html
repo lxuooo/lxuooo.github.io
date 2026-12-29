@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-cn">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>诚信考试</title>
+  <style type="text/css">
+    /* Body */
+    body {
+      font-family: source-sans-pro;
+      background-color: #FFFFFF;
+      margin-top: 0px;
+      margin-right: 0px;
+      margin-bottom: 0px;
+      margin-left: 0px;
+      font-style: normal;
+      font-weight: 200;
+    }
+
+    /* Container */
+    .container {
+      width: 90%;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #FFFFFF;
+    }
+
+    .word_header {
+      color: #FFFFFF;
+      text-align: center;
+      margin-top: 0px;
+      margin-right: 0px;
+      margin-bottom: 0px;
+      margin-left: 0px;
+      letter-spacing: 4px;
+    }
+
+    .time {
+      color: #000000;
+      text-align: center;
+      margin-top: 0px;
+      margin-right: 0px;
+      margin-bottom: 170px;
+      margin-left: 0px;
+      letter-spacing: 4px;
+      font-size: 100%;
+    }
+
+    .word {
+      padding-top: 70px;
+      padding-bottom: 150px;
+      font-size: 800%;
+    }
+
+    .light {
+      font-weight: bold;
+      color: #FF0000;
+    }
+
+    .word_header {
+      padding-left: 10px;
+      padding-right: 10px;
+      line-height: 22px;
+      text-align: center;
+    }
+
+    .bt {
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 25%;
+      margin-top: 5%;
+    }
+  </style>
+</head>
+
+<body onload="FullScreen">
+  <div class="container">
+    <section class="word" id="word">
+      <h2 class="time" id="showtime"></h2>
+      <h2 class="word_header"><span class="light">诚 信 考 试</span></h2>
+      <button id="myButton" class="bt" onclick="FullScreen()">全屏
+    </section>
+  </div>
+</body>
+
+<script type="text/javascript">
+  function FullScreen() {
+    var button = document.getElementById("myButton");
+    button.style.display = "none";
+    document.documentElement.requestFullscreen();
+  }
+  var showtime = function () {
+    var nowdate = new Date();
+    var year = nowdate.getFullYear(),
+      month = nowdate.getMonth() + 1,
+      date = nowdate.getDate(),
+      day = nowdate.getDay(),
+      week = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+      h = nowdate.getHours(),
+      m = nowdate.getMinutes(),
+      s = nowdate.getSeconds(),
+      h = checkTime(h),
+      m = checkTime(m),
+      s = checkTime(s);
+    return h + ":" + m + ":" + s;
+  }
+  var checkTime = function (i) {
+    if (i < 10) {
+      i = "0" + i;
+    }
+    return i;
+  }
+  var div = document.getElementById("showtime");
+  setInterval(function () {
+    div.innerHTML = showtime();
+  }, 1000);  //反复执行函数
+</script>
+
+</html>

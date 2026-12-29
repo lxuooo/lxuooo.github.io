@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八上英语单词音频 · 刘彦希弄的</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #eef1f5; color: #1d1d1d; font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 14px; background: #f7f9fc; border-bottom: 1px solid #d9e0e8; font-size: 13px; }
+  .bar a { color: #2563eb; text-decoration: none; }
+  .bar a:hover { text-decoration: underline; }
+  .bar .title { flex: 1; font-weight: 600; min-width: 120px; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+  .sec { font-size: 13px; color: #5b6775; margin: 18px 0 8px; padding-left: 4px; }
+  .sec:first-of-type { margin-top: 4px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .unit { border: 1px solid #d2dae3; background: #fff; border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; font-size: 15px; font-weight: 600; color: #1d1d1d; transition: .15s; }
+  .unit:hover { border-color: #2563eb; color: #2563eb; background: #f5f9ff; }
+  .unit.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+  video { width: 100%; border-radius: 10px; background: #000; display: none; box-shadow: 0 8px 28px rgba(20, 35, 60, .18); margin-top: 16px; }
+  video.show { display: block; }
+  .note { margin-top: 10px; color: #5b6775; font-size: 12.5px; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <a href="index.html">← 学校</a>
+    <span class="title">八上英语单词音频</span>
+  </div>
+  <div class="wrap">
+    <div class="sec">初中单词（Unit 1–8）</div>
+    <div class="list" id="cz-list"></div>
+    <div class="sec">小学单词（Unit 1–6、8）</div>
+    <div class="list" id="xx-list"></div>
+    <video id="player" controls preload="none"></video>
+    <p class="note">点上面的单元按钮即可播放对应单词朗读视频。视频都放在本网站，手机也能直接看。</p>
+  </div>
+  <script>
+    var player = document.getElementById("player");
+    var units = [
+      { el: "cz-list", src: "english/cz/", label: "初中", ids: [1,2,3,4,5,6,7,8] },
+      { el: "xx-list", src: "english/xx/", label: "小学", ids: [1,2,3,4,5,6,8] }
+    ];
+    units.forEach(function (g) {
+      var box = document.getElementById(g.el);
+      g.ids.forEach(function (n) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "unit";
+        b.textContent = "Unit " + n;
+        b.addEventListener("click", function () {
+          box.querySelectorAll(".unit").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          player.src = g.src + "u" + n + ".mp4";
+          player.classList.add("show");
+          player.play();
+        });
+        box.appendChild(b);
+      });
+    });
+  </script>
+</body>
+</html>
