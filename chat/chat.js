@@ -6,6 +6,8 @@
   var PREFIX = "liu54088/chat/v1";
   var SESSION_KEY = "l54088.session";
   var CACHE_KEY = "l54088.users.cache";
+  var UPLOAD_HOST = "https://0x0.st";
+  var UPLOAD_MAX = 512 * 1024 * 1024;
 
   var session = null;
   var data = null;
@@ -36,6 +38,36 @@
     var p = function (n) { return (n < 10 ? "0" : "") + n; };
     var sameDay = new Date().toDateString() === d.toDateString();
     return sameDay ? p(d.getHours()) + ":" + p(d.getMinutes()) : (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function fmtSize(b) {
+    if (b == null || isNaN(b)) return "";
+    if (b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+    if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + " MB";
+    return (b / 1024 / 1024 / 1024).toFixed(2) + " GB";
+  }
+  function fileType(mime) {
+    if (/^video\//.test(mime || "")) return { label: "视频", key: "video" };
+    if (/^image\//.test(mime || "")) return { label: "图片", key: "image" };
+    if (/^audio\//.test(mime || "")) return { label: "音频", key: "audio" };
+    return { label: "文件", key: "file" };
+  }
+  function fileCardHtml(f) {
+    var mime = f.mime || "";
+    var url = esc(f.url);
+    var name = esc(f.name || "文件");
+    var t = fileType(mime);
+    var media = "";
+    if (t.key === "video") media = '<video class="lc-file-media" controls preload="metadata" src="' + url + '"></video>';
+    else if (t.key === "image") media = '<img class="lc-file-media" src="' + url + '" alt="">';
+    else if (t.key === "audio") media = '<audio class="lc-file-media" controls src="' + url + '"></audio>';
+    return '<div class="lc-file-card">' + media +
+      '<div class="lc-file-row">' +
+        '<span class="lc-file-tag lc-ft-' + t.key + '">' + t.label + "</span>" +
+        '<span class="lc-file-mid"><span class="lc-file-name">' + name + '</span><span class="lc-file-size">' + fmtSize(f.size) + "</span></span>" +
+        '<a class="lc-file-dl" href="' + url + '" download="' + name + '" target="_blank" rel="noopener">下载</a>' +
+      "</div>" +
+    "</div>";
   }
   function avatarHue(name) {
     var h = 0;
@@ -202,7 +234,7 @@
         var id = m.id || "";
         if (!id) { id = "s" + (m.ts || 0) + "_" + m.from + "_" + m.text.length; m.id = id; }
         if (seen[id]) return;
-        cur.push({ id: id, from: m.from || "", r: m.r || m.from || "", text: m.text, ts: m.ts || 0 });
+        cur.push({ id: id, from: m.from || "", r: m.r || m.from || "", text: m.text, file: m.file, ts: m.ts || 0 });
         seen[id] = 1;
       });
       cur.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
@@ -240,7 +272,7 @@
         data.chats[localKey].forEach(function (m) {
           if (!m.id) m.id = uid();
           if (!seen[m.id]) {
-            arr.push({ id: m.id, from: m.from, r: m.r, text: m.text, ts: m.ts });
+            arr.push({ id: m.id, from: m.from, r: m.r, text: m.text, file: m.file, ts: m.ts });
             seen[m.id] = 1;
           }
         });
@@ -557,8 +589,10 @@
       var mine = m.from === session.u;
       var who = "";
       if (isGroup && !mine) who = '<div class="lc-who">' + esc(m.r || m.from) + "</div>";
-      return '<div class="lc-msg' + (mine ? " me" : "") + '">' + who +
-        '<div class="lc-bubble">' + esc(m.text) + "</div>" +
+      var bubble = (m.file && m.file.url)
+        ? fileCardHtml(m.file)
+        : '<div class="lc-bubble">' + esc(m.text) + "</div>";
+      return '<div class="lc-msg' + (mine ? " me" : "") + '">' + who + bubble +
         '<div class="lc-who" style="margin-top:2px">' + fmtTime(m.ts) + "</div></div>";
     }).join("");
     body.innerHTML =
@@ -567,8 +601,10 @@
           "<span>" + esc(title) + (isGroup ? "（群聊）" : "") + "</span></div>" +
         '<div class="lc-msgs" id="lc-msgs">' + (list || '<div class="lc-empty">还没有消息，发第一条吧。</div>') + "</div>" +
         '<div class="lc-chat-input">' +
+          '<button type="button" class="lc-attach" data-action="attach" title="发文件 / 视频（最大 512MB）">文件</button>' +
           '<input class="lc-input" id="lc-text" maxlength="1000" placeholder="输入消息…">' +
           '<button type="button" class="lc-btn" data-action="send">发送</button>' +
+          '<input type="file" id="lc-file" style="display:none">' +
         "</div>" +
       "</div>";
     var inp = $("lc-text");
@@ -578,6 +614,8 @@
     }
     var box = $("lc-msgs");
     if (box) box.scrollTop = box.scrollHeight;
+    var fileInp = $("lc-file");
+    if (fileInp) fileInp.addEventListener("change", onFilePicked);
   }
   function renderFriends(body) {
     var incoming = data.incoming.map(function (it) {
@@ -644,6 +682,9 @@
       state.activeConv = null; renderBody();
     } else if (a === "send") {
       sendFromInput();
+    } else if (a === "attach") {
+      var fi = $("lc-file");
+      if (fi) fi.click();
     } else if (a === "add-friend-roster") {
       addFriendByName(t.getAttribute("data-u"));
     } else if (a === "accept-friend") {
@@ -750,6 +791,50 @@
     if (newInp) { newInp.value = ""; newInp.focus(); }
     scheduleChatSync();
   }
+  function onFilePicked() {
+    var inp = $("lc-file");
+    if (!inp || !inp.files || !inp.files.length) return;
+    var f = inp.files[0];
+    inp.value = "";
+    if (!state.activeConv || !session) { toast("先进入一个聊天再发文件"); return; }
+    if (f.size > UPLOAD_MAX) { toast("文件超过 512MB，请先压缩"); return; }
+    var key = state.activeConv;
+    toast("正在上传 " + f.name + " …");
+    uploadToHost(f, function (err, url) {
+      if (err) { toast("上传失败：" + (err.message || err)); return; }
+      sendFile(key, { name: f.name, size: f.size, url: url, mime: f.type || "" });
+      toast("已发送文件");
+    });
+  }
+  function uploadToHost(file, cb) {
+    var fd = new FormData();
+    fd.append("file", file, file.name);
+    fetch(UPLOAD_HOST, { method: "POST", body: fd }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (url) {
+      url = (url || "").trim();
+      if (!/^https?:\/\//.test(url)) throw new Error("返回异常");
+      cb(null, url);
+    }).catch(function (e) { cb(e); });
+  }
+  function sendFile(key, file) {
+    var ts = now();
+    var mid = uid();
+    var text = "[文件] " + file.name;
+    if (key.indexOf("group:") === 0) {
+      var gid = key.slice(6);
+      if (pub(groupMsgPub(gid), { type: "group_msg", gid: gid, id: mid, from: { u: session.u, r: session.r }, text: text, file: file, ts: ts })) {
+        pushChat(key, { id: mid, from: session.u, r: session.r, text: text, file: file, ts: ts });
+      }
+    } else {
+      var to = key.slice(3);
+      if (pub(PREFIX + "/dm/" + to + "/" + session.u, { type: "dm", id: mid, from: { u: session.u, r: session.r }, to: to, text: text, file: file, ts: ts })) {
+        pushChat(key, { id: mid, from: session.u, r: session.r, text: text, file: file, ts: ts });
+      }
+    }
+    scheduleChatSync();
+  }
   function pushChat(key, m) {
     if (!m.id) m.id = uid();
     data.chats[key] = data.chats[key] || [];
@@ -779,7 +864,7 @@
       if (!fromU) return;
       if (msg.type === "dm") {
         var key = "dm:" + fromU;
-        pushChat(key, { id: msg.id || uid(), from: fromU, r: from.r || displayName(fromU), text: String(msg.text || ""), ts: msg.ts || now() });
+        pushChat(key, { id: msg.id || uid(), from: fromU, r: from.r || displayName(fromU), text: String(msg.text || ""), file: msg.file, ts: msg.ts || now() });
         bumpUnread(key);
         if (!(state.panelOpen && state.tab === "chats" && state.activeConv === key)) {
           toast((from.r || fromU) + "：" + String(msg.text || "").slice(0, 24));
@@ -840,7 +925,7 @@
         var gf = msg.from || {};
         if (gf.u === session.u) return;
         var gkey = "group:" + g;
-        pushChat(gkey, { id: msg.id || uid(), from: gf.u || "", r: gf.r || displayName(gf.u), text: String(msg.text || ""), ts: msg.ts || now() });
+        pushChat(gkey, { id: msg.id || uid(), from: gf.u || "", r: gf.r || displayName(gf.u), text: String(msg.text || ""), file: msg.file, ts: msg.ts || now() });
         bumpUnread(gkey);
         if (!(state.panelOpen && state.tab === "chats" && state.activeConv === gkey)) {
           toast("群 " + (data.groups[g].name || "") + " · " + (gf.r || gf.u) + "：" + String(msg.text || "").slice(0, 18));
