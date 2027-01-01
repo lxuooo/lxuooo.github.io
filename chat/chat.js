@@ -249,45 +249,7 @@
     chatSyncTimer = setTimeout(function () { syncChats(); }, delay == null ? 5000 : delay);
   }
   function syncChats() {
-    if (!session || !data) return;
-    if (chatSyncBusy) { chatSyncQueued = true; return; }
-    chatSyncBusy = true;
-    var myU = session.u;
-    fetch(REGISTRY_URL, { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function (obj) {
-      var fresh = normRegistry(obj && obj.data);
-      fresh.chats = fresh.chats || {};
-      registry = fresh;
-      users = registry.users;
-      saveCache();
-      mergeChatsFromRegistry();
-      Object.keys(data.chats).forEach(function (localKey) {
-        if (localKey.indexOf("dm:") === 0 && localKey.slice(3) === myU) return;
-        var skey = toSyncKey(localKey);
-        var arr = registry.chats[skey] || [];
-        var seen = {};
-        arr.forEach(function (m) { if (m.id) seen[m.id] = 1; });
-        data.chats[localKey].forEach(function (m) {
-          if (!m.id) m.id = uid();
-          if (!seen[m.id]) {
-            arr.push({ id: m.id, from: m.from, r: m.r, text: m.text, file: m.file, ts: m.ts });
-            seen[m.id] = 1;
-          }
-        });
-        arr.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
-        if (arr.length > 60) arr = arr.slice(-60);
-        registry.chats[skey] = arr;
-      });
-      return saveRegistry();
-    }).then(function () {
-      chatSyncBusy = false;
-      if (state.panelOpen) renderBody();
-      if (chatSyncQueued) { chatSyncQueued = false; scheduleChatSync(1500); }
-    }).catch(function () {
-      chatSyncBusy = false;
-    });
+    // 已改用 MQTT retained 做跨设备同步，旧的 REST 同步已废弃（REGISTRY_URL 不再存在）
   }
 
   /* ---------- MQTT ---------- */
@@ -467,7 +429,6 @@
         '<button type="button" data-tab="chats" class="on">消息</button>' +
         '<button type="button" data-tab="friends">好友<span id="lc-freq-badge" class="lc-dot" style="display:none">0</span></button>' +
         '<button type="button" data-tab="groups">群聊</button>' +
-        '<button type="button" data-tab="live">直播</button>' +
       "</div>" +
       '<div id="lc-body" class="lc-body"></div>';
     document.body.appendChild(panel);
@@ -522,8 +483,6 @@
       else renderConvList(body);
     } else if (state.tab === "friends") {
       renderFriends(body);
-    } else if (state.tab === "live") {
-      if (window.LC_LIVE && window.LC_LIVE.render) window.LC_LIVE.render(body);
     } else {
       renderGroups(body);
     }
@@ -602,6 +561,7 @@
       '<div class="lc-chat">' +
         '<div class="lc-chat-head"><button type="button" class="lc-back" data-action="back-convs">← 返回</button>' +
           "<span>" + esc(title) + (isGroup ? "（群聊）" : "") + "</span></div>" +
+        '<div class="lc-livebar" id="lc-livebar"></div>' +
         '<div class="lc-msgs" id="lc-msgs">' + (list || '<div class="lc-empty">还没有消息，发第一条吧。</div>') + "</div>" +
         '<div class="lc-chat-input">' +
           '<button type="button" class="lc-attach" data-action="attach" title="发文件 / 视频（最大 512MB）">文件</button>' +
@@ -619,6 +579,7 @@
     if (box) box.scrollTop = box.scrollHeight;
     var fileInp = $("lc-file");
     if (fileInp) fileInp.addEventListener("change", onFilePicked);
+    if (window.LC_LIVE && window.LC_LIVE.attach) window.LC_LIVE.attach($("lc-livebar"), key, title);
   }
   function renderFriends(body) {
     var incoming = data.incoming.map(function (it) {
