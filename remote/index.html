@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>远程操控 · 刘彦希弄的</title>
+<style>
+  :root {
+    --bg: #080c18;
+    --panel: #111a2e;
+    --line: rgba(255, 255, 255, .11);
+    --ink: #f4f7ff;
+    --muted: #9aa7c1;
+    --amber: #ffb84d;
+    --sky: #6ed6ff;
+    --ok: #4ade80;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 520px at 10% -10%, rgba(110, 214, 255, .18), transparent 62%),
+      radial-gradient(900px 560px at 96% 112%, rgba(255, 184, 77, .14), transparent 62%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  a { color: inherit; }
+  button, input, select { font-family: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 8px;
+  }
+
+  /* 密码屏 */
+  .gate {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .gate-card {
+    width: min(400px, 100%); padding: 32px 28px; border-radius: 20px;
+    background: var(--panel); border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  }
+  .gate-card h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+  .gate-card h1::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--sky), var(--amber)); box-shadow: 0 0 14px rgba(110, 214, 255, .5); }
+  .gate-card .sub { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .gate-card .row { display: flex; gap: 10px; margin-top: 20px; }
+  .gate-card input {
+    flex: 1; min-width: 0; height: 46px; padding: 0 16px; font-size: 16px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .05); color: var(--ink);
+  }
+  .gate-card input:focus { border-color: var(--sky); }
+  .gate-card button {
+    height: 46px; padding: 0 22px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 800;
+    background: var(--amber); color: #1b1405; cursor: pointer;
+  }
+  .gate-card button:hover { filter: brightness(1.06); }
+  .gate-card button:disabled { opacity: .5; cursor: default; }
+  .gate-msg { margin-top: 12px; font-size: 12.5px; color: var(--bad); min-height: 18px; }
+
+  /* 控制屏 */
+  .ctrl { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+  .bar {
+    flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: rgba(11, 17, 32, .9); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, .1); flex-wrap: wrap;
+  }
+  .bar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); flex: none; }
+  .bar .dot.on { background: var(--ok); box-shadow: 0 0 9px var(--ok); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .bar .state { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bar .state b { color: var(--ink); font-weight: 700; }
+  .bar select {
+    height: 36px; min-width: 0; max-width: 46vw; padding: 0 10px; font-size: 13.5px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .05); color: var(--ink);
+  }
+  .bar button {
+    height: 36px; padding: 0 14px; font-size: 13px; font-weight: 700; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: #dbe3f4;
+    cursor: pointer; white-space: nowrap;
+  }
+  .bar button:hover { background: rgba(255, 255, 255, .12); }
+  .bar button.danger { color: #fda4af; }
+
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; background: #05070f; }
+  .stage canvas {
+    max-width: 100%; max-height: 100%; display: block; border-radius: 6px;
+    background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08);
+    touch-action: none; cursor: crosshair;
+  }
+  .stage .empty { text-align: center; color: var(--muted); font-size: 14px; line-height: 2; }
+
+  /* 底栏操作 */
+  .ops { flex: none; display: flex; gap: 8px; align-items: center; padding: 10px 12px; flex-wrap: wrap; background: rgba(11, 17, 32, .92); border-top: 1px solid rgba(255, 255, 255, .1); }
+  .ops .mode {
+    display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  }
+  .ops .mode button {
+    height: 38px; padding: 0 16px; border: 0; background: rgba(255, 255, 255, .04); color: #c3cee4;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .ops .mode button.on { background: var(--sky); color: #06131f; }
+  .ops .mode button.on.right { background: var(--amber); color: #1b1405; }
+  .ops .textbox { flex: 1; min-width: 120px; display: flex; gap: 8px; }
+  .ops .textbox input {
+    flex: 1; min-width: 0; height: 38px; padding: 0 12px; font-size: 14px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .05); color: var(--ink);
+  }
+  .ops .textbox button { height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--amber); color: #1b1405; font-weight: 800; cursor: pointer; }
+  .ops .hint { width: 100%; font-size: 11.5px; color: #6f7c99; line-height: 1.5; }
+
+  @media (max-width: 640px) {
+    .bar select { max-width: 100%; width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <!-- 密码屏 -->
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <h1>远程操控</h1>
+      <p class="sub">在手机或别的电脑上操控这台电脑里的一个应用。输入密码连上被控电脑。</p>
+      <div class="row">
+        <input id="code" type="password" inputmode="numeric" placeholder="进入密码" autocomplete="off">
+        <button id="go" type="button">连接</button>
+      </div>
+      <div class="gate-msg" id="gateMsg"></div>
+    </div>
+  </div>
+
+  <!-- 控制屏 -->
+  <div class="ctrl" id="ctrl" style="display:none">
+    <div class="bar">
+      <span class="dot" id="dot"></span>
+      <span class="state" id="state">正在连接…</span>
+      <select id="winSel" aria-label="选择要操控的窗口"></select>
+      <button id="refresh" type="button">刷新窗口</button>
+      <button id="quit" type="button" class="danger">断开</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">连上后，在上方选一个应用窗口，画面会出现在这里。</div>
+      <canvas id="cv" style="display:none"></canvas>
+    </div>
+
+    <div class="ops">
+      <div class="mode" id="mode">
+        <button type="button" data-btn="left" class="on">左键</button>
+        <button type="button" data-btn="right" class="right">右键</button>
+      </div>
+      <div class="textbox">
+        <input id="text" type="text" placeholder="输入文字，点发送会打进被控应用" autocomplete="off">
+        <button id="sendText" type="button">发送</button>
+      </div>
+      <button id="keyEnter" type="button">回车</button>
+      <button id="keyEsc" type="button">Esc</button>
+      <button id="wheelUp" type="button">滚上</button>
+      <button id="wheelDn" type="button">滚下</button>
+      <div class="hint">手机：单指点击=点击、单指拖动=移动鼠标、双指上下滑=滚轮。电脑：鼠标点击/拖动，键盘可直接敲。</div>
+    </div>
+  </div>
+
+<script src="../chat/mqtt.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BROKER = "wss://test.mosquitto.org:8081";
+  var PREFIX = "liu54088/rc/v1/";
+
+  var client = null, connected = false, code = "";
+  var online = false, selectedHwnd = null, selectedTitle = "";
+  var frameW = 0, frameH = 0, btn = "left";
+
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var img = new Image();
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function topic(suffix) { return PREFIX + encodeURIComponent(code) + "/" + suffix; }
+
+  function connectMqtt() {
+    client = window.mqtt.connect(BROKER, {
+      clientId: "rc_web_" + Math.floor(Math.random() * 1e6),
+      clean: true, keepalive: 30, reconnectPeriod: 3000, connectTimeout: 12000
+    });
+    client.on("connect", function () {
+      connected = true;
+      client.subscribe(topic("status"));
+      client.subscribe(topic("windows"));
+      client.subscribe(topic("state"));
+      client.subscribe(topic("frame"));
+    });
+    client.on("close", function () { connected = false; setDot(); });
+    client.on("error", function () { connected = false; setDot(); });
+    client.on("message", function (tp, payload) {
+      var txt = payload ? payload.toString() : "";
+      var data = null;
+      try { data = JSON.parse(txt); } catch (e) { return; }
+      handle(tp, data);
+    });
+  }
+
+  function pub(suffix, obj) {
+    if (!client || !connected) return false;
+    client.publish(topic(suffix), JSON.stringify(obj), { qos: 0 });
+    return true;
+  }
+
+  function setDot() {
+    var on = online && connected;
+    $("dot").className = "dot" + (on ? " on" : "");
+    if (!connected) $("state").innerHTML = "<b style='color:#f87171'>已断开</b>";
+    else if (online) $("state").innerHTML = "被控电脑在线 · 操控 <b>" + esc(selectedTitle || "未选窗口") + "</b>";
+    else $("state").innerHTML = "被控电脑<b>不在线</b>（确认那台电脑已运行受控程序）";
+  }
+
+  function handle(tp, data) {
+    var t = data.type;
+    if (tp === topic("status")) {
+      online = !!data.on;
+      setDot();
+      return;
+    }
+    if (tp === topic("windows")) {
+      renderWindows(data.list || []);
+      return;
+    }
+    if (tp === topic("state")) {
+      selectedHwnd = data.hwnd || null;
+      selectedTitle = data.title || "";
+      setDot();
+      return;
+    }
+    if (tp === topic("frame")) {
+      if (data && data.jpg) {
+        frameW = data.w; frameH = data.h;
+        img.onload = function () {
+          cv.width = frameW; cv.height = frameH;
+          ctx.drawImage(img, 0, 0);
+        };
+        img.src = "data:image/jpeg;base64," + data.jpg;
+        showCanvas();
+      }
+    }
+  }
+
+  function renderWindows(list) {
+    var sel = $("winSel");
+    var cur = sel.value || String(selectedHwnd || "");
+    var html = '<option value="">— 选择窗口 —</option>';
+    list.forEach(function (w) {
+      var v = String(w.hwnd);
+      html += '<option value="' + v + '"' + (v === cur ? " selected" : "") + '>' + esc(w.title) + "</option>";
+    });
+    sel.innerHTML = html;
+    if (!selectedHwnd && list.length === 1) {
+      // 只有一个窗口时自动选它
+      selectWindow(list[0].hwnd, list[0].title);
+    }
+  }
+
+  function selectWindow(hwnd, title) {
+    selectedHwnd = hwnd;
+    selectedTitle = title || "";
+    pub("select", { hwnd: hwnd, title: selectedTitle });
+    setDot();
+  }
+
+  function showCanvas() {
+    $("empty").style.display = "none";
+    cv.style.display = "block";
+  }
+
+  /* ---- 坐标换算：把 client 坐标转成帧内像素 ---- */
+  function framePos(e) {
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * frameW;
+    var y = (e.clientY - r.top) / r.height * frameH;
+    return { x: Math.max(0, Math.min(frameW, x)), y: Math.max(0, Math.min(frameH, y)) };
+  }
+  function sendInput(o) {
+    o.fw = frameW; o.fh = frameH;
+    pub("input", o);
+  }
+
+  /* ---- 鼠标（电脑端） ---- */
+  cv.addEventListener("mousemove", function (e) {
+    if (e.buttons === 0) { var p = framePos(e); sendInput({ type: "move", x: p.x, y: p.y }); }
+  });
+  cv.addEventListener("mousedown", function (e) {
+    var p = framePos(e);
+    var b = btn;
+    if (e.button === 2) b = "right";
+    sendInput({ type: "down", x: p.x, y: p.y, btn: b });
+  });
+  cv.addEventListener("mouseup", function (e) {
+    var p = framePos(e);
+    var b = btn;
+    if (e.button === 2) b = "right";
+    sendInput({ type: "up", x: p.x, y: p.y, btn: b });
+  });
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  cv.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    sendInput({ type: "wheel", delta: e.deltaY > 0 ? -120 : 120 });
+  }, { passive: false });
+
+  /* ---- 触摸（手机端） ---- */
+  var touch = { mode: null, last: null, lx: 0, ly: 0 };
+  cv.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    var ts = e.touches;
+    if (ts.length === 1) {
+      var p = framePos(ts[0]);
+      touch.mode = "drag"; touch.lx = p.x; touch.ly = p.y;
+      sendInput({ type: "move", x: p.x, y: p.y });
+    } else if (ts.length === 2) {
+      touch.mode = "scroll";
+      touch.ly = (ts[0].clientY + ts[1].clientY) / 2;
+    }
+  }, { passive: false });
+  cv.addEventListener("touchmove", function (e) {
+    e.preventDefault();
+    var ts = e.touches;
+    if (touch.mode === "drag" && ts.length === 1) {
+      var p = framePos(ts[0]);
+      sendInput({ type: "move", x: p.x, y: p.y });
+    } else if (touch.mode === "scroll" && ts.length === 2) {
+      var cy = (ts[0].clientY + ts[1].clientY) / 2;
+      var d = touch.ly - cy;
+      if (Math.abs(d) > 18) { sendInput({ type: "wheel", delta: d > 0 ? 120 : -120 }); touch.ly = cy; }
+    }
+  }, { passive: false });
+  cv.addEventListener("touchend", function (e) {
+    e.preventDefault();
+    if (touch.mode === "drag" && e.changedTouches.length === 1) {
+      var p = framePos(e.changedTouches[0]);
+      // 点一下（没怎么移动）= 点击
+      sendInput({ type: "down", x: p.x, y: p.y, btn: btn });
+      sendInput({ type: "up", x: p.x, y: p.y, btn: btn });
+    }
+    touch.mode = null;
+  }, { passive: false });
+
+  /* ---- 键盘（电脑端） ---- */
+  document.addEventListener("keydown", function (e) {
+    if (!$("ctrl").style.display || $("ctrl").style.display === "none") return;
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if (!selectedHwnd) return;
+    e.preventDefault();
+    sendInput({ type: "keydown", code: e.code });
+  });
+  document.addEventListener("keyup", function (e) {
+    if (!$("ctrl").style.display || $("ctrl").style.display === "none") return;
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if (!selectedHwnd) return;
+    e.preventDefault();
+    sendInput({ type: "keyup", code: e.code });
+  });
+
+  /* ---- 按钮 ---- */
+  $("mode").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-btn]");
+    if (!b) return;
+    btn = b.getAttribute("data-btn");
+    var btns = $("mode").querySelectorAll("button");
+    btns.forEach(function (x) {
+      var on = x === b;
+      x.className = on ? "on" + (btn === "right" ? " right" : "") : "";
+    });
+  });
+  $("winSel").addEventListener("change", function () {
+    var v = parseInt(this.value, 10);
+    if (isNaN(v)) { selectWindow(0, ""); return; }
+    var opt = this.options[this.selectedIndex];
+    selectWindow(v, opt.textContent);
+  });
+  $("refresh").addEventListener("click", function () { pub("refresh", {}); });
+  $("quit").addEventListener("click", function () {
+    if (client) client.end(true);
+    location.reload();
+  });
+  $("sendText").addEventListener("click", function () {
+    var v = $("text").value;
+    if (v) { sendInput({ type: "text", text: v }); $("text").value = ""; }
+  });
+  $("text").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { $("sendText").click(); }
+  });
+  $("keyEnter").addEventListener("click", function () { sendInput({ type: "keydown", code: "Enter" }); sendInput({ type: "keyup", code: "Enter" }); });
+  $("keyEsc").addEventListener("click", function () { sendInput({ type: "keydown", code: "Escape" }); sendInput({ type: "keyup", code: "Escape" }); });
+  $("wheelUp").addEventListener("click", function () { sendInput({ type: "wheel", delta: 120 }); });
+  $("wheelDn").addEventListener("click", function () { sendInput({ type: "wheel", delta: -120 }); });
+
+  /* ---- 连接流程 ---- */
+  $("go").addEventListener("click", enter);
+  $("code").addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
+
+  function enter() {
+    code = ($("code").value || "").trim();
+    if (!code) { $("gateMsg").textContent = "请输入密码"; return; }
+    $("go").disabled = true;
+    $("gateMsg").textContent = "正在连接…";
+    connectMqtt();
+    // 3 秒内若受控端在线则进入，否则提示
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 250;
+      if (online) {
+        clearInterval(timer);
+        $("gate").style.display = "none";
+        $("ctrl").style.display = "flex";
+        pub("refresh", {});
+        return;
+      }
+      if (waited >= 5000) {
+        clearInterval(timer);
+        $("go").disabled = false;
+        $("gateMsg").textContent = "没连上：确认那台电脑已运行受控程序、密码一致。";
+      }
+    }, 250);
+  }
+})();
+</script>
+</body>
+</html>
