@@ -91,7 +91,7 @@
 .lc-panel.lc-hidden { display: none; }
 .lc-panel.lc-docked {
   top: 0; right: 0; bottom: 0;
-  width: 384px; height: 100vh; max-height: 100vh;
+  width: var(--chat-w, 384px); height: 100vh; max-height: 100vh;
   border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0;
   z-index: 400; animation: none;
 }

@@ -467,6 +467,7 @@
         '<button type="button" data-tab="chats" class="on">消息</button>' +
         '<button type="button" data-tab="friends">好友<span id="lc-freq-badge" class="lc-dot" style="display:none">0</span></button>' +
         '<button type="button" data-tab="groups">群聊</button>' +
+        '<button type="button" data-tab="live">直播</button>' +
       "</div>" +
       '<div id="lc-body" class="lc-body"></div>';
     document.body.appendChild(panel);
@@ -521,6 +522,8 @@
       else renderConvList(body);
     } else if (state.tab === "friends") {
       renderFriends(body);
+    } else if (state.tab === "live") {
+      if (window.LC_LIVE && window.LC_LIVE.render) window.LC_LIVE.render(body);
     } else {
       renderGroups(body);
     }
