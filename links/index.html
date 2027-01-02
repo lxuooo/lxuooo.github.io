@@ -63,6 +63,12 @@
     background: var(--amber); white-space: nowrap; transition: filter .15s ease;
   }
   .openout:hover { filter: brightness(1.06); }
+  .translate-btn {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    font-size: 12.5px; color: #06131f; font-weight: 800; padding: 8px 14px; border-radius: 999px;
+    background: var(--sky); white-space: nowrap; transition: filter .15s ease;
+  }
+  .translate-btn:hover { filter: brightness(1.06); }
   .addrbar { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 6px; }
   .addrbar input {
     flex: 1; min-width: 0; height: 34px; border-radius: 999px;
@@ -136,6 +142,7 @@
       <button type="submit" title="打开">↗</button>
     </form>
     <a class="openout" id="openout" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+    <a class="translate-btn" id="translate" href="#" target="_blank" rel="noopener">翻译</a>
   </header>
 
   <main class="main">
@@ -164,7 +171,8 @@
     var SITES = [
       { key: "frontwars", label: "前线战争 frontwars", color: "#ffb84d", url: "https://frontwars.io/", frameable: true },
       { key: "kbh", label: "KBH Games", color: "#6ed6ff", url: "https://kbhgames.com/", frameable: false },
-      { key: "pig", label: "小猪秒玩", color: "#7fe0a8", url: "https://piggame.cc/", frameable: true }
+      { key: "pig", label: "小猪秒玩", color: "#7fe0a8", url: "https://piggame.cc/", frameable: true },
+      { key: "crazygames", label: "CrazyGames", color: "#6842ff", url: "https://www.crazygames.com/", frameable: false }
     ];
     var q = new URLSearchParams(location.search).get("site");
     var idx = 0;
@@ -178,6 +186,13 @@
     var hinturl = document.getElementById("hinturl");
     var openout = document.getElementById("openout");
     var blockedOpen = document.getElementById("blocked-open");
+    var translate = document.getElementById("translate");
+
+    function toGoogleProxy(u) {
+      var m = /^https?:\/\/([^/]+)(\/.*)?$/.exec(u);
+      if (!m) return u;
+      return "https://" + m[1] + ".translate.goog" + (m[2] || "/");
+    }
     var addrbar = document.getElementById("addrbar");
     var addr = document.getElementById("addr");
 
@@ -191,6 +206,7 @@
       renderTabs();
       openout.href = s.url;
       blockedOpen.href = s.url;
+      translate.href = toGoogleProxy(s.url);
       hinturl.textContent = s.url;
       addr.value = s.url;
       if (s.frameable) {
@@ -224,6 +240,7 @@
       renderTabs();
       openout.href = u;
       blockedOpen.href = u;
+      translate.href = toGoogleProxy(u);
       hinturl.textContent = u;
       addr.value = u;
       blocked.style.display = "none";
