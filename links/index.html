@@ -63,12 +63,16 @@
     background: var(--amber); white-space: nowrap; transition: filter .15s ease;
   }
   .openout:hover { filter: brightness(1.06); }
-  .translate-btn {
-    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
-    font-size: 12.5px; color: #06131f; font-weight: 800; padding: 8px 14px; border-radius: 999px;
-    background: var(--sky); white-space: nowrap; transition: filter .15s ease;
+  .tr-ball {
+    position: fixed; right: 18px; bottom: 18px; z-index: 900;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #6ed6ff, #4a6cf7);
+    color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: grab; user-select: none; touch-action: none;
+    box-shadow: 0 8px 22px rgba(74, 108, 247, .5);
   }
-  .translate-btn:hover { filter: brightness(1.06); }
+  .tr-ball:active { cursor: grabbing; }
   .addrbar { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 6px; }
   .addrbar input {
     flex: 1; min-width: 0; height: 34px; border-radius: 999px;
@@ -142,7 +146,6 @@
       <button type="submit" title="打开">↗</button>
     </form>
     <a class="openout" id="openout" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
-    <a class="translate-btn" id="translate" href="#" target="_blank" rel="noopener">翻译</a>
   </header>
 
   <main class="main">
@@ -166,6 +169,8 @@
 
   <div class="chat-resize" id="chatResize" title="拖动调整聊天宽度" aria-hidden="true"></div>
 
+  <div class="tr-ball" id="trBall" title="拖动移动位置，点一下翻译当前页面">译</div>
+
 <script>
   (function () {
     var SITES = [
@@ -186,7 +191,7 @@
     var hinturl = document.getElementById("hinturl");
     var openout = document.getElementById("openout");
     var blockedOpen = document.getElementById("blocked-open");
-    var translate = document.getElementById("translate");
+    var translateUrl = "#";
 
     function toGoogleProxy(u) {
       var m = /^https?:\/\/([^/]+)(\/.*)?$/.exec(u);
@@ -206,7 +211,7 @@
       renderTabs();
       openout.href = s.url;
       blockedOpen.href = s.url;
-      translate.href = toGoogleProxy(s.url);
+      translateUrl = toGoogleProxy(s.url);
       hinturl.textContent = s.url;
       addr.value = s.url;
       if (s.frameable) {
@@ -240,7 +245,7 @@
       renderTabs();
       openout.href = u;
       blockedOpen.href = u;
-      translate.href = toGoogleProxy(u);
+      translateUrl = toGoogleProxy(u);
       hinturl.textContent = u;
       addr.value = u;
       blocked.style.display = "none";
@@ -259,6 +264,43 @@
     // 某些站即使响应头放行，也会用脚本把自己跳出 iframe；检测到就提示新窗口
     var jumped = false;
     window.addEventListener("blur", function () { jumped = true; });
+
+    // 可拖动的翻译悬浮球：拖动移位，点一下翻译当前站
+    var ball = document.getElementById("trBall");
+    var drag = { on: false, sx: 0, sy: 0, ox: 0, oy: 0, moved: false };
+    function ballXY() {
+      var r = ball.getBoundingClientRect();
+      return { x: r.left, y: r.top };
+    }
+    function ballStart(x, y) {
+      drag.on = true; drag.moved = false;
+      drag.sx = x; drag.sy = y;
+      var p = ballXY();
+      drag.ox = p.x; drag.oy = p.y;
+    }
+    function ballMove(x, y) {
+      if (!drag.on) return;
+      var dx = x - drag.sx, dy = y - drag.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      ball.style.left = (drag.ox + dx) + "px";
+      ball.style.top = (drag.oy + dy) + "px";
+      ball.style.right = "auto";
+      ball.style.bottom = "auto";
+    }
+    function ballEnd() {
+      if (!drag.on) return;
+      drag.on = false;
+      if (!drag.moved && translateUrl !== "#") {
+        window.open(translateUrl, "_blank", "noopener");
+      }
+    }
+    ball.addEventListener("mousedown", function (e) { ballStart(e.clientX, e.clientY); e.preventDefault(); });
+    document.addEventListener("mousemove", function (e) { ballMove(e.clientX, e.clientY); });
+    document.addEventListener("mouseup", ballEnd);
+    ball.addEventListener("touchstart", function (e) { var t = e.touches[0]; ballStart(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
+    document.addEventListener("touchmove", function (e) { if (drag.on) { var t = e.touches[0]; ballMove(t.clientX, t.clientY); e.preventDefault(); } }, { passive: false });
+    document.addEventListener("touchend", ballEnd);
+
     load();
   })();
 </script>
